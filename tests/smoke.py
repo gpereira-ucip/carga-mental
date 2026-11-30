@@ -24,6 +24,7 @@ Levanta un servidor local, abre la app en un celular simulado (390x844) y recorr
   18. v1.16.0: ideas y antojos (migración al esquema 5).
   19. v1.17.0: snacks de Joaco (documento opcional checks.snacks, sin migración).
   20. v1.18.0: compartir lista (WhatsApp, menú nativo, copiar), sin migración.
+  30. v1.35.0: limonero con calendario estacional (campo opcional seas, sin migración).
   29. v1.34.0: «Pedile al otro» (campo opcional ask + mensaje, sin migración).
   28. v1.33.0: marca (camión con cerebro) en vectores, tarjeta «La carga de hoy», portada animada, ícono adaptable y og.jpg (sin datos nuevos).
   27. v1.32.0: Dani cubre las guardias de Gonzalo y compensación (campo guard y checks.favor, sin migración).
@@ -592,7 +593,7 @@ with sync_playwright() as p:
         check(it['i_agua']['cat'] == 'bebidas' and it['i_mio']['cat'] == 'frescos' and it['i_huerfano']['cat'] == 'almacen', f"v1.5: categorías mal asignadas {[x['cat'] for x in it.values()]}")
         check(all(x['qty'] is None and x['unit'] == '' for x in it.values()), 'v1.5: cantidad/unidad iniciales')
         check(it['i_mio']['hist'] == [{'at': 1762000000000, 'by': None}] and it['i_agua']['hist'] == [], f"v1.5: historial inicial {it['i_mio']['hist']}")
-        check(pg.locator('#sheet >> text=50/100').count() > 0, 'v1.5: Novedades no muestra 50/100')
+        check(pg.locator('#sheet >> text=51/100').count() > 0, 'v1.5: Novedades no muestra 50/100')
         pg.screenshot(path=f'/tmp/cm-v15-novedades-{scheme}.png')
         pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
         pg.reload(); pg.wait_for_timeout(1800)
@@ -731,7 +732,7 @@ with sync_playwright() as p:
         for x in d0['items'].values(): x.pop('auto', None)
         check(d0 == con_m6(pre), 'v1.6: la migración cambió o perdió datos de v1.5.0')
         check(json.loads(pg.evaluate('localStorage.getItem("cm_backup_v2")') or 'null') == pre, 'v1.6: no quedó la copia cm_backup_v2 idéntica')
-        check(pg.locator('#sheet >> text=50/100').count() > 0, 'v1.6: Novedades no se abrió con 50/100')
+        check(pg.locator('#sheet >> text=51/100').count() > 0, 'v1.6: Novedades no se abrió con 50/100')
         pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
         # Cálculo del promedio
         calc = pg.evaluate("""() => { const D = 86400000, t = 1e12, h = a => ({hist: a.map(n => ({at: t + n * D}))});
@@ -802,7 +803,7 @@ with sync_playwright() as p:
         ctx.close()
 
     # ---------- 10. v1.7.0: aviso anticipado («se acaba en 2 días») ----------
-    init17 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.34.0');"
+    init17 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.35.0');"
               " if(!localStorage.getItem('cm_data')){ const d = %s; d._v = 7; d.tpls = {}; d.ideas = {}; d.checks.m6 = {id:'m6'}; d.checks.m7 = {id:'m7'}; d.tasks.t_ropajoaco = {id:'t_ropajoaco', kind:'cycle', name:'Ropa de Joaco', icon:'🎽', owner:'ambos', steps:['Uniforme','Educación física','En la mochila'], cur:{}, lastDone:null, ord:8, grp:'diaria'}; Object.values(d.tasks || {}).forEach(t => { if(!t.grp) t.grp = t.kind === 'cycle' ? 'diaria' : (t.id === 't_orden' ? 'orden' : 'otra'); }); Object.values(d.items).forEach(i => i.auto = true);"
               " localStorage.setItem('cm_pre', JSON.stringify(d)); localStorage.setItem('cm_data', JSON.stringify(d)); }") % json.dumps(V15)
     for scheme in ['light', 'dark']:
@@ -938,7 +939,7 @@ with sync_playwright() as p:
         ctx.close()
 
     # ---- v1.12.0: plantillas de pedido (migración al esquema 4) ----
-    init18 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.34.0');"
+    init18 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.35.0');"
               " if(!localStorage.getItem('cm_data')){ const d = %s; d._v = 3; Object.values(d.items).forEach(i => i.auto = true);"
               " localStorage.setItem('cm_pre', JSON.stringify(d)); localStorage.setItem('cm_data', JSON.stringify(d)); }") % json.dumps(V15)
     for scheme in ['light', 'dark']:
@@ -1284,7 +1285,7 @@ with sync_playwright() as p:
     V5['tasks']['t_orden'] = {'id':'t_orden','kind':'rec','name':'Orden general (cocina y living)','icon':'🧺','owner':'ambos','every':1,'last':1762000000000,'ord':3}
     V5['areas']['a_salud'] = {'id':'a_salud','name':'Turnos médicos y odontología de Joaco','owner':'gonzalo'}
     V5['areas']['a_orden'] = {'id':'a_orden','name':'Orden general','owner':'ambos'}
-    init20 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.34.0');"
+    init20 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.35.0');"
               " if(!sessionStorage.getItem('s20')){ sessionStorage.setItem('s20','1'); localStorage.setItem('cm_data', %s); }") % json.dumps(json.dumps(V5))
     for scheme in ['light', 'dark']:
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init20)
@@ -1421,7 +1422,7 @@ with sync_playwright() as p:
 
     # ---- v1.24.0: ropa de Joaco aparte (ítem 43), migración al esquema 7 ----
     V6 = json.loads(json.dumps(con_m6(V15))); V6['tasks'].pop('t_ropajoaco', None); V6['checks'].pop('m7', None); V6['_v'] = 6; V6['tpls'] = {}; V6['ideas'] = {}
-    init24 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.34.0');"
+    init24 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.35.0');"
               " if(!sessionStorage.getItem('s24')){ sessionStorage.setItem('s24','1'); localStorage.setItem('cm_data', %s); }") % json.dumps(json.dumps(V6))
     for scheme in ['light', 'dark']:
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init24)
@@ -1453,7 +1454,7 @@ with sync_playwright() as p:
 
     # ---- v1.25.0: ropa de la semana de Joaco (sin migración) ----
     V7 = json.loads(json.dumps(con_m6(V15))); V7['_v'] = 7; V7['tpls'] = {}; V7['ideas'] = {}
-    init25 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.34.0');"
+    init25 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.35.0');"
               " if(!sessionStorage.getItem('s25')){ sessionStorage.setItem('s25','1'); localStorage.setItem('cm_data', %s); }") % json.dumps(json.dumps(V7))
     for scheme in ['light', 'dark']:
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init25)
@@ -1477,7 +1478,7 @@ with sync_playwright() as p:
         ctx.close()
 
     # ---- v1.26.0: tareas en días fijos (ítem 44, sin migración) ----
-    init26 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.34.0');"
+    init26 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.35.0');"
               " if(!sessionStorage.getItem('s26')){ sessionStorage.setItem('s26','1'); localStorage.setItem('cm_data', %s); }") % json.dumps(json.dumps(V7))
     for scheme in ['light', 'dark']:
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init26)
@@ -1535,7 +1536,7 @@ with sync_playwright() as p:
         ctx.close()
 
     # ---- v1.27.0: tareas de una sola vez con fecha límite (ítem 45, sin migración) ----
-    init27 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.34.0');"
+    init27 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.35.0');"
               " if(!sessionStorage.getItem('s27')){ sessionStorage.setItem('s27','1'); localStorage.setItem('cm_data', %s); }") % json.dumps(json.dumps(V7))
     for scheme in ['light', 'dark']:
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init27)
@@ -1591,7 +1592,7 @@ with sync_playwright() as p:
         ctx.close()
 
     # ---- v1.28.0: botones renovados (solo estilos) ----
-    ctx = b.new_context(viewport={'width': 390, 'height': 844}); ctx.add_init_script(init27.replace('1.27.0', '1.34.0').replace('s27', 's28')); pg = ctx.new_page()
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}); ctx.add_init_script(init27.replace('1.27.0', '1.35.0').replace('s27', 's28')); pg = ctx.new_page()
     pg.on('pageerror', lambda e: errs.append(f'[v1.28.0] JS: {e}'))
     pg.on('console', lambda m: errs.append(f'[v1.28.0] consola: {m.text}') if m.type == 'error' else None)
     pg.goto(URL); pg.wait_for_timeout(1500); pg.evaluate("A.go('casa'); render()"); pg.wait_for_timeout(300)
@@ -1605,7 +1606,7 @@ with sync_playwright() as p:
 
     # ---- v1.29.0: subtareas (ítem 46, sin migración) ----
     for scheme in ['light', 'dark']:
-        ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init27.replace('1.27.0', '1.34.0').replace('s27', 's29')); pg = ctx.new_page()
+        ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init27.replace('1.27.0', '1.35.0').replace('s27', 's29')); pg = ctx.new_page()
         pg.on('pageerror', lambda e: errs.append(f'[v1.29.0] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.29.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
@@ -1644,7 +1645,7 @@ with sync_playwright() as p:
 
     # ---- v1.30.0: posponer una tarea (ítem 47, sin migración) ----
     for scheme in ['light', 'dark']:
-        ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init27.replace('1.27.0', '1.34.0').replace('s27', 's30')); pg = ctx.new_page()
+        ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init27.replace('1.27.0', '1.35.0').replace('s27', 's30')); pg = ctx.new_page()
         pg.on('pageerror', lambda e: errs.append(f'[v1.30.0] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.30.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
@@ -1688,7 +1689,7 @@ with sync_playwright() as p:
 
     # ---- v1.31.0: rotación de responsables (ítem 48, sin migración) ----
     for scheme in ['light', 'dark']:
-        ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init27.replace('1.27.0', '1.34.0').replace('s27', 's31')); pg = ctx.new_page()
+        ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init27.replace('1.27.0', '1.35.0').replace('s27', 's31')); pg = ctx.new_page()
         pg.on('pageerror', lambda e: errs.append(f'[v1.31.0] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.31.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
@@ -1726,7 +1727,7 @@ with sync_playwright() as p:
     # ---- v1.32.0: reasignación por guardia (ítem 49, sin migración) ----
     FAKE = """(y, m, d, h) => { const R = window.__R || (window.__R = Date), t = new R(y, m, d, h).getTime(); globalThis.Date = class extends R { constructor(...a){ if(a.length) super(...a); else super(t); } static now(){ return t; } }; }"""
     for scheme in ['light', 'dark']:
-        ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init27.replace('1.27.0', '1.34.0').replace('s27', 's32')); pg = ctx.new_page()
+        ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init27.replace('1.27.0', '1.35.0').replace('s27', 's32')); pg = ctx.new_page()
         pg.on('pageerror', lambda e: errs.append(f'[v1.32.0] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.32.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
@@ -1770,7 +1771,7 @@ with sync_playwright() as p:
 
     # ---- v1.33.0: marca (camión con cerebro) por toda la app ----
     for scheme in ['light', 'dark']:
-        ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init27.replace('1.27.0', '1.34.0').replace('s27', 's33')); pg = ctx.new_page()
+        ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init27.replace('1.27.0', '1.35.0').replace('s27', 's33')); pg = ctx.new_page()
         pg.on('pageerror', lambda e: errs.append(f'[v1.33.0] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.33.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(500)
@@ -1809,7 +1810,7 @@ with sync_playwright() as p:
 
     # ---- v1.34.0: «Pedile al otro» (ítem 50, sin migración) ----
     for scheme in ['light', 'dark']:
-        ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init27.replace('1.27.0', '1.34.0').replace('s27', 's34')); pg = ctx.new_page()
+        ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init27.replace('1.27.0', '1.35.0').replace('s27', 's34')); pg = ctx.new_page()
         pg.on('pageerror', lambda e: errs.append(f'[v1.34.0] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.34.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
@@ -1847,6 +1848,41 @@ with sync_playwright() as p:
         pg.evaluate(f"S.tasks['{RT}'].rot = {{a:'gonzalo', b:'dani', ref:dk(mondayOf())}}; render(); A.askSend('{RT}')") if False else None
         d0 = json.loads(json.dumps(S(pg))); d0['log'] = V7['log']; d0['msgs'] = V7['msgs']
         check(d0 == V7, 'v1.34.0: el pedido tocó otros datos')
+        ctx.close()
+
+    # ---- v1.35.0: limonero con calendario estacional (ítem 51, sin migración) ----
+    for scheme in ['light', 'dark']:
+        ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init27.replace('1.27.0', '1.35.0').replace('s27', 's35')); pg = ctx.new_page()
+        pg.on('pageerror', lambda e: errs.append(f'[v1.35.0] JS: {e}'))
+        pg.on('console', lambda m: errs.append(f'[v1.35.0] consola: {m.text}') if m.type == 'error' else None)
+        pg.goto(URL); pg.wait_for_timeout(1500)
+        check(S(pg) == V7, 'v1.35.0: al abrir cambió o perdió datos')
+        pg.evaluate("S.tasks.t_riego = {id:'t_riego', kind:'rec', name:'Regar el limonero', icon:'🍋', owner:'gonzalo', every:3, last:null, ord:4, grp:'otra'}; A.go('casa'); render()"); pg.wait_for_timeout(250)
+        check(pg.locator('#limonero').count() == 1, 'v1.35.0: falta la tarjeta del limonero en Casa')
+        pg.evaluate("document.querySelector('#limonero').open = true"); pg.wait_for_timeout(200)
+        check(pg.locator('#limonero .lim-m').count() == 12 and pg.locator('#limonero .lim-m.cur').count() == 1, 'v1.35.0: el año no tiene 12 meses con uno resaltado')
+        check(pg.evaluate("LIMON.map(m => m.r).join()") == '2,2,3,4,5,7,7,6,4,3,3,2', 'v1.35.0: riego por mes inesperado')
+        check(pg.evaluate("LIMON.every(m => m.hacer.length >= 1 && m.s)"), 'v1.35.0: mes sin tareas')
+        pg.screenshot(path=f'/tmp/cm-limonero-{scheme}.png', full_page=False)
+        check(pg.evaluate("document.documentElement.scrollWidth") == 390, f'v1.35.0: scroll horizontal en {scheme}')
+        pg.evaluate("A.limAuto()"); pg.wait_for_timeout(250)
+        r = pg.evaluate("limMes().r"); T = S(pg)['tasks']['t_riego']
+        check(T.get('seas') is True and T['every'] == r, 'v1.35.0: no ajustó el riego a la estación')
+        pg.click('#toast >> text=Deshacer'); pg.wait_for_timeout(300)
+        T = S(pg)['tasks']['t_riego']; check('seas' not in T and T['every'] == 3, 'v1.35.0: deshacer no restauró el riego')
+        pg.evaluate("A.limAuto()"); pg.wait_for_timeout(200)
+        # cambio de mes con fecha simulada: julio => cada 7 días
+        pg.evaluate("S.tasks.t_riego.every = 99; limMes = () => LIMON[6]; limSync()"); pg.wait_for_timeout(200)
+        check(S(pg)['tasks']['t_riego']['every'] == 7, 'v1.35.0: en julio no quedó cada 7 días')
+        # edición manual la apaga
+        pg.evaluate("A.recForm('t_riego')"); pg.wait_for_timeout(200); pg.fill('#f_every', '5'); pg.evaluate("A.saveRec('t_riego')"); pg.wait_for_timeout(250)
+        T = S(pg)['tasks']['t_riego']; check('seas' not in T and T['every'] == 5, 'v1.35.0: la edición manual no apagó el ajuste')
+        pg.evaluate("limSync()"); pg.wait_for_timeout(100)
+        check(S(pg)['tasks']['t_riego']['every'] == 5, 'v1.35.0: limSync pisó una edición manual')
+        d0 = json.loads(json.dumps(S(pg))); del d0['tasks']['t_riego']; d0['log'] = V7['log']
+        e0 = json.loads(json.dumps(V7)); e0['log'] = V7['log']
+        check(d0 == e0, 'v1.35.0: tocó otros datos')
+        check(pg.evaluate("document.documentElement.scrollWidth") == 390, f'v1.35.0: scroll horizontal tras usar ({scheme})')
         ctx.close()
 
     b.close()
