@@ -465,10 +465,18 @@ button.b.x:hover{background:var(--badbg);color:var(--bad);border-color:var(--bad
 <script>
 'use strict';
 /* ============ Constantes ============ */
-const VERSION = '1.35.0';
+/* mantenimiento de la casa (v1.36.0) */
+const MANT = [
+  {id:'t_mant_filtro', name:'Limpiar el filtro del lavavajillas', icon:'🧽', every:30},
+  {id:'t_mant_sarro', name:'Sacar el sarro del lavavajillas', icon:'🫧', every:90},
+  {id:'t_mant_aire', name:'Limpiar los filtros del aire acondicionado', icon:'❄️', every:60},
+  {id:'t_mant_matafuego', name:'Revisar el matafuego (aguja y vencimiento)', icon:'🧯', every:180}
+];
+const VERSION = '1.36.0';
 const SCHEMA = 7; // versión de la estructura de datos guardados (ver MIGRATIONS)
 /* Novedades: la primera es la versión actual. "hechas" = ítems del plan de 100 tildados hasta esa versión. */
 const NEWS = [
+  {v:'1.36.0', d:'2026-12-01', hechas:52, items:['Mantenimiento de la casa: en Casa hay una sección nueva con las tareas que se hacen cada tanto y se olvidan. Tocá «Sumar las sugeridas» y aparecen: limpiar el filtro del lavavajillas (cada 30 días), sacar el sarro del lavavajillas (cada 90), limpiar los filtros del aire acondicionado (cada 60) y revisar el matafuego (cada 180).','Funcionan como cualquier tarea que se repite: «Hecho», posponer, cambiar cada cuánto toca o a quién le toca, y avisan en Hoy cuando llega el momento. Con «Nueva tarea» sumás las tuyas en esta sección.','Los plazos son sugerencias generales: ajustalos tocando el nombre de la tarea.']},
   {v:'1.35.0', d:'2026-11-30', hechas:51, items:['Limonero con calendario del año: en Casa hay una tarjeta nueva «🍋 Limonero» que dice en qué estación estamos, cada cuántos días conviene regar y qué toca este mes (fertilizar, podar, proteger de heladas, cosechar). Abajo está el año completo, con el mes actual resaltado.','Podés tocar «Ajustar el riego con las estaciones»: la tarea «Regar el limonero» pasa sola a cada 2 días en verano y a cada 7 en invierno. Es opcional y se apaga con el mismo botón.','Es un calendario general para Buenos Aires: Gonzalo lo revisa y lo ajusta si hace falta.']},
   {v:'1.34.0', d:'2026-11-28', hechas:50, items:['«Pedile al otro»: debajo de cada tarea hay un botón nuevo para pedirle ayuda a Dani (o a Gonzalo). Escribís, si querés, un mensajito (o tocás una frase rápida como «¿Podés hoy? Me complicó la guardia»), y la tarea pasa a nombre del otro con tu pedido a la vista, en la tarea y en Hoy. Además le llega un mensaje en la pestaña Mensajes. Si te arrepentís, tocá «Deshacer».']},
   {v:'1.33.0', d:'2026-11-27', hechas:49, items:['El camión con el cerebro, por todos lados: la portada ahora llega manejando, en Hoy hay una tarjeta «La carga de hoy» donde el cerebro del camión crece o se achica según lo que queda por hacer (de «Camión liviano» a «Carga pesada»), en esta pantalla el camión avanza por la barra de progreso, y las pantallas vacías tienen su camión o su cerebro. Además, el ícono de la app en el celular tiene fondo azul con el camión bien centrado y los links que se comparten muestran una imagen nueva.']},
@@ -1557,17 +1565,18 @@ const A = {
   },
   recDone(tid){ const t = S.tasks[tid]; const u = snapshot([['tasks', tid]]); const cub = me === 'dani' && effOwner(t) !== t.owner; t.last = Date.now(); t.lastBy = me; delete t.snooze; delete t.ask; subsOf(t).forEach(x => x.done = false); buzz(); pop('r:' + tid); put('tasks', t, `hizo: ${t.name}`); if(cub){ favorAdd(1); toast('¡Gracias, Dani! 💙 Gonzalo lo compensa otro día', u); } else toast('Hecho ✔', u); },
   cycleTask(tid){ const t = S.tasks[tid]; if(t && t.rot) return A.rotForm(tid); const o = ['gonzalo','dani','ambos']; t.owner = o[(o.indexOf(t.owner)+1) % o.length]; put('tasks', t, `${t.name} → ${M[t.owner].n}`); },
-  taskForm(pre){
+  taskForm(pre, grp){
     A.open(`<h3>Nueva tarea</h3>
       <label class="f">Nombre</label><input type="text" id="f_name">
       <label class="f">Tipo</label><select id="f_kind"><option value="rec">Se repite cada X días</option><option value="dias">Se repite en días fijos de la semana</option><option value="once">Una sola vez (con fecha límite)</option><option value="cycle">Tiene etapas (como el lavavajillas)</option></select>
-      <label class="f">Sección</label><select id="f_grp"><option value="diaria">Tareas diarias</option><option value="orden">Orden de la casa</option><option value="otra" selected>Otras tareas que se repiten</option></select>
+      <label class="f">Sección</label><select id="f_grp"><option value="diaria">Tareas diarias</option><option value="orden">Orden de la casa</option><option value="mant">Mantenimiento de la casa</option><option value="otra" selected>Otras tareas que se repiten</option></select>
       <label class="f">Cada cuántos días (si se repite)</label><input type="number" id="f_every" value="7" min="1">
       <label class="f">Días de la semana (si es en días fijos)</label>${dsel([])}
       <label class="f">Fecha límite (si es de una sola vez, opcional)</label><input type="date" id="f_due">
       <label class="f">Etapas separadas por coma (si tiene etapas)</label><input type="text" id="f_steps" placeholder="Ej: Juntar, Sacar, Reponer bolsa">
       <div class="btns"><button class="pri" onclick="A.saveTask()">Crear</button><button onclick="A.close()">Cancelar</button></div>`);
     if(pre) $('#f_kind').value = pre;
+    if(grp) $('#f_grp').value = grp;
   },
   subTog(tid, sid){
     const t = S.tasks[tid], x = subsOf(t || {}).find(y => y.id === sid); if(!x) return; const u = snapshot([['tasks', tid]]);
@@ -1599,6 +1608,12 @@ const A = {
       <label class="f">Cómo se reparte</label><select id="f_rotm"><option value="alt" selected>Alternar cada semana</option><option value="fijo">Siempre la misma persona</option></select>
       <label class="item" style="margin-top:8px"><input type="checkbox" id="f_guard" ${t.guard ? 'checked' : ''}><div class="t">Si Gonzalo está de guardia (lunes, viernes y martes de noche), la hace Dani ese día<div class="meta">Dani la ve en Hoy con el aviso y se anota para compensarlo otro día.</div></div></label>
       <div class="btns"><button class="pri" onclick="A.rotSave('${tid}')">Guardar</button><button onclick="A.close()">Cancelar</button></div>`);
+  },
+  mantAdd(){
+    const falta = MANT.filter(m => !S.tasks[m.id]); if(!falta.length) return;
+    const u = snapshot(falta.map(m => ['tasks', m.id]));
+    falta.forEach((m, i) => put('tasks', {id:m.id, kind:'rec', name:m.name, icon:m.icon, owner:'ambos', every:m.every, last:null, ord:20 + i, grp:'mant'}, `sumó mantenimiento: ${m.name}`));
+    toast(`Sumé ${falta.length} tarea${falta.length > 1 ? 's' : ''} de mantenimiento 🔧`, u);
   },
   limAuto(){
     const t = S.tasks.t_riego; if(!t) return; const u = snapshot([['tasks', 't_riego']]);
@@ -2058,6 +2073,9 @@ function vCasa(){
   h += `<h2>${hic('calendario')} Otras tareas que se repiten</h2><div class="card">${rest.length ? '' : empty('lg-brain', 'Sin otras tareas', 'Sumá las cosas que se repiten cada tantos días, como regar, y la app te avisa cuándo toca.', '', true)}${rest.map(rec).join('')}
     <div class="btns"><button class="add" onclick="A.taskForm()">Nueva tarea</button></div></div>`;
 
+  const mRec = recOf('mant'), mFalta = MANT.filter(m => !S.tasks[m.id]);
+  h += `<h2>${hic('casa')} Mantenimiento de la casa</h2><div class="card" id="mant">${mRec.length ? mRec.map(rec).join('') : '<p class="muted">Lo que se hace cada tanto y se olvida: filtros, sarro, matafuego. Sumá las sugeridas y ajustá cada cuánto toca.</p>'}
+    <div class="btns">${mFalta.length ? `<button class="pri" onclick="A.mantAdd()">Sumar ${mRec.length ? 'las que faltan' : 'las sugeridas'}</button>` : ''}<button class="add" onclick="A.taskForm('rec','mant')">Nueva tarea de mantenimiento</button></div></div>`;
   h += limCard();
   h += vDaniela(true);
   return h;

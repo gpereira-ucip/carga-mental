@@ -62,7 +62,7 @@ Las marcadas 🔑 necesitan algo de Gonzalo (una cuenta, una clave, un dato). En
 - [x] 49. Reasignación por guardia: si Gonzalo está de guardia, la tarea pasa a Dani con aviso y se compensa otro día. — ✔ 2026-11-27 (v1.32.0) · Regla usada: lunes, viernes y martes de noche; el jueves de noche no cuenta (a revisar por Gonzalo).
 - [x] 50. "Pedile al otro": mandar una tarea con un mensaje. — ✔ 2026-11-28 (v1.34.0)
 - [x] 51. Limonero con calendario estacional (riego verano/invierno, fertilización, poda). — ✔ 2026-11-30 (v1.35.0) · Calendario general para Buenos Aires, pendiente de revisión de Gonzalo.
-- [ ] 52. Mantenimiento de la casa (filtro del lavavajillas, sarro, aire acondicionado, matafuego).
+- [x] 52. Mantenimiento de la casa (filtro del lavavajillas, sarro, aire acondicionado, matafuego). — ✔ 2026-12-01 (v1.36.0) · Plazos sugeridos pendientes de revisión de Gonzalo.
 - [ ] 53. Vencimientos (seguros, servicios, cuota del colegio) como recordatorios.
 - [ ] 54. Rutina nocturna de orden de 10 minutos con checklist.
 - [ ] 55. Historial por tarea (quién la hizo y cuándo).

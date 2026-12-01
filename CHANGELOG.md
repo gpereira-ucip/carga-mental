@@ -1,5 +1,11 @@
 # Novedades de Carga Mental
 
+## v1.36.0 — 2026-12-01
+- Ítem 52 del plan: mantenimiento de la casa. En Casa hay una sección nueva «Mantenimiento de la casa» con el botón «Sumar las sugeridas», que crea cuatro tareas que se repiten: limpiar el filtro del lavavajillas (cada 30 días), sacar el sarro del lavavajillas (cada 90), limpiar los filtros del aire acondicionado (cada 60) y revisar el matafuego (aguja y vencimiento, cada 180). Son tareas comunes (Hecho, posponer, turnos, «Pedile al otro», avisos en Hoy). «Sumar las que faltan» repone solo las que se borraron, «Deshacer» las quita, y «Nueva tarea de mantenimiento» abre el alta con la sección ya elegida (la sección también se puede elegir al crear cualquier tarea).
+- Los plazos son sugerencias generales, escritas sin consulta web: **pendientes de revisión de Gonzalo** (conviene mirar el manual del lavavajillas, del aire y la fecha de recarga del matafuego).
+- Estructura de datos: sin migración (SCHEMA sigue en 7). `grp:'mant'` es un valor nuevo del campo ya existente `grp`; las tareas se crean recién al tocar el botón.
+- Pruebas: datos intactos al abrir, sección vacía con botón, alta de las 4 tareas con su frecuencia y sección, aparecen en Hoy, Hecho, deshacer, «las que faltan», alta con la sección preelegida, datos ajenos intactos y 390 px en claro y oscuro. Pruebas viejas adaptadas a 52/100.
+
 ## v1.35.0 — 2026-11-30
 - Ítem 51 del plan: limonero con calendario estacional. En Casa hay una tarjeta desplegable «🍋 Limonero» con la estación actual, cada cuántos días regar, lo que toca este mes (fertilizar, podar, proteger de heladas, cosechar) y el año completo con el mes actual resaltado. Opción «Ajustar el riego con las estaciones»: la tarea «Regar el limonero» pasa sola a cada 2 días en verano, 3-5 en otoño y primavera y 6-7 en invierno; se apaga con el mismo botón (con «Deshacer») y también si se edita a mano el «cada X días» de esa tarea.
 - Fuente: calendario hortícola general para cítricos en el hemisferio sur (clima de Buenos Aires), escrito sin consulta web; **pendiente de revisión de Gonzalo** (fechas de poda y fertilización).
