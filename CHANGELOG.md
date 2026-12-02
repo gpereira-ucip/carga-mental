@@ -1,5 +1,11 @@
 # Novedades de Carga Mental
 
+## v1.37.0 — 2026-12-02
+- Ítem 53 del plan: vencimientos. En Casa hay una sección nueva «Vencimientos» para seguros, servicios y la cuota del colegio. Cada uno lleva nombre, próxima fecha, repetición (una sola vez, cada mes, 2, 3 o 6 meses, cada año), aviso con 1, 3, 7, 15 o 30 días de anticipación y a quién le toca. Hay sugerencias con un toque (seguro del auto y del hogar, colegio, luz, gas, internet) que solo completan el formulario: no se carga ninguna fecha inventada.
+- Cuando entra en el plazo del aviso, el vencimiento aparece en Hoy («vence en 3 días», «vence hoy», «venció hace 2 días») con el botón «Hecho». Si se repite, al tocarlo la fecha pasa sola al período siguiente (conserva el día del mes: un 31 vuelve a 31 después de febrero); si era de una sola vez, queda en «Hechos». «Deshacer» funciona en alta, hecho y borrado.
+- Estructura de datos: sin migración (SCHEMA sigue en 7). `kind:'venc'` es un tipo nuevo de tarea con campos `due`, `rep` (meses), `lead` (días), `dd` (día del mes) y `done`; las tareas existentes no cambian.
+- Pruebas: datos intactos al abrir, sección vacía, sugerencia que completa el formulario, alta y deshacer, aparece en Hoy solo dentro del plazo, Hecho que avanza un mes y se deshace, una sola vez, cálculo de meses con fin de mes, borrar y deshacer, datos ajenos intactos y 390 px en claro y oscuro. Pruebas viejas adaptadas a 53/100.
+
 ## v1.36.0 — 2026-12-01
 - Ítem 52 del plan: mantenimiento de la casa. En Casa hay una sección nueva «Mantenimiento de la casa» con el botón «Sumar las sugeridas», que crea cuatro tareas que se repiten: limpiar el filtro del lavavajillas (cada 30 días), sacar el sarro del lavavajillas (cada 90), limpiar los filtros del aire acondicionado (cada 60) y revisar el matafuego (aguja y vencimiento, cada 180). Son tareas comunes (Hecho, posponer, turnos, «Pedile al otro», avisos en Hoy). «Sumar las que faltan» repone solo las que se borraron, «Deshacer» las quita, y «Nueva tarea de mantenimiento» abre el alta con la sección ya elegida (la sección también se puede elegir al crear cualquier tarea).
 - Los plazos son sugerencias generales, escritas sin consulta web: **pendientes de revisión de Gonzalo** (conviene mirar el manual del lavavajillas, del aire y la fecha de recarga del matafuego).

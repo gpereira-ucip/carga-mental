@@ -472,10 +472,17 @@ const MANT = [
   {id:'t_mant_aire', name:'Limpiar los filtros del aire acondicionado', icon:'❄️', every:60},
   {id:'t_mant_matafuego', name:'Revisar el matafuego (aguja y vencimiento)', icon:'🧯', every:180}
 ];
-const VERSION = '1.36.0';
+/* vencimientos (v1.37.0) */
+const VENC = [
+  {n:'Seguro del auto', i:'🚗', r:1}, {n:'Seguro del hogar', i:'🏠', r:12}, {n:'Cuota del colegio', i:'🎒', r:1},
+  {n:'Luz', i:'💡', r:1}, {n:'Gas', i:'🔥', r:1}, {n:'Internet y cable', i:'📶', r:1}
+];
+const VREP = {0:'Una sola vez', 1:'Cada mes', 2:'Cada 2 meses', 3:'Cada 3 meses', 6:'Cada 6 meses', 12:'Cada año'};
+const VERSION = '1.37.0';
 const SCHEMA = 7; // versión de la estructura de datos guardados (ver MIGRATIONS)
 /* Novedades: la primera es la versión actual. "hechas" = ítems del plan de 100 tildados hasta esa versión. */
 const NEWS = [
+  {v:'1.37.0', d:'2026-12-02', hechas:53, items:['Vencimientos: en Casa hay una sección nueva para seguros, servicios y la cuota del colegio. Cargás la fecha, si se repite (cada mes, cada 2 o 3 meses, cada 6 o cada año) y con cuántos días de anticipación querés el aviso.','Cuando se acerca la fecha aparece en Hoy con «vence en 3 días» y el botón «Hecho». Si se repite, al tocarlo la fecha pasa sola al próximo mes (o año); si era una sola vez, queda en «Hechos». Con «Deshacer» volvés atrás.','Tocá un vencimiento para cambiar el nombre, la fecha, cada cuánto se repite, el aviso o a quién le toca.']},
   {v:'1.36.0', d:'2026-12-01', hechas:52, items:['Mantenimiento de la casa: en Casa hay una sección nueva con las tareas que se hacen cada tanto y se olvidan. Tocá «Sumar las sugeridas» y aparecen: limpiar el filtro del lavavajillas (cada 30 días), sacar el sarro del lavavajillas (cada 90), limpiar los filtros del aire acondicionado (cada 60) y revisar el matafuego (cada 180).','Funcionan como cualquier tarea que se repite: «Hecho», posponer, cambiar cada cuánto toca o a quién le toca, y avisan en Hoy cuando llega el momento. Con «Nueva tarea» sumás las tuyas en esta sección.','Los plazos son sugerencias generales: ajustalos tocando el nombre de la tarea.']},
   {v:'1.35.0', d:'2026-11-30', hechas:51, items:['Limonero con calendario del año: en Casa hay una tarjeta nueva «🍋 Limonero» que dice en qué estación estamos, cada cuántos días conviene regar y qué toca este mes (fertilizar, podar, proteger de heladas, cosechar). Abajo está el año completo, con el mes actual resaltado.','Podés tocar «Ajustar el riego con las estaciones»: la tarea «Regar el limonero» pasa sola a cada 2 días en verano y a cada 7 en invierno. Es opcional y se apaga con el mismo botón.','Es un calendario general para Buenos Aires: Gonzalo lo revisa y lo ajusta si hace falta.']},
   {v:'1.34.0', d:'2026-11-28', hechas:50, items:['«Pedile al otro»: debajo de cada tarea hay un botón nuevo para pedirle ayuda a Dani (o a Gonzalo). Escribís, si querés, un mensajito (o tocás una frase rápida como «¿Podés hoy? Me complicó la guardia»), y la tarea pasa a nombre del otro con tu pedido a la vista, en la tarea y en Hoy. Además le llega un mensaje en la pestaña Mensajes. Si te arrepentís, tocá «Deshacer».']},
@@ -1080,6 +1087,10 @@ function recDue(t){
   return false;
 }
 /* Tareas de una sola vez (v1.27.0): kind 'once', due 'AAAA-MM-DD' (opcional), done = marca de tiempo. Sin fecha: no molesta en Hoy. */
+const addMonths = (s, n, dd) => { const d = parseDk(s), x = new Date(d.getFullYear(), d.getMonth() + n, 1), last = new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate(); x.setDate(Math.min(dd || d.getDate(), last)); return dk(x); };
+const vencOpen = t => t.kind === 'venc' && !t.done;
+const vencSoon = t => vencOpen(t) && !!t.due && daysTo(t.due) <= (t.lead ?? 7);
+const vencTxt = t => !t.due ? 'sin fecha' : (n => n < 0 ? `venció hace ${-n} día${n < -1 ? 's' : ''}` : n === 0 ? 'vence hoy' : n === 1 ? 'vence mañana' : `vence en ${n} días`)(daysTo(t.due));
 const onceOpen = () => Object.values(S.tasks).filter(t => t.kind === 'once' && !t.done);
 const onceSoon = t => t.kind === 'once' && !t.done && !snoozed(t) && !!t.due && daysTo(t.due) <= 3;
 const onceTxt = t => !t.due ? 'sin fecha' : (n => n < 0 ? `venció hace ${-n} día${n < -1 ? 's' : ''}` : n === 0 ? 'vence hoy' : n === 1 ? 'vence mañana' : `vence en ${n} días`)(daysTo(t.due));
@@ -1673,6 +1684,36 @@ const A = {
     A.close(); put('tasks', t, `cambió la tarea ${name}`); toast('Guardado ✔', u);
   },
   onceDone(tid){ const t = S.tasks[tid]; if(!t) return; const u = snapshot([['tasks', tid]]); const cub = me === 'dani' && effOwner(t) !== t.owner; t.done = Date.now(); t.doneBy = me; delete t.snooze; delete t.ask; buzz(); pop('o:' + tid); put('tasks', t, `hizo: ${t.name}`); if(cub){ favorAdd(1); toast('¡Gracias, Dani! 💙 Gonzalo lo compensa otro día', u); } else toast('Hecho ✔', u); },
+  vencForm(tid){
+    const t = tid ? S.tasks[tid] : null; if(tid && (!t || t.kind !== 'venc')) return;
+    const rp = t ? (t.rep || 0) : 1, ld = t ? (t.lead ?? 7) : 7, ow = t ? t.owner : 'ambos';
+    A.open(`<h3>${t ? (t.icon || '🗓️') + ' Vencimiento' : '🗓️ Nuevo vencimiento'}</h3>
+      ${t ? '' : `<div class="chips" role="group" aria-label="Sugerencias">${VENC.map((v, i) => `<button type="button" onclick="A.vencPre(${i})">${v.i} ${esc(v.n)}</button>`).join('')}</div>`}
+      <label class="f">Nombre</label><input type="text" id="f_name" value="${t ? esc(t.name) : ''}" placeholder="Ej: Seguro del auto">
+      <label class="f">Próximo vencimiento</label><input type="date" id="f_due" value="${t ? esc(t.due || '') : ''}">
+      <label class="f">Se repite</label><select id="f_rep">${Object.keys(VREP).map(k => `<option value="${k}" ${+k === rp ? 'selected' : ''}>${VREP[k]}</option>`).join('')}</select>
+      <label class="f">Avisarme con anticipación</label><select id="f_lead">${[1, 3, 7, 15, 30].map(n => `<option value="${n}" ${n === ld ? 'selected' : ''}>${n === 1 ? '1 día antes' : n + ' días antes'}</option>`).join('')}</select>
+      <label class="f">Le toca a</label><select id="f_vown">${['ambos', 'gonzalo', 'dani'].map(o => `<option value="${o}" ${o === ow ? 'selected' : ''}>${M[o].n}</option>`).join('')}</select>
+      <div class="btns"><button class="pri" onclick="A.saveVenc('${t ? t.id : ''}')">Guardar</button><button onclick="A.close()">Cancelar</button></div>`);
+  },
+  vencPre(i){ const v = VENC[i]; if(!v) return; $('#f_name').value = v.n; $('#f_rep').value = String(v.r); A.vencIc = v.i; },
+  saveVenc(tid){
+    const name = $('#f_name').value.trim(); if(!name) return toast('Poné un nombre');
+    const due = $('#f_due').value, rp = +$('#f_rep').value || 0, ld = +$('#f_lead').value || 7, ow = $('#f_vown').value;
+    const ex = tid ? S.tasks[tid] : null; if(tid && !ex) return;
+    const nid = ex ? ex.id : 't_' + uid(), u = snapshot([['tasks', nid]]);
+    const t = ex || {id:nid, kind:'venc', icon:A.vencIc || '🗓️', done:null, ord:99, grp:'venc'};
+    t.name = name; t.rep = rp; t.lead = ld; t.owner = ['ambos', 'gonzalo', 'dani'].includes(ow) ? ow : 'ambos';
+    if(due){ if(t.due !== due) t.dd = parseDk(due).getDate(); t.due = due; } else { delete t.due; delete t.dd; }
+    A.vencIc = null; A.close(); put('tasks', t, ex ? `cambió el vencimiento ${name}` : `sumó el vencimiento ${name}`); toast('Guardado ✔', u);
+  },
+  vencDone(tid){
+    const t = S.tasks[tid]; if(!t || t.kind !== 'venc') return; const u = snapshot([['tasks', tid]]);
+    t.lastBy = me; t.lastAt = Date.now(); buzz(); pop('v:' + tid);
+    if(t.rep > 0 && t.due){ let n = addMonths(t.due, t.rep, t.dd), g = 0; while(daysTo(n) < 0 && g++ < 240) n = addMonths(n, t.rep, t.dd); t.due = n; put('tasks', t, `hizo: ${t.name}`); toast(`Hecho ✔ Próximo: ${fdate(t.due)}`, u); }
+    else { t.done = Date.now(); put('tasks', t, `hizo: ${t.name}`); toast('Hecho ✔', u); }
+  },
+  vencDel(tid){ const t = S.tasks[tid]; if(!t) return; const n = t.name, u = snapshot([['tasks', tid]]); del('tasks', tid, `borró el vencimiento ${n}`); toast('Vencimiento borrado', u); },
   onceDel(tid){ const t = S.tasks[tid]; if(!t) return; const n = t.name, u = snapshot([['tasks', tid]]); del('tasks', tid, `borró la tarea ${n}`); toast('Tarea borrada', u); },
   recForm(tid){
     const t = S.tasks[tid]; if(!t) return; const ds = recDays(t) || [];
@@ -1997,6 +2038,7 @@ function todoList(now = new Date(), j = joacoDay(now)){
   sorted('stores').forEach(s => { const n = Object.values(S.items).filter(i => i.store === s.id && needs(i)); if(n.length) todo.push({own:s.owner, html:`${s.icon} <b>${esc(s.name)}</b>: ${n.length} para comprar`, go:`A.filter('${s.id}');A.go('compras')`}); });
   ['gonzalo', 'dani'].forEach(w => { const l = Object.values(S.items).filter(i => bringer(i) === w).sort((a, b) => a.name.localeCompare(b.name)); if(l.length) todo.push({own:w, html:`🙋 Lo traés vos: <b>${l.map(i => esc(i.name)).join(', ')}</b>`, go:"A.go('compras')"}); });
   sorted('tasks').forEach(t => {
+    if(vencSoon(t)) todo.push({own:t.owner, html:`${t.icon || '🗓️'} ${esc(t.name)} <span class="meta">· ${vencTxt(t)}</span>`, btn:`<button class="b sm ok" onclick="A.vencDone('${t.id}')">Hecho</button>`});
     if(onceSoon(t)) todo.push({own:effOwner(t), html:`📌 ${esc(t.name)} <span class="meta">· ${onceTxt(t)}${effOwner(t) !== t.owner ? ' · cubre Dani por la guardia de Gonzalo' : ''}</span>${askOf(t) ? `<span class="ask-note">${askTxt(t)}</span>` : ''}`, btn:`<button class="b sm ok" onclick="A.onceDone('${t.id}')">Hecho</button>`});
     if(t.kind === 'rec' && recDue(t)) todo.push({own:effOwner(t), html:`${t.icon} ${esc(t.name)} <span class="meta">· ${ago(t.last)}${effOwner(t) !== t.owner ? ' · cubre Dani por la guardia de Gonzalo' : ''}</span>${askOf(t) ? `<span class="ask-note">${askTxt(t)}</span>` : ''}`, btn:`<button class="b sm ok" onclick="A.recDone('${t.id}')">Hecho</button>`});
     if(t.kind === 'cycle'){ const k = t.steps.findIndex((_, i) => !(t.cur || {})[i]); if(Object.keys(t.cur || {}).length) todo.push({own:t.owner, html:`${t.icon} ${esc(t.name)}: falta <b>${esc(t.steps[k].toLowerCase())}</b>`, btn:`<button class="b sm" onclick="A.step('${t.id}',${k})">${esc(t.steps[k])}</button>`}); (t.more || []).forEach((L, li) => { const kk = t.steps.findIndex((_, i) => !(L.cur || {})[i]); if(kk >= 0) todo.push({own:t.owner, html:`${t.icon} ${esc(t.name)}, carga ${li + 2}: falta <b>${esc(t.steps[kk].toLowerCase())}</b>`, btn:`<button class="b sm" onclick="A.stepL('${t.id}',${li},${kk})">${esc(t.steps[kk])}</button>`}); }); }
@@ -2014,7 +2056,7 @@ function badges(){
   const b = {};
   b.hoy = me ? todoList().filter(x => mine(x.own)).length : 0;
   b.compras = Object.values(S.items).filter(needs).length;
-  b.casa = Object.values(S.tasks).filter(t => (t.kind === 'rec' && recDue(t)) || onceSoon(t) || (t.kind === 'cycle' && (Object.keys(t.cur || {}).length || (t.more || []).length))).length;
+  b.casa = Object.values(S.tasks).filter(t => (t.kind === 'rec' && recDue(t)) || onceSoon(t) || vencSoon(t) || (t.kind === 'cycle' && (Object.keys(t.cur || {}).length || (t.more || []).length))).length;
   const now = new Date(), j = joacoDay(now), c = S.checks.mochila;
   b.joaco = (j && !j.fer && c && (c.date === dk() ? Object.keys(c.done).length : 0) < c.list.length ? 1 : 0);
   let read = 0; try { read = +localStorage.getItem(LS.read) || 0; } catch(e) {}
@@ -2076,6 +2118,10 @@ function vCasa(){
   const mRec = recOf('mant'), mFalta = MANT.filter(m => !S.tasks[m.id]);
   h += `<h2>${hic('casa')} Mantenimiento de la casa</h2><div class="card" id="mant">${mRec.length ? mRec.map(rec).join('') : '<p class="muted">Lo que se hace cada tanto y se olvida: filtros, sarro, matafuego. Sumá las sugeridas y ajustá cada cuánto toca.</p>'}
     <div class="btns">${mFalta.length ? `<button class="pri" onclick="A.mantAdd()">Sumar ${mRec.length ? 'las que faltan' : 'las sugeridas'}</button>` : ''}<button class="add" onclick="A.taskForm('rec','mant')">Nueva tarea de mantenimiento</button></div></div>`;
+  const vAll = all.filter(t => t.kind === 'venc'), vOpen = vAll.filter(t => !t.done).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')), vDone = vAll.filter(t => t.done).sort((a, b) => b.done - a.done).slice(0, 10);
+  const venc = t => `<div class="item${pc('v:' + t.id)}"><div class="t" onclick="A.vencForm('${t.id}')" ${KB} aria-label="Editar ${esc(t.name)}"><div><span class="tic">${t.icon || '🗓️'}</span>${esc(t.name)}</div><div class="meta">${t.due ? esc(fdate(t.due)) + ' · ' : ''}${t.done ? 'hecho ' + ago(t.done) : `<span class="tag${t.due && daysTo(t.due) <= 1 ? ' w' : ''}">${vencTxt(t)}</span> · ${(VREP[t.rep || 0] || 'Una sola vez').toLowerCase()}`}</div></div>${t.done ? '' : PB(t.owner, `A.cycleTask('${t.id}')`) + `<button class="b sm ok" onclick="A.vencDone('${t.id}')">Hecho</button>`}<button class="b sm x" onclick="A.vencDel('${t.id}')" aria-label="Borrar ${esc(t.name)}">✕</button></div>`;
+  h += `<h2>${hic('calendario')} Vencimientos</h2><div class="card" id="venc">${vOpen.map(venc).join('') || '<p class="muted">Seguros, servicios, cuota del colegio. Cargá la fecha y la app te avisa en Hoy unos días antes.</p>'}${vDone.length ? `<details><summary>Hechos (${vDone.length})</summary>${vDone.map(venc).join('')}</details>` : ''}
+    <div class="btns"><button class="add" onclick="A.vencForm()">Nuevo vencimiento</button></div></div>`;
   h += limCard();
   h += vDaniela(true);
   return h;

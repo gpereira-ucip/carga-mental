@@ -63,7 +63,7 @@ Las marcadas 🔑 necesitan algo de Gonzalo (una cuenta, una clave, un dato). En
 - [x] 50. "Pedile al otro": mandar una tarea con un mensaje. — ✔ 2026-11-28 (v1.34.0)
 - [x] 51. Limonero con calendario estacional (riego verano/invierno, fertilización, poda). — ✔ 2026-11-30 (v1.35.0) · Calendario general para Buenos Aires, pendiente de revisión de Gonzalo.
 - [x] 52. Mantenimiento de la casa (filtro del lavavajillas, sarro, aire acondicionado, matafuego). — ✔ 2026-12-01 (v1.36.0) · Plazos sugeridos pendientes de revisión de Gonzalo.
-- [ ] 53. Vencimientos (seguros, servicios, cuota del colegio) como recordatorios.
+- [x] 53. Vencimientos (seguros, servicios, cuota del colegio) como recordatorios. — ✔ 2026-12-02 (v1.37.0) · Sin fechas precargadas: Gonzalo carga las suyas.
 - [ ] 54. Rutina nocturna de orden de 10 minutos con checklist.
 - [ ] 55. Historial por tarea (quién la hizo y cuándo).
 - [ ] 56. Visita de Daniela: plantilla de indicaciones que se repiten y registro de qué cocinó.
