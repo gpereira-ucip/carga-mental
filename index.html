@@ -472,16 +472,19 @@ const MANT = [
   {id:'t_mant_aire', name:'Limpiar los filtros del aire acondicionado', icon:'❄️', every:60},
   {id:'t_mant_matafuego', name:'Revisar el matafuego (aguja y vencimiento)', icon:'🧯', every:180}
 ];
+/* rutina nocturna de orden (v1.38.0): 10 minutos en total */
+const NOCHE = ['Platos al lavavajillas y mesada limpia (3 min)','Juntar lo que quedó en el living y la mesa (2 min)','Ropa sucia al cesto (1 min)','Dejar lista la ropa de mañana (1 min)','Mochila de Joaco junto a la puerta (1 min)','Sacar la basura de la cocina (1 min)','Mirar la agenda de mañana (1 min)'];
 /* vencimientos (v1.37.0) */
 const VENC = [
   {n:'Seguro del auto', i:'🚗', r:1}, {n:'Seguro del hogar', i:'🏠', r:12}, {n:'Cuota del colegio', i:'🎒', r:1},
   {n:'Luz', i:'💡', r:1}, {n:'Gas', i:'🔥', r:1}, {n:'Internet y cable', i:'📶', r:1}
 ];
 const VREP = {0:'Una sola vez', 1:'Cada mes', 2:'Cada 2 meses', 3:'Cada 3 meses', 6:'Cada 6 meses', 12:'Cada año'};
-const VERSION = '1.37.0';
+const VERSION = '1.38.0';
 const SCHEMA = 7; // versión de la estructura de datos guardados (ver MIGRATIONS)
 /* Novedades: la primera es la versión actual. "hechas" = ítems del plan de 100 tildados hasta esa versión. */
 const NEWS = [
+  {v:'1.38.0', d:'2026-12-03', hechas:54, items:['Rutina nocturna de orden: en Casa hay una tarjeta nueva «🌙 Rutina nocturna» con una checklist de 10 minutos para dejar la casa lista antes de dormir (platos, living, ropa sucia, ropa de mañana, mochila de Joaco, basura y agenda). Cada paso se tilda con tu nombre y la tarjeta se reinicia sola cada día.','A partir de las 20 h, si falta algo, aparece en Hoy «Rutina nocturna 3/7». Con «Editar» cambiás los pasos (uno por renglón) y podés volver a las sugeridas. Cuando se completa, ¡hay festejo!']},
   {v:'1.37.0', d:'2026-12-02', hechas:53, items:['Vencimientos: en Casa hay una sección nueva para seguros, servicios y la cuota del colegio. Cargás la fecha, si se repite (cada mes, cada 2 o 3 meses, cada 6 o cada año) y con cuántos días de anticipación querés el aviso.','Cuando se acerca la fecha aparece en Hoy con «vence en 3 días» y el botón «Hecho». Si se repite, al tocarlo la fecha pasa sola al próximo mes (o año); si era una sola vez, queda en «Hechos». Con «Deshacer» volvés atrás.','Tocá un vencimiento para cambiar el nombre, la fecha, cada cuánto se repite, el aviso o a quién le toca.']},
   {v:'1.36.0', d:'2026-12-01', hechas:52, items:['Mantenimiento de la casa: en Casa hay una sección nueva con las tareas que se hacen cada tanto y se olvidan. Tocá «Sumar las sugeridas» y aparecen: limpiar el filtro del lavavajillas (cada 30 días), sacar el sarro del lavavajillas (cada 90), limpiar los filtros del aire acondicionado (cada 60) y revisar el matafuego (cada 180).','Funcionan como cualquier tarea que se repite: «Hecho», posponer, cambiar cada cuánto toca o a quién le toca, y avisan en Hoy cuando llega el momento. Con «Nueva tarea» sumás las tuyas en esta sección.','Los plazos son sugerencias generales: ajustalos tocando el nombre de la tarea.']},
   {v:'1.35.0', d:'2026-11-30', hechas:51, items:['Limonero con calendario del año: en Casa hay una tarjeta nueva «🍋 Limonero» que dice en qué estación estamos, cada cuántos días conviene regar y qué toca este mes (fertilizar, podar, proteger de heladas, cosechar). Abajo está el año completo, con el mes actual resaltado.','Podés tocar «Ajustar el riego con las estaciones»: la tarea «Regar el limonero» pasa sola a cada 2 días en verano y a cada 7 en invierno. Es opcional y se apaga con el mismo botón.','Es un calendario general para Buenos Aires: Gonzalo lo revisa y lo ajusta si hace falta.']},
@@ -1065,7 +1068,17 @@ const LIMON = [ // índice 0 = enero; r = cada cuántos días regar; hacer = qu�
 function limMes(d = new Date()){ return LIMON[d.getMonth()]; }
 const limDias = r => r === 1 ? 'todos los días' : `cada ${r} días`;
 function limSync(){ const t = (S.tasks || {}).t_riego, r = limMes().r; if(t && t.seas && t.every !== r){ t.every = r; put('tasks', t, null); } }
+/* Rutina nocturna (v1.38.0): documento opcional checks.noche {id, date, done:{i:quién}, list:[texto]}. Si falta, se leen las sugeridas. */
+function noc(){ const d = S.checks.noche || {}, list = Array.isArray(d.list) ? d.list.filter(x => typeof x === 'string' && x.trim()) : []; const l = list.length ? list : NOCHE.slice(), hoy = d.date === dk() && d.done && typeof d.done === 'object'; return {id:'noche', date:d.date || '', done:hoy ? d.done : {}, list:l, custom:list.length > 0, doc:d}; }
+const nocN = () => { const n = noc(); return n.list.filter((_, i) => n.done[i]).length; };
 let limOpen = false;
+function nocCard(){
+  const n = noc(), k = nocN();
+  return `<h2>${hic('casa')} Rutina nocturna</h2><div class="card" id="noche"><div class="row"><div><b>🌙 ${n.custom ? 'Orden antes de dormir' : '10 minutos para dejar todo listo'}</b><div class="meta">${k}/${n.list.length} hechos hoy</div></div><button class="b sm" onclick="A.nocheEdit()">Editar</button></div>
+    <div class="bar"><i style="width:${Math.round(100 * k / Math.max(1, n.list.length))}%"></i></div>
+    ${n.list.map((x, i) => `<label class="item"><input type="checkbox" class="${pc('n:' + i).trim()}" ${n.done[i] ? 'checked' : ''} onchange="A.nocheTick(${i})"><div class="t"><div>${esc(x)}</div>${n.done[i] ? `<div class="meta">${esc(M[n.done[i]]?.n || '')}</div>` : ''}</div></label>`).join('')}
+    <div class="sub">Se reinicia cada día.</div></div>`;
+}
 function limCard(){
   const m = limMes(), now = new Date().getMonth(), t = (S.tasks || {}).t_riego, MES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   return `<details class="card fold" id="limonero" ${limOpen ? 'open' : ''} ontoggle="limOpen=this.open"><summary><span class="fic" aria-hidden="true">🍋</span><span class="ft"><b>Limonero</b><small>${m.s} · regar ${limDias(m.r)}</small></span><span class="chev" aria-hidden="true">›</span></summary>
@@ -1801,6 +1814,24 @@ const A = {
   uniSave(){ const u = uni(); ['gim','calle'].forEach(k => { const t = u.tipos[k], v = id => ($('#u_' + k + '_' + id).value || '').trim();
       t.n = v('n') || UNI_DEF.tipos[k].n; t.arriba = v('a'); t.abajo = v('b'); t.pies = v('z'); t.c = [v('c0'), v('c1'), v('c2')]; t.chomba = $('#u_' + k + '_ch').checked; });
     u.inicio = $('#u_ini').value || ''; u.fin = $('#u_fin').value || ''; A.close(); put('checks', u, 'editó la ropa de la semana de Joaco'); },
+  nocheTick(i){
+    const n = noc(), u = snapshot([['checks', 'noche']]), d = Object.assign({}, n.doc, {id:'noche', date:dk(), done:Object.assign({}, n.done)});
+    if(n.custom) d.list = n.list; else delete d.list;
+    if(d.done[i]) delete d.done[i]; else { d.done[i] = me; buzz(); pop('n:' + i); }
+    const all = n.list.every((_, k) => d.done[k]); put('checks', d, all ? 'terminó la rutina nocturna 🌙' : null);
+    if(all && d.done[i]){ confetti(); toast('¡Casa lista para dormir! 🌙', u); }
+  },
+  nocheEdit(){
+    const n = noc();
+    A.open(`<h3>🌙 Rutina nocturna</h3><p class="muted">Un paso por renglón. Si ponés el tiempo entre paréntesis, ej: (2 min), queda claro cuánto lleva.</p>
+      <textarea id="f_noche" style="font-family:inherit;font-size:14px;min-height:200px">${esc(n.list.join('\n'))}</textarea>
+      <div class="btns"><button class="pri" onclick="A.nocheSave()">Guardar</button><button onclick="document.getElementById('f_noche').value = NOCHE.join('\n')">Volver a las sugeridas</button><button onclick="A.close()">Cancelar</button></div>`);
+  },
+  nocheSave(){
+    const n = noc(), u = snapshot([['checks', 'noche']]), l = $('#f_noche').value.split('\n').map(x => x.trim().slice(0, 80)).filter(Boolean);
+    const d = Object.assign({}, n.doc, {id:'noche', date:dk(), done:{}}); if(l.length && l.join('\n') !== NOCHE.join('\n')) d.list = l; else delete d.list;
+    A.close(); put('checks', d, 'editó la rutina nocturna'); toast('Rutina guardada 🌙', u);
+  },
   mochilaEdit(){
     const c = S.checks.mochila;
     A.open(`<h3>Checklist de la mochila</h3><p class="muted">Un ítem por renglón. Podés agregar cosas por día, ej: "Mar: ropa de Educación Física".</p>
@@ -2046,6 +2077,7 @@ function todoList(now = new Date(), j = joacoDay(now)){
   if(favorN() > 0) todo.push({own:'gonzalo', html:`🤝 Dani cubrió <b>${favorN()}</b> tarea${favorN() > 1 ? 's' : ''} por tus guardias. Cuando puedas, devolvele una`, btn:`<button class="b sm ok" onclick="A.favorPay()">Devolví una</button>`});
   /* v1.20.1 (pedido de Gonzalo): los turnos médicos ya no aparecen en «Te toca»; se ven en el desplegable de la pestaña Joaco. */
   if(j && !j.fer){ const c = S.checks.mochila, done = c.date === dk() ? Object.keys(c.done).length : 0; if(done < c.list.length) todo.push({own:j.lleva, html:`🎒 Mochila de Joaco ${done}/${c.list.length}`, go:`A.go('joaco')`}); }
+  if(now.getHours() >= 20){ const nn = noc(), k = nocN(); if(k < nn.list.length) todo.push({own:'ambos', html:`🌙 Rutina nocturna ${k}/${nn.list.length}`, go:`A.go('casa')`}); }
   const pend = Object.values(S.indic).filter(n => !n.done).length;
   if(S.checks.daniela?.next && daysTo(S.checks.daniela.next) >= 0 && daysTo(S.checks.daniela.next) <= 2) todo.push({own:S.checks.daniela.coord, html:`🧹 Daniela viene ${fdate(S.checks.daniela.next)} · ${pend} indicaciones`, go:`A.go('casa')`});
   return todo;
@@ -2122,6 +2154,7 @@ function vCasa(){
   const venc = t => `<div class="item${pc('v:' + t.id)}"><div class="t" onclick="A.vencForm('${t.id}')" ${KB} aria-label="Editar ${esc(t.name)}"><div><span class="tic">${t.icon || '🗓️'}</span>${esc(t.name)}</div><div class="meta">${t.due ? esc(fdate(t.due)) + ' · ' : ''}${t.done ? 'hecho ' + ago(t.done) : `<span class="tag${t.due && daysTo(t.due) <= 1 ? ' w' : ''}">${vencTxt(t)}</span> · ${(VREP[t.rep || 0] || 'Una sola vez').toLowerCase()}`}</div></div>${t.done ? '' : PB(t.owner, `A.cycleTask('${t.id}')`) + `<button class="b sm ok" onclick="A.vencDone('${t.id}')">Hecho</button>`}<button class="b sm x" onclick="A.vencDel('${t.id}')" aria-label="Borrar ${esc(t.name)}">✕</button></div>`;
   h += `<h2>${hic('calendario')} Vencimientos</h2><div class="card" id="venc">${vOpen.map(venc).join('') || '<p class="muted">Seguros, servicios, cuota del colegio. Cargá la fecha y la app te avisa en Hoy unos días antes.</p>'}${vDone.length ? `<details><summary>Hechos (${vDone.length})</summary>${vDone.map(venc).join('')}</details>` : ''}
     <div class="btns"><button class="add" onclick="A.vencForm()">Nuevo vencimiento</button></div></div>`;
+  h += nocCard();
   h += limCard();
   h += vDaniela(true);
   return h;

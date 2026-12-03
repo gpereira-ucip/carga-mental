@@ -1,5 +1,12 @@
 # Novedades de Carga Mental
 
+## v1.38.0 — 2026-12-03
+- Ítem 54 del plan: rutina nocturna de orden de 10 minutos. En Casa hay una tarjeta nueva «🌙 Rutina nocturna» con una checklist de 7 pasos que suman 10 minutos: platos y mesada (3), juntar el living y la mesa (2), ropa sucia al cesto (1), ropa de mañana lista (1), mochila de Joaco junto a la puerta (1), basura de la cocina (1) y mirar la agenda de mañana (1). Cada paso se tilda con el nombre de quien lo hizo, hay barra de progreso y se reinicia sola cada día. Al completarla hay confeti y «Deshacer».
+- A partir de las 20 h, si falta algo, aparece en Hoy «Rutina nocturna 3/7» (para Gonzalo y Dani) que lleva a Casa. «Editar» permite cambiar los pasos (uno por renglón), con «Volver a las sugeridas»; guardar vacío o igual a las sugeridas vuelve al modo estándar. «Deshacer» devuelve la lista anterior.
+- Los pasos y tiempos son una propuesta mía, sin consulta web (no hay datos médicos ni fechas oficiales): **pendiente de revisión de Gonzalo** por si querés otros pasos o minutos.
+- Estructura de datos: sin migración (SCHEMA sigue en 7). `checks.noche` ({id, date, done, list?}) es un documento opcional que se crea al tildar o editar; si falta se leen las sugeridas.
+- Pruebas: datos intactos al abrir, 7 pasos que suman 10 min, tilde y destilde, aviso en Hoy solo desde las 20 h y que desaparece al completar, edición y deshacer, vacío vuelve a las sugeridas, reinicio por cambio de día, datos ajenos intactos y 390 px en claro y oscuro. Pruebas viejas adaptadas a 54/100.
+
 ## v1.37.0 — 2026-12-02
 - Ítem 53 del plan: vencimientos. En Casa hay una sección nueva «Vencimientos» para seguros, servicios y la cuota del colegio. Cada uno lleva nombre, próxima fecha, repetición (una sola vez, cada mes, 2, 3 o 6 meses, cada año), aviso con 1, 3, 7, 15 o 30 días de anticipación y a quién le toca. Hay sugerencias con un toque (seguro del auto y del hogar, colegio, luz, gas, internet) que solo completan el formulario: no se carga ninguna fecha inventada.
 - Cuando entra en el plazo del aviso, el vencimiento aparece en Hoy («vence en 3 días», «vence hoy», «venció hace 2 días») con el botón «Hecho». Si se repite, al tocarlo la fecha pasa sola al período siguiente (conserva el día del mes: un 31 vuelve a 31 después de febrero); si era de una sola vez, queda en «Hechos». «Deshacer» funciona en alta, hecho y borrado.

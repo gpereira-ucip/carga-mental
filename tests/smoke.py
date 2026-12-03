@@ -39,7 +39,7 @@ Levanta un servidor local, abre la app en un celular simulado (390x844) y recorr
 Falla si hay errores de JavaScript o de consola, o si la página se ensancha más de 390 px.
 Guarda capturas en /tmp/cm-*.png para revisarlas.
 """
-import http.server, json, os, socketserver, sys, threading
+import re, http.server, json, os, socketserver, sys, threading
 from functools import partial
 from playwright.sync_api import sync_playwright
 
@@ -594,7 +594,7 @@ with sync_playwright() as p:
         check(it['i_agua']['cat'] == 'bebidas' and it['i_mio']['cat'] == 'frescos' and it['i_huerfano']['cat'] == 'almacen', f"v1.5: categorías mal asignadas {[x['cat'] for x in it.values()]}")
         check(all(x['qty'] is None and x['unit'] == '' for x in it.values()), 'v1.5: cantidad/unidad iniciales')
         check(it['i_mio']['hist'] == [{'at': 1762000000000, 'by': None}] and it['i_agua']['hist'] == [], f"v1.5: historial inicial {it['i_mio']['hist']}")
-        check(pg.locator('#sheet >> text=53/100').count() > 0, 'v1.5: Novedades no muestra 53/100')
+        check(pg.locator('#sheet >> text=54/100').count() > 0, 'v1.5: Novedades no muestra 53/100')
         pg.screenshot(path=f'/tmp/cm-v15-novedades-{scheme}.png')
         pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
         pg.reload(); pg.wait_for_timeout(1800)
@@ -733,7 +733,7 @@ with sync_playwright() as p:
         for x in d0['items'].values(): x.pop('auto', None)
         check(d0 == con_m6(pre), 'v1.6: la migración cambió o perdió datos de v1.5.0')
         check(json.loads(pg.evaluate('localStorage.getItem("cm_backup_v2")') or 'null') == pre, 'v1.6: no quedó la copia cm_backup_v2 idéntica')
-        check(pg.locator('#sheet >> text=53/100').count() > 0, 'v1.6: Novedades no se abrió con 50/100')
+        check(pg.locator('#sheet >> text=54/100').count() > 0, 'v1.6: Novedades no se abrió con 50/100')
         pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
         # Cálculo del promedio
         calc = pg.evaluate("""() => { const D = 86400000, t = 1e12, h = a => ({hist: a.map(n => ({at: t + n * D}))});
@@ -804,7 +804,7 @@ with sync_playwright() as p:
         ctx.close()
 
     # ---------- 10. v1.7.0: aviso anticipado («se acaba en 2 días») ----------
-    init17 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.37.0');"
+    init17 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.38.0');"
               " if(!localStorage.getItem('cm_data')){ const d = %s; d._v = 7; d.tpls = {}; d.ideas = {}; d.checks.m6 = {id:'m6'}; d.checks.m7 = {id:'m7'}; d.tasks.t_ropajoaco = {id:'t_ropajoaco', kind:'cycle', name:'Ropa de Joaco', icon:'🎽', owner:'ambos', steps:['Uniforme','Educación física','En la mochila'], cur:{}, lastDone:null, ord:8, grp:'diaria'}; Object.values(d.tasks || {}).forEach(t => { if(!t.grp) t.grp = t.kind === 'cycle' ? 'diaria' : (t.id === 't_orden' ? 'orden' : 'otra'); }); Object.values(d.items).forEach(i => i.auto = true);"
               " localStorage.setItem('cm_pre', JSON.stringify(d)); localStorage.setItem('cm_data', JSON.stringify(d)); }") % json.dumps(V15)
     for scheme in ['light', 'dark']:
@@ -940,7 +940,7 @@ with sync_playwright() as p:
         ctx.close()
 
     # ---- v1.12.0: plantillas de pedido (migración al esquema 4) ----
-    init18 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.37.0');"
+    init18 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.38.0');"
               " if(!localStorage.getItem('cm_data')){ const d = %s; d._v = 3; Object.values(d.items).forEach(i => i.auto = true);"
               " localStorage.setItem('cm_pre', JSON.stringify(d)); localStorage.setItem('cm_data', JSON.stringify(d)); }") % json.dumps(V15)
     for scheme in ['light', 'dark']:
@@ -1286,7 +1286,7 @@ with sync_playwright() as p:
     V5['tasks']['t_orden'] = {'id':'t_orden','kind':'rec','name':'Orden general (cocina y living)','icon':'🧺','owner':'ambos','every':1,'last':1762000000000,'ord':3}
     V5['areas']['a_salud'] = {'id':'a_salud','name':'Turnos médicos y odontología de Joaco','owner':'gonzalo'}
     V5['areas']['a_orden'] = {'id':'a_orden','name':'Orden general','owner':'ambos'}
-    init20 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.37.0');"
+    init20 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.38.0');"
               " if(!sessionStorage.getItem('s20')){ sessionStorage.setItem('s20','1'); localStorage.setItem('cm_data', %s); }") % json.dumps(json.dumps(V5))
     for scheme in ['light', 'dark']:
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init20)
@@ -1423,7 +1423,7 @@ with sync_playwright() as p:
 
     # ---- v1.24.0: ropa de Joaco aparte (ítem 43), migración al esquema 7 ----
     V6 = json.loads(json.dumps(con_m6(V15))); V6['tasks'].pop('t_ropajoaco', None); V6['checks'].pop('m7', None); V6['_v'] = 6; V6['tpls'] = {}; V6['ideas'] = {}
-    init24 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.37.0');"
+    init24 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.38.0');"
               " if(!sessionStorage.getItem('s24')){ sessionStorage.setItem('s24','1'); localStorage.setItem('cm_data', %s); }") % json.dumps(json.dumps(V6))
     for scheme in ['light', 'dark']:
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init24)
@@ -1455,7 +1455,7 @@ with sync_playwright() as p:
 
     # ---- v1.25.0: ropa de la semana de Joaco (sin migración) ----
     V7 = json.loads(json.dumps(con_m6(V15))); V7['_v'] = 7; V7['tpls'] = {}; V7['ideas'] = {}
-    init25 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.37.0');"
+    init25 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.38.0');"
               " if(!sessionStorage.getItem('s25')){ sessionStorage.setItem('s25','1'); localStorage.setItem('cm_data', %s); }") % json.dumps(json.dumps(V7))
     for scheme in ['light', 'dark']:
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init25)
@@ -1479,7 +1479,7 @@ with sync_playwright() as p:
         ctx.close()
 
     # ---- v1.26.0: tareas en días fijos (ítem 44, sin migración) ----
-    init26 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.37.0');"
+    init26 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.38.0');"
               " if(!sessionStorage.getItem('s26')){ sessionStorage.setItem('s26','1'); localStorage.setItem('cm_data', %s); }") % json.dumps(json.dumps(V7))
     for scheme in ['light', 'dark']:
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init26)
@@ -1537,7 +1537,7 @@ with sync_playwright() as p:
         ctx.close()
 
     # ---- v1.27.0: tareas de una sola vez con fecha límite (ítem 45, sin migración) ----
-    init27 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.37.0');"
+    init27 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.38.0');"
               " if(!sessionStorage.getItem('s27')){ sessionStorage.setItem('s27','1'); localStorage.setItem('cm_data', %s); }") % json.dumps(json.dumps(V7))
     for scheme in ['light', 'dark']:
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init27)
@@ -1959,6 +1959,50 @@ with sync_playwright() as p:
         d0 = json.loads(json.dumps(S(pg))); [d0['tasks'].pop(k) for k in ['t_v1', 't_v2']]; d0['log'] = V7['log']
         check(d0 == V7, 'v1.37.0: tocó otros datos')
         check(pg.evaluate("document.documentElement.scrollWidth") == 390, f'v1.37.0: scroll horizontal ({scheme})')
+        ctx.close()
+
+    # ---- v1.38.0: rutina nocturna (ítem 54, sin migración) ----
+    for scheme in ['light', 'dark']:
+        ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init27.replace('1.27.0', '1.38.0').replace('s27', 's38')); pg = ctx.new_page()
+        pg.on('pageerror', lambda e: errs.append(f'[v1.38.0] JS: {e}'))
+        pg.on('console', lambda m: errs.append(f'[v1.38.0] consola: {m.text}') if m.type == 'error' else None)
+        pg.goto(URL); pg.wait_for_timeout(1500)
+        check(S(pg) == V7, 'v1.38.0: al abrir cambió o perdió datos')
+        check(pg.evaluate("SCHEMA") == 7, 'v1.38.0: no debería haber migración nueva')
+        pg.evaluate("A.go('casa'); render()"); pg.wait_for_timeout(250)
+        check(pg.locator('#noche').count() == 1 and pg.locator('#noche input[type=checkbox]').count() == 7, 'v1.38.0: falta la tarjeta con 7 pasos')
+        check(pg.locator('#noche >> text=0/7 hechos hoy').count() == 1, 'v1.38.0: no arranca en 0/7')
+        check(sum(int(m) for m in re.findall(r'\((\d+) min\)', ' '.join(pg.evaluate("NOCHE")))) == 10, 'v1.38.0: las sugeridas no suman 10 minutos')
+        pg.locator('#noche input[type=checkbox]').nth(0).click(); pg.wait_for_timeout(300)
+        N = S(pg)['checks']['noche']; check(N['date'] == pg.evaluate("dk()") and N['done'] == {'0': 'gonzalo'} and 'list' not in N, f'v1.38.0: tilde mal guardado {N}')
+        check(pg.locator('#noche >> text=1/7 hechos hoy').count() == 1, 'v1.38.0: no muestra 1/7')
+        pg.click('#toast >> text=Deshacer') if pg.locator('#toast >> text=Deshacer').count() else None
+        pg.evaluate("A.nocheTick(0)"); pg.wait_for_timeout(250)
+        check(S(pg)['checks']['noche']['done'] == {}, 'v1.38.0: destildar no limpió')
+        # Hoy: a las 20 h aparece, a las 10 h no
+        t20 = pg.evaluate("todoList(new Date(2026, 11, 3, 21, 0)).map(x => x.html).join('|')"); t10 = pg.evaluate("todoList(new Date(2026, 11, 3, 10, 0)).map(x => x.html).join('|')")
+        check('Rutina nocturna 0/7' in t20 and 'Rutina nocturna' not in t10, f'v1.38.0: aviso en Hoy mal {t20[:120]}')
+        # editar
+        pg.evaluate("A.nocheEdit()"); pg.wait_for_timeout(250)
+        pg.evaluate("document.getElementById('f_noche').value = 'Cargar el celular\\nApagar luces'"); pg.click('#sheet >> text=Guardar'); pg.wait_for_timeout(300)
+        N = S(pg)['checks']['noche']; check(N['list'] == ['Cargar el celular', 'Apagar luces'], f'v1.38.0: edición mal guardada {N}')
+        pg.evaluate("render()"); pg.wait_for_timeout(200)
+        pg.screenshot(path=f'/tmp/cm-noche-{scheme}.png', full_page=False)
+        pg.click('#toast >> text=Deshacer'); pg.wait_for_timeout(300)
+        check('list' not in S(pg)['checks']['noche'], 'v1.38.0: deshacer la edición no volvió a las sugeridas')
+        pg.evaluate("A.nocheEdit()"); pg.wait_for_timeout(250); pg.evaluate("document.getElementById('f_noche').value = 'Uno\\nDos'"); pg.click('#sheet >> text=Guardar'); pg.wait_for_timeout(300)
+        pg.evaluate("A.nocheTick(0)"); pg.wait_for_timeout(200); pg.evaluate("A.nocheTick(1)"); pg.wait_for_timeout(300)
+        check(pg.evaluate("nocN()") == 2 and pg.locator('#noche >> text=2/2 hechos hoy').count() == 1, 'v1.38.0: completar la rutina no cuenta 2/2')
+        check('Rutina nocturna' not in pg.evaluate("todoList(new Date(2026, 11, 3, 21, 0)).map(x => x.html).join('|')"), 'v1.38.0: completa y sigue en Hoy')
+        # al día siguiente se reinicia sola
+        pg.evaluate("(() => { const d = S.checks.noche; d.date = '2020-01-01'; save(); render(); })()"); pg.wait_for_timeout(200)
+        check(pg.evaluate("nocN()") == 0, 'v1.38.0: no se reinició con el día')
+        # editar con vacío vuelve a las sugeridas
+        pg.evaluate("A.nocheEdit()"); pg.wait_for_timeout(250); pg.evaluate("document.getElementById('f_noche').value = ''"); pg.click('#sheet >> text=Guardar'); pg.wait_for_timeout(300)
+        check('list' not in S(pg)['checks']['noche'] and pg.evaluate("noc().list.length") == 7, 'v1.38.0: vacío no volvió a las sugeridas')
+        d0 = json.loads(json.dumps(S(pg))); d0['checks'].pop('noche'); d0['log'] = V7['log']
+        check(d0 == V7, 'v1.38.0: tocó otros datos')
+        check(pg.evaluate("document.documentElement.scrollWidth") == 390, f'v1.38.0: scroll horizontal ({scheme})')
         ctx.close()
 
     b.close()
