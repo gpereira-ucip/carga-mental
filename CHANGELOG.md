@@ -1,5 +1,16 @@
 # Novedades de Carga Mental
 
+## v1.39.0 — 2026-12-04
+- Pedido de Gonzalo (4/12): mejorar la estética a fondo, poder borrar mensajes y que en las tareas del día quede quién las hizo, aunque no le tocara.
+- La carga de hoy: la tarjeta pasó a ser una escena azul marino con el camión en la ruta. El cerebro crece con los pendientes (liviana, normal, pesada) y con carga pesada transpira; sin pendientes, el camión va vacío con unas chispitas. Un medidor de tres barritas marca el nivel. Abajo, el reparto: una barra con lo que le queda a Gonzalo (azul), a Dani (rosa) y a los dos (rayado), y cuántas tareas hizo cada uno hoy, más las «manos de ayuda» del día. De noche aparece la luna en vez del sol.
+- Ayudar al otro: en «Lo de los demás» el botón dice «La hago yo». Toda tarea marcada como hecha guarda quién la hizo; si le tocaba a otra persona queda anotado «le dio una mano a …» y el movimiento dice «hizo por …». El caso de Dani cubriendo una guardia de Gonzalo sigue igual (con compensación).
+- Nueva tarjeta «Hecho hoy» en Hoy: cada tarea hecha en el día, quién y a qué hora. Tocándola se cambia quién la hizo (Gonzalo, Dani, Daniela, Joaco, abuelos) o se desmarca si no se hizo. Todo con «Deshacer».
+- Ítem 55 del plan: historial por tarea. Al abrir una tarea (que se repite o de una vez) se ve quién la hizo y cuándo (últimas 12; se guardan 30).
+- Mensajes: tocar un mensaje abre «Copiar el texto» o «Borrar este mensaje»; «Borrar…» permite borrar los de más de una semana o todos. Se borran en todos los teléfonos y tienen «Deshacer».
+- Estética: Hoy ordenado por prioridad (carga, te toca, lo de los demás, hecho hoy y después el estado de la casa), títulos más livianos, «Hecho» en verde suave, renglones con el detalle abajo, acciones de cada tarea en una barrita discreta y «todavía sin hacer» en lugar de «sin registro».
+- Estructura de datos: sin migración (SCHEMA sigue en 7). `hist` ([{at, by, for?}], hasta 30) es un campo opcional de las tareas; las viejas se leen desde `last`/`done`/`lastDone`.
+- Pruebas: ayuda anotada y «hizo por», tarea de los dos sin ayuda, «Hecho hoy», reparto en la escena, «La hago yo», cambiar quién y deshacer, desmarcar, historial en la hoja, borrar uno/todos con deshacer, accesibilidad, datos ajenos intactos y 390 px en claro y oscuro.
+
 ## v1.38.0 — 2026-12-03
 - Ítem 54 del plan: rutina nocturna de orden de 10 minutos. En Casa hay una tarjeta nueva «🌙 Rutina nocturna» con una checklist de 7 pasos que suman 10 minutos: platos y mesada (3), juntar el living y la mesa (2), ropa sucia al cesto (1), ropa de mañana lista (1), mochila de Joaco junto a la puerta (1), basura de la cocina (1) y mirar la agenda de mañana (1). Cada paso se tilda con el nombre de quien lo hizo, hay barra de progreso y se reinicia sola cada día. Al completarla hay confeti y «Deshacer».
 - A partir de las 20 h, si falta algo, aparece en Hoy «Rutina nocturna 3/7» (para Gonzalo y Dani) que lleva a Casa. «Editar» permite cambiar los pasos (uno por renglón), con «Volver a las sugeridas»; guardar vacío o igual a las sugeridas vuelve al modo estándar. «Deshacer» devuelve la lista anterior.
