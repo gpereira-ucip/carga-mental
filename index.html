@@ -567,10 +567,11 @@ const VENC = [
   {n:'Luz', i:'💡', r:1}, {n:'Gas', i:'🔥', r:1}, {n:'Internet y cable', i:'📶', r:1}
 ];
 const VREP = {0:'Una sola vez', 1:'Cada mes', 2:'Cada 2 meses', 3:'Cada 3 meses', 6:'Cada 6 meses', 12:'Cada año'};
-const VERSION = '1.39.0';
+const VERSION = '1.40.0';
 const SCHEMA = 7; // versión de la estructura de datos guardados (ver MIGRATIONS)
 /* Novedades: la primera es la versión actual. "hechas" = ítems del plan de 100 tildados hasta esa versión. */
 const NEWS = [
+  {v:'1.40.0', d:'2026-12-07', hechas:56, items:['Visita de Daniela: en su pestaña hay una tarjeta nueva «📌 Indicaciones que se repiten» con lo que le pedís casi siempre (tareas y comidas). Con «Sumar las fijas a esta visita» se agregan de una sola vez (sin repetir las que ya están). También podés tocar el 📌 de cualquier indicación para dejarla fija.','Nueva tarjeta «🍲 Lo que cocinó Daniela»: cuando se marca una comida como hecha queda anotada con la fecha, y también podés anotar a mano lo que cocinó. Todo tiene «Deshacer».']},
   {v:'1.39.0', d:'2026-12-04', hechas:55, items:['Pedido de Gonzalo: estética renovada. La tarjeta de la carga ahora es una escena: el camión va por la ruta con el cerebro arriba, que crece cuando hay mucho para hacer (y transpira si la carga es pesada). Abajo se ve cómo se reparte entre Gonzalo y Dani: cuánto le queda a cada uno y cuánto hizo hoy.','Cualquiera puede hacer una tarea aunque no le toque: en «Lo de los demás» el botón dice «La hago yo» y queda anotado que le diste una mano. Nueva tarjeta «Hecho hoy» en Hoy con quién hizo cada cosa; tocándola podés cambiar quién la hizo o desmarcarla.','Historial de cada tarea: al abrir una tarea ves quién la hizo y cuándo (ítem 55 del plan).','Mensajes: tocá un mensaje para copiarlo o borrarlo, y con «Borrar…» podés borrar los de más de una semana o todos. Todo tiene «Deshacer».','Detalles: «Hecho» en verde suave, acciones de cada tarea más prolijas y títulos más claros.']},
   {v:'1.38.0', d:'2026-12-03', hechas:54, items:['Rutina nocturna de orden: en Casa hay una tarjeta nueva «🌙 Rutina nocturna» con una checklist de 10 minutos para dejar la casa lista antes de dormir (platos, living, ropa sucia, ropa de mañana, mochila de Joaco, basura y agenda). Cada paso se tilda con tu nombre y la tarjeta se reinicia sola cada día.','A partir de las 20 h, si falta algo, aparece en Hoy «Rutina nocturna 3/7». Con «Editar» cambiás los pasos (uno por renglón) y podés volver a las sugeridas. Cuando se completa, ¡hay festejo!']},
   {v:'1.37.0', d:'2026-12-02', hechas:53, items:['Vencimientos: en Casa hay una sección nueva para seguros, servicios y la cuota del colegio. Cargás la fecha, si se repite (cada mes, cada 2 o 3 meses, cada 6 o cada año) y con cuántos días de anticipación querés el aviso.','Cuando se acerca la fecha aparece en Hoy con «vence en 3 días» y el botón «Hecho». Si se repite, al tocarlo la fecha pasa sola al próximo mes (o año); si era una sola vez, queda en «Hechos». Con «Deshacer» volvés atrás.','Tocá un vencimiento para cambiar el nombre, la fecha, cada cuánto se repite, el aviso o a quién le toca.']},
@@ -1208,14 +1209,14 @@ function nocCard(){
   const n = noc(), k = nocN();
   return `<h2>${hic('casa')} Rutina nocturna</h2><div class="card" id="noche"><div class="row"><div><b>🌙 ${n.custom ? 'Orden antes de dormir' : '10 minutos para dejar todo listo'}</b><div class="meta">${k}/${n.list.length} hechos hoy</div></div><button class="b sm" onclick="A.nocheEdit()">Editar</button></div>
     <div class="bar"><i style="width:${Math.round(100 * k / Math.max(1, n.list.length))}%"></i></div>
-    ${n.list.map((x, i) => `<label class="item"><input type="checkbox" class="${pc('n:' + i).trim()}" ${n.done[i] ? 'checked' : ''} onchange="A.nocheTick(${i})"><div class="t"><div>${esc(x)}</div>${n.done[i] ? `<div class="meta">${esc(M[n.done[i]]?.n || '')}</div>` : ''}</div></label>`).join('')}
+    ${n.list.map((x, i) => `<label class="item"><input type="checkbox" class="${pc('n:' + i).trim()}" ${n.done[i] ? 'checked' : ''} onchange="A.nocheTick(${i})" aria-label="Hecho: ${esc(x)}"><div class="t"><div>${esc(x)}</div>${n.done[i] ? `<div class="meta">${esc(M[n.done[i]]?.n || '')}</div>` : ''}</div></label>`).join('')}
     <div class="sub">Se reinicia cada día.</div></div>`;
 }
 function limCard(){
   const m = limMes(), now = new Date().getMonth(), t = (S.tasks || {}).t_riego, MES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   return `<details class="card fold" id="limonero" ${limOpen ? 'open' : ''} ontoggle="limOpen=this.open"><summary><span class="fic" aria-hidden="true">🍋</span><span class="ft"><b>Limonero</b><small>${m.s} · regar ${limDias(m.r)}</small></span><span class="chev" aria-hidden="true">›</span></summary>
     <div class="lim-now"><b>Este mes (${MES[now].toLowerCase()})</b>${m.hacer.map(x => `<div>• ${esc(x)}</div>`).join('')}</div>
-    ${t ? `<label class="item"><input type="checkbox" ${t.seas ? 'checked' : ''} onchange="A.limAuto()"><div class="t">Ajustar el riego con las estaciones<div class="meta">«Regar el limonero» pasa solo a ${limDias(m.r)} este mes y cambia con el año.</div></div></label>` : ''}
+    ${t ? `<label class="item"><input type="checkbox" ${t.seas ? 'checked' : ''} onchange="A.limAuto()" aria-label="Ajustar el riego con las estaciones"><div class="t">Ajustar el riego con las estaciones<div class="meta">«Regar el limonero» pasa solo a ${limDias(m.r)} este mes y cambia con el año.</div></div></label>` : ''}
     <h4 style="margin:12px 0 4px">El año completo</h4>
     ${LIMON.map((x, i) => `<div class="lim-m${i === now ? ' cur' : ''}"><b>${MES[i].slice(0, 3)}</b><span>Regar ${limDias(x.r)}${x.hacer.map(h => `<small>${esc(h)}</small>`).join('')}</span></div>`).join('')}
     <p class="muted" style="margin-top:8px">Calendario general para Buenos Aires (hemisferio sur). Pendiente de revisión de Gonzalo: si tu limonero está en maceta o tiene otra necesidad, ajustalo en la tarea.</p></details>`;
@@ -1896,8 +1897,25 @@ const A = {
     const el = $('#in_' + kind); const text = el.value.trim(); if(!text) return;
     el.value = ''; put('indic', {id:'n_'+uid(), text, kind, done:false, created:Date.now()}, `dejó para Daniela: ${text}`);
   },
-  toggleIndic(id){ const n = S.indic[id]; const u = snapshot([['indic', id]]); n.done = !n.done; n.doneAt = n.done ? Date.now() : null; if(n.done){ buzz(); pop('n:' + id); } put('indic', n, n.done ? `Daniela: hecho «${n.text}»` : null);
+  toggleIndic(id){ const n = S.indic[id]; const u = snapshot([['indic', id], ['checks', 'dcook']]); n.done = !n.done; n.doneAt = n.done ? Date.now() : null; if(n.done){ buzz(); pop('n:' + id); }
+    if(n.kind === 'comida'){ const lg = dcook().filter(x => x.iid !== id); if(n.done) lg.push({at:Date.now(), text:n.text, iid:id, by:me}); put('checks', {id:'dcook', log:lg.sort((a, b) => b.at - a.at).slice(0, 40)}); }
+    put('indic', n, n.done ? `Daniela: hecho «${n.text}»` : null);
     if(n.done && !Object.values(S.indic).some(x => !x.done)){ confetti(); toast('¡Todo hecho! Gracias 🙌', u); } else if(n.done) toast('Hecho ✔', u); },
+  addFija(){ const el = $('#in_fija'), t = el.value.trim().slice(0, 80); if(!t) return; const k = $('#in_fijak').value === 'comida' ? 'comida' : 'tarea', l = dfijas();
+    if(l.some(x => x.k === k && x.t.toLowerCase() === t.toLowerCase())) return toast('Esa ya está en las fijas'); const u = snapshot([['checks', 'dfijas']]);
+    put('checks', {id:'dfijas', list:l.concat([{t, k}])}, `sumó una indicación fija para Daniela: ${t}`); toast('Fija agregada', u); },
+  delFija(i){ const l = dfijas(); if(!l[i]) return; const u = snapshot([['checks', 'dfijas']]); const x = l.splice(i, 1)[0]; put('checks', {id:'dfijas', list:l}); toast('Fija quitada', u); },
+  fijaDesde(id){ const n = S.indic[id]; if(!n) return; const l = dfijas(); if(l.some(x => x.k === n.kind && x.t.toLowerCase() === n.text.toLowerCase())) return toast('Ya está en las fijas 📌'); const u = snapshot([['checks', 'dfijas']]);
+    put('checks', {id:'dfijas', list:l.concat([{t:n.text.slice(0, 80), k:n.kind}])}, `dejó fija para Daniela: ${n.text}`); toast('Quedó fija 📌', u); },
+  sumarFijas(){
+    const pend = Object.values(S.indic).filter(n => !n.done), nuevas = dfijas().filter(x => !pend.some(n => n.kind === x.k && n.text.toLowerCase() === x.t.toLowerCase()));
+    if(!nuevas.length) return toast('Ya está todo sumado a esta visita');
+    const ids = nuevas.map(() => 'n_' + uid()), u = snapshot(ids.map(i => ['indic', i])); const t0 = Date.now();
+    nuevas.forEach((x, k) => { S.indic[ids[k]] = {id:ids[k], text:x.t, kind:x.k, done:false, created:t0 + k, at:t0, by:me}; if(fs) remotePath('indic').doc(ids[k]).set(clean(S.indic[ids[k]])).catch(() => {}); });
+    save(); logAct(`sumó ${nuevas.length} indicaciones fijas para Daniela`); render(); toast(`Sumé ${nuevas.length} ${nuevas.length === 1 ? 'indicación' : 'indicaciones'}`, u); },
+  cookAdd(){ const el = $('#in_cook'), t = el.value.trim().slice(0, 80); if(!t) return; el.value = ''; const u = snapshot([['checks', 'dcook']]);
+    put('checks', {id:'dcook', log:dcook().concat([{at:Date.now(), text:t, by:me}]).sort((a, b) => b.at - a.at).slice(0, 40)}, `anotó lo que cocinó Daniela: ${t}`); toast('Anotado ✔', u); },
+  cookDel(i){ const l = dcook(); if(!l[i]) return; const u = snapshot([['checks', 'dcook']]); l.splice(i, 1); put('checks', {id:'dcook', log:l}); toast('Borrado del registro', u); },
   delIndic(id){ const u = snapshot([['indic', id]]); del('indic', id); toast('Indicación borrada', u); },
   clearIndic(){ const hechas = Object.values(S.indic).filter(n => n.done); const u = snapshot(hechas.map(n => ['indic', n.id])); hechas.forEach(n => del('indic', n.id)); if(hechas.length) toast('Hechas limpiadas', u); },
   danielaForm(){
@@ -2341,15 +2359,26 @@ function vCasa(){
   return h;
 }
 
+/* Visita de Daniela (v1.40.0): checks.dfijas {id, list:[{t, k:'tarea'|'comida'}]} = indicaciones que se repiten; checks.dcook {id, log:[{at, text, iid?, by}]} = lo que cocinó (hasta 40). Ambos documentos son opcionales. */
+function dfijas(){ const d = S.checks.dfijas || {}; return Array.isArray(d.list) ? d.list.filter(x => x && typeof x.t === 'string' && x.t.trim() && (x.k === 'tarea' || x.k === 'comida')) : []; }
+function dcook(){ const d = S.checks.dcook || {}; return Array.isArray(d.log) ? d.log.filter(x => x && typeof x.text === 'string' && x.text.trim() && +x.at) : []; }
 function vDaniela(embedded){
   const d = S.checks.daniela || {}, list = Object.values(S.indic).sort((a,b) => (a.created || 0) - (b.created || 0));
-  const block = kind => list.filter(n => n.kind === kind).map(n => `<div class="item">${chk(`<input type="checkbox" class="${pc('n:' + n.id).trim()}" ${n.done ? 'checked' : ''} onchange="A.toggleIndic('${n.id}')" aria-label="Hecho: ${esc(n.text)}">`)}<div class="t"><div class="${n.done ? 'done-tx' : ''}">${esc(n.text)}</div><div class="meta">${esc(M[n.by]?.n || '')}${n.done ? ' · hecho ' + ago(n.doneAt) : ''}</div></div>${me !== 'daniela' ? `<button class="b sm" onclick="A.delIndic('${n.id}')" aria-label="Borrar ${esc(n.text)}">✕</button>` : ''}</div>`).join('') || (kind === 'tarea' ? empty('escoba', 'Sin tareas por ahora', me === 'daniela' ? 'Cuando te dejen algo para hacer, aparece acá.' : 'Escribí abajo lo que querés que haga Daniela en su próxima visita.', '', true) : empty('cocina', 'Nada para cocinar', me === 'daniela' ? 'Si hay comidas para preparar, las vas a ver acá.' : 'Anotá abajo qué comidas querés que deje preparadas.', '', true));
+  const block = kind => list.filter(n => n.kind === kind).map(n => `<div class="item">${chk(`<input type="checkbox" class="${pc('n:' + n.id).trim()}" ${n.done ? 'checked' : ''} onchange="A.toggleIndic('${n.id}')" aria-label="Hecho: ${esc(n.text)}">`)}<div class="t"><div class="${n.done ? 'done-tx' : ''}">${esc(n.text)}</div><div class="meta">${esc(M[n.by]?.n || '')}${n.done ? ' · hecho ' + ago(n.doneAt) : ''}</div></div>${me !== 'daniela' ? `${n.done ? '' : `<button class="b sm" onclick="A.fijaDesde('${n.id}')" aria-label="Dejar fija: ${esc(n.text)}" title="Dejar fija para todas las visitas">📌</button>`}<button class="b sm" onclick="A.delIndic('${n.id}')" aria-label="Borrar ${esc(n.text)}">✕</button>` : ''}</div>`).join('') || (kind === 'tarea' ? empty('escoba', 'Sin tareas por ahora', me === 'daniela' ? 'Cuando te dejen algo para hacer, aparece acá.' : 'Escribí abajo lo que querés que haga Daniela en su próxima visita.', '', true) : empty('cocina', 'Nada para cocinar', me === 'daniela' ? 'Si hay comidas para preparar, las vas a ver acá.' : 'Anotá abajo qué comidas querés que deje preparadas.', '', true));
   const isD = me === 'daniela';
   let h = `<h2>${hic('escoba')} ${isD ? 'Hola Daniela 👋' : 'Daniela (empleada de limpieza)'}</h2>
   <div class="card"><div class="row"><div><b>Próxima visita:</b> ${d.next ? fdate(d.next) + (d.hours ? ' · ' + esc(d.hours) : '') : 'sin fecha'}</div>${!isD ? `<button class="b sm" onclick="A.danielaForm()">Editar</button>` : ''}</div>
   <div class="sub">${esc(d.note || '')} Coordina esta vez: ${P(d.coord || 'dani')}</div></div>
   <div class="card"><h3>Tareas para hacer</h3>${block('tarea')}${!isD ? `<div class="row" style="margin-top:8px"><input type="text" id="in_tarea" aria-label="Nueva tarea para Daniela" placeholder="Ej: limpiar vidrios del balcón" onkeydown="if(event.key==='Enter')A.addIndic('tarea')"><button class="b" onclick="A.addIndic('tarea')" aria-label="Agregar tarea">+</button></div>` : ''}</div>
   <div class="card"><h3>Para cocinar</h3>${block('comida')}${!isD ? `<div class="row" style="margin-top:8px"><input type="text" id="in_comida" aria-label="Nueva comida para Daniela" placeholder="Ej: tarta de verduras" onkeydown="if(event.key==='Enter')A.addIndic('comida')"><button class="b" onclick="A.addIndic('comida')" aria-label="Agregar comida">+</button></div>` : ''}</div>`;
+  const fj = dfijas(), ck = dcook().sort((a, b) => b.at - a.at).slice(0, 10);
+  if(!isD) h += `<div class="card" id="dFijas"><h3>📌 Indicaciones que se repiten</h3><p class="muted">Lo que le pedís a Daniela casi todas las visitas. Con un toque se suman a la de esta vez.</p>
+    ${fj.map((x, i) => `<div class="item"><div class="t"><div>${x.k === 'comida' ? '🍲' : '🧹'} ${esc(x.t)}</div></div><button class="b sm" onclick="A.delFija(${i})" aria-label="Quitar de las fijas: ${esc(x.t)}">✕</button></div>`).join('') || empty('escoba', 'Todavía no hay fijas', 'Escribí abajo una indicación que se repita, o tocá 📌 en una de esta visita.', '', true)}
+    <div class="row" style="margin-top:8px"><input type="text" id="in_fija" aria-label="Nueva indicación fija" placeholder="Ej: cambiar las sábanas" onkeydown="if(event.key==='Enter')A.addFija()"><select id="in_fijak" aria-label="Tipo de indicación fija"><option value="tarea">Tarea</option><option value="comida">Comida</option></select><button class="b" onclick="A.addFija()" aria-label="Agregar indicación fija">+</button></div>
+    ${fj.length ? `<div class="btns"><button class="pri" onclick="A.sumarFijas()">Sumar las fijas a esta visita</button></div>` : ''}</div>`;
+  h += `<div class="card" id="dCocino"><h3>🍲 Lo que cocinó Daniela</h3>
+    ${ck.map(x => { const i = dcook().indexOf(x); return `<div class="item"><div class="t"><div>${esc(x.text)}</div><div class="meta">${fdate(dk(new Date(x.at)))}</div></div><button class="b sm" onclick="A.cookDel(${i})" aria-label="Borrar del registro: ${esc(x.text)}">✕</button></div>`; }).join('') || empty('cocina', 'Todavía no hay registro', isD ? 'Cuando marques una comida como hecha, o la anotes acá, queda en la lista.' : 'Cuando Daniela marque una comida como hecha, o la anotes acá, queda en la lista.', '', true)}
+    <div class="row" style="margin-top:8px"><input type="text" id="in_cook" aria-label="Anotar lo que cocinó" placeholder="Ej: milanesas con puré" onkeydown="if(event.key==='Enter')A.cookAdd()"><button class="b" onclick="A.cookAdd()" aria-label="Anotar lo cocinado">+</button></div></div>`;
   if(!isD) h += `<div class="btns"><button class="pri" onclick="A.shareDaniela()">📲 Mandar indicaciones por WhatsApp</button><button onclick="A.clearIndic()">Limpiar las hechas</button></div>`;
   if(isD && !embedded) h += verLink();
   return h;

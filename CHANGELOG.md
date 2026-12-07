@@ -1,5 +1,14 @@
 # Novedades de Carga Mental
 
+## v1.40.0 — 2026-12-07
+- Ítem 56 del plan: visita de Daniela. En Casa → Daniela hay dos tarjetas nuevas.
+- «📌 Indicaciones que se repiten» (solo Gonzalo y Dani): lista de tareas y comidas que se le piden casi siempre. Se agregan con «+» (tipo Tarea o Comida, sin repetir), se quitan con ✕ y se pueden crear desde cualquier indicación con el 📌. «Sumar las fijas a esta visita» las agrega como indicaciones pendientes sin duplicar las que ya están. Todo con «Deshacer».
+- «🍲 Lo que cocinó Daniela» (la ve también Daniela): al marcar una comida como hecha queda en el registro con la fecha (si se desmarca, se quita); también se puede anotar a mano. Se muestran las últimas 10 y se guardan 40. Con «Deshacer».
+- Las fijas son un ejemplo de uso, no hay ninguna precargada: Gonzalo y Dani cargan las suyas.
+- Accesibilidad: las casillas de la rutina nocturna y de «Ajustar el riego con las estaciones» ahora tienen nombre para lectores de pantalla.
+- Estructura de datos: sin migración (SCHEMA sigue en 7). `checks.dfijas` ({id, list:[{t, k}]}) y `checks.dcook` ({id, log:[{at, text, iid?, by}]}) son documentos opcionales que se crean recién al usarlos; si faltan o están mal formados se leen como vacíos.
+- Pruebas: no se crean documentos al abrir, alta de fijas (sin duplicar), sumar a la visita (sin duplicar) y deshacer, 📌 desde una indicación, registro al marcar/desmarcar comida con deshacer, anotar y borrar a mano, vista de Daniela, documentos rotos, datos ajenos intactos y 390 px en claro y oscuro. Pruebas viejas adaptadas a 56/100.
+
 ## v1.39.0 — 2026-12-04
 - Pedido de Gonzalo (4/12): mejorar la estética a fondo, poder borrar mensajes y que en las tareas del día quede quién las hizo, aunque no le tocara.
 - La carga de hoy: la tarjeta pasó a ser una escena azul marino con el camión en la ruta. El cerebro crece con los pendientes (liviana, normal, pesada) y con carga pesada transpira; sin pendientes, el camión va vacío con unas chispitas. Un medidor de tres barritas marca el nivel. Abajo, el reparto: una barra con lo que le queda a Gonzalo (azul), a Dani (rosa) y a los dos (rayado), y cuántas tareas hizo cada uno hoy, más las «manos de ayuda» del día. De noche aparece la luna en vez del sol.

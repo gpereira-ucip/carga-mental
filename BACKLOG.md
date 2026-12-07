@@ -66,7 +66,7 @@ Las marcadas 🔑 necesitan algo de Gonzalo (una cuenta, una clave, un dato). En
 - [x] 53. Vencimientos (seguros, servicios, cuota del colegio) como recordatorios. — ✔ 2026-12-02 (v1.37.0) · Sin fechas precargadas: Gonzalo carga las suyas.
 - [x] 54. Rutina nocturna de orden de 10 minutos con checklist. — ✔ 2026-12-03 (v1.38.0) · Pasos y minutos sugeridos, pendientes de revisión de Gonzalo.
 - [x] 55. Historial por tarea (quién la hizo y cuándo). — ✔ 2026-12-04 (v1.39.0)
-- [ ] 56. Visita de Daniela: plantilla de indicaciones que se repiten y registro de qué cocinó.
+- [x] 56. Visita de Daniela: plantilla de indicaciones que se repiten y registro de qué cocinó. — ✔ 2026-12-07 (v1.40.0) · Sin fijas precargadas: Gonzalo y Dani cargan las suyas.
 
 ## Joaco
 - [ ] 57. Horario escolar por día (materias, educación física).
