@@ -576,10 +576,11 @@ const VENC = [
   {n:'Luz', i:'💡', r:1}, {n:'Gas', i:'🔥', r:1}, {n:'Internet y cable', i:'📶', r:1}
 ];
 const VREP = {0:'Una sola vez', 1:'Cada mes', 2:'Cada 2 meses', 3:'Cada 3 meses', 6:'Cada 6 meses', 12:'Cada año'};
-const VERSION = '1.41.0';
+const VERSION = '1.42.0';
 const SCHEMA = 7; // versión de la estructura de datos guardados (ver MIGRATIONS)
 /* Novedades: la primera es la versión actual. "hechas" = ítems del plan de 100 tildados hasta esa versión. */
 const NEWS = [
+  {v:'1.42.0', d:'2026-12-08', hechas:57, items:['Horario escolar de Joaco: en la pestaña Joaco hay una tarjeta nueva «📚 Horario escolar» con las materias de cada día, de lunes a viernes. Tocá un día para anotar sus materias (una por renglón), copiarlas de otro día o vaciarlas, con «Deshacer». Educación física aparece sola en los días que tienen ropa de gimnasia.','Arriba de la tarjeta se ve «Hoy en la escuela» con lo de hoy (o lo de mañana, si es fin de semana). No viene ninguna materia cargada: Gonzalo y Dani cargan el horario real de Joaco.','Tus datos quedan como estaban: el horario se guarda recién cuando lo cargás.']},
   {v:'1.41.0', d:'2026-12-07', hechas:56, items:['Pedido de Gonzalo: el cerebro del camión, dibujado de nuevo. Ahora tiene lóbulos, cerebelo y brillo, y una carita que cambia con la carga: contento si es liviana, tranquilo si es normal y preocupado (con gotitas de sudor) si es pesada. Es más grande y va bien sentado en la caja del camión, que ahora tiene faro y sombra.','El mismo cerebro nuevo aparece en el resto de la app.','Más prolijo: títulos más chicos, categorías de compras sin mayúsculas, avatares centrados en el reparto y «sin compras aún» en lugar de «sin registro».']},
   {v:'1.40.0', d:'2026-12-07', hechas:56, items:['Visita de Daniela: en su pestaña hay una tarjeta nueva «📌 Indicaciones que se repiten» con lo que le pedís casi siempre (tareas y comidas). Con «Sumar las fijas a esta visita» se agregan de una sola vez (sin repetir las que ya están). También podés tocar el 📌 de cualquier indicación para dejarla fija.','Nueva tarjeta «🍲 Lo que cocinó Daniela»: cuando se marca una comida como hecha queda anotada con la fecha, y también podés anotar a mano lo que cocinó. Todo tiene «Deshacer».']},
   {v:'1.39.0', d:'2026-12-04', hechas:55, items:['Pedido de Gonzalo: estética renovada. La tarjeta de la carga ahora es una escena: el camión va por la ruta con el cerebro arriba, que crece cuando hay mucho para hacer (y transpira si la carga es pesada). Abajo se ve cómo se reparte entre Gonzalo y Dani: cuánto le queda a cada uno y cuánto hizo hoy.','Cualquiera puede hacer una tarea aunque no le toque: en «Lo de los demás» el botón dice «La hago yo» y queda anotado que le diste una mano. Nueva tarjeta «Hecho hoy» en Hoy con quién hizo cada cosa; tocándola podés cambiar quién la hizo o desmarcarla.','Historial de cada tarea: al abrir una tarea ves quién la hizo y cuándo (ítem 55 del plan).','Mensajes: tocá un mensaje para copiarlo o borrarlo, y con «Borrar…» podés borrar los de más de una semana o todos. Todo tiene «Deshacer».','Detalles: «Hecho» en verde suave, acciones de cada tarea más prolijas y títulos más claros.']},
@@ -1077,6 +1078,18 @@ function snacksHtml(){
   return `<div class="card" id="snacks"><div class="row"><h3>🍎 Snacks de la semana</h3><button class="b sm" onclick="A.snackOpts()">Opciones</button></div>
     ${[1,2,3,4,5].map(x => `<div class="item"><div class="t" onclick="A.snackDay(${x})" ${KB} aria-label="Cambiar el snack del ${DOWL[x]}"><div><b>${DOWL[x][0].toUpperCase() + DOWL[x].slice(1)}</b>: ${d.plan[x] ? esc(d.plan[x]) : '<span class="muted">sin elegir</span>'}</div></div><button class="b sm" onclick="A.snackDay(${x})" aria-label="Cambiar el snack del ${DOWL[x]}">Cambiar</button></div>`).join('')}
     <div class="btns"><button class="pri" onclick="A.snackRot()">Armar rotación</button></div><div class="sub">Que no se repita el mismo dos días seguidos.</div></div>`;
+}
+/* Horario escolar (ítem 57): documento opcional checks.horario {id, dias:{1..5:[materias]}}. Si falta o está mal formado se lee vacío. */
+function hor(){ const d = S.checks.horario, o = {}; for(let x = 1; x <= 5; x++){ const l = d && d.dias && Array.isArray(d.dias[x]) ? d.dias[x] : []; o[x] = l.filter(m => typeof m === 'string' && m.trim()).slice(0, 12); } return {id:'horario', dias:o}; }
+function horMats(x){ const m = hor().dias[x].slice(), g = uni().dias[x] === 'gim'; return {mats:m, gim:g}; }
+function horHtml(){
+  const d = hor(), now = new Date(), dw = now.getDay(), wk = dw >= 1 && dw <= 5, nx = wk ? dw : 1, quien = wk ? 'Hoy' : 'El lunes';
+  const hm = horMats(nx), hoy = hm.mats.map(esc).concat(hm.gim ? ['Educación física'] : []);
+  return `<div class="card" id="horario"><div class="row"><h3>📚 Horario escolar</h3></div>
+    <p class="muted" id="horHoy"><b>${quien} en la escuela:</b> ${hoy.length ? hoy.join(' · ') : 'todavía no hay materias cargadas'}</p>
+    ${[1,2,3,4,5].map(x => { const m = horMats(x), l = m.mats.map(esc).concat(m.gim ? ['<span class="tag">🏃 Educación física</span>'] : []);
+      return `<div class="item"><div class="t" onclick="A.horForm(${x})" ${KB} aria-label="Editar el horario del ${DOWL[x]}"><div><b>${DOWL[x][0].toUpperCase() + DOWL[x].slice(1)}</b></div><div class="meta">${l.length ? l.join(' · ') : 'sin cargar'}</div></div><button class="b sm" onclick="A.horForm(${x})" aria-label="Editar el horario del ${DOWL[x]}">Editar</button></div>`; }).join('')}
+    <div class="sub">Educación física sale de la ropa de la semana (gimnasia).</div></div>`;
 }
 /* Ideas y antojos (ítem 36): lista aparte, sin urgencia; no cuenta como pendiente. */
 function ideasHtml(){
@@ -2017,6 +2030,15 @@ const A = {
       <div class="btns"><button class="pri" onclick="A.saveMochila()">Guardar</button><button onclick="A.close()">Cancelar</button></div>`);
   },
   saveMochila(){ const c = S.checks.mochila; c.list = $('#f_list').value.split('\n').map(s => s.trim()).filter(Boolean); c.done = {}; A.close(); put('checks', c, 'editó la checklist de la mochila'); },
+  horForm(x){ const d = hor(), otros = [1,2,3,4,5].filter(k => k !== x && d.dias[k].length);
+    A.open(`<h3>📚 ${DOWL[x][0].toUpperCase() + DOWL[x].slice(1)}</h3><p class="muted">Una materia por renglón, en el orden del día.${uni().dias[x] === 'gim' ? ' Educación física ya figura por la ropa de gimnasia: no hace falta ponerla.' : ''}</p>
+      <textarea id="f_hor" style="font-family:inherit;font-size:14px;min-height:160px" aria-label="Materias del ${DOWL[x]}" placeholder="Matemática&#10;Lengua&#10;Inglés">${esc(d.dias[x].join('\n'))}</textarea>
+      ${otros.length ? `<div class="sub">Copiar de otro día:</div><div class="legend">${otros.map(k => `<button class="b sm" onclick="A.horCopy(${x},${k})">${DOW[k]}</button>`).join('')}</div>` : ''}
+      <div class="btns"><button class="pri" onclick="A.horSave(${x})">Guardar</button><button onclick="A.close()">Cancelar</button></div>`); },
+  horCopy(x, k){ $('#f_hor').value = hor().dias[k].join('\n'); },
+  horSave(x){ const d = hor(), u = snapshot([['checks', 'horario']]), n = d.dias[x].length;
+    d.dias[x] = [...new Set($('#f_hor').value.split('\n').map(m => m.trim().replace(/\s+/g, ' ').slice(0, 40)).filter(Boolean))].slice(0, 12);
+    A.close(); put('checks', d, d.dias[x].length ? `cargó el horario de Joaco del ${DOWL[x]}` : `vació el horario de Joaco del ${DOWL[x]}`); toast(d.dias[x].length ? 'Horario guardado ✔' : 'Día vaciado', u); },
   snackSave(d, act, msg, u){ d.id = 'snacks'; A.close(); put('checks', d, act); toast(msg, u); },
   snackRot(){ const d = snk(); if(!d.opts.length) return toast('Primero cargá algunas opciones'); const u = snapshot([['checks', 'snacks']]), n = d.opts.length;
     [1,2,3,4,5].forEach((x, i) => { d.plan[x] = d.opts[(d.cur + i) % n]; }); d.cur = (d.cur + 5) % n;
@@ -2438,6 +2460,7 @@ function vJoaco(){
     ${c.list.map((x, i) => `<label class="item"><input type="checkbox" class="${pc('m:' + i).trim()}" ${done[i] ? 'checked' : ''} onchange="A.mochila(${i})"><div class="t"><div>${esc(x)}</div>${done[i] ? `<div class="meta">${esc(M[done[i]]?.n)}</div>` : ''}</div></label>`).join('')}
     <div class="sub">Se reinicia cada día.</div></div>`;
 
+  h += horHtml();
   h += snacksHtml();
   const sl = Object.values(S.salud), sAv = sl.filter(s => s.next ? daysTo(s.next) < 0 : (s.every && (!s.last || s.every + daysTo(s.last) <= 30))).length, sEnc = (S.areas.a_salud || {}).owner;
   h += feriadosHtml();

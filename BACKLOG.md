@@ -69,7 +69,7 @@ Las marcadas 🔑 necesitan algo de Gonzalo (una cuenta, una clave, un dato). En
 - [x] 56. Visita de Daniela: plantilla de indicaciones que se repiten y registro de qué cocinó. — ✔ 2026-12-07 (v1.40.0) · Sin fijas precargadas: Gonzalo y Dani cargan las suyas.
 
 ## Joaco
-- [ ] 57. Horario escolar por día (materias, educación física).
+- [x] 57. Horario escolar por día (materias, educación física). — ✔ 2026-12-08 (v1.42.0) · Sin materias precargadas: Gonzalo y Dani cargan el horario real.
 - [ ] 58. Mochila según el día: ítems fijos más los del horario.
 - [ ] 59. Ropa para mañana según el pronóstico (Open-Meteo, sin clave).
 - [ ] 60. Agenda escolar: actos, reuniones, salidas, pagos.

@@ -1,5 +1,12 @@
 # Novedades de Carga Mental
 
+## v1.42.0 — 2026-12-08
+- Ítem 57 del plan: horario escolar por día. En Joaco hay una tarjeta nueva «📚 Horario escolar» con las materias de lunes a viernes. Cada día se edita con una hoja (una materia por renglón, sin repetir; hasta 12), con «Copiar de otro día» y «Deshacer». Educación física aparece sola en los días con ropa de gimnasia (se toma de «Ropa de la semana», no se duplica). Arriba, «Hoy en la escuela» (o «El lunes» si es fin de semana).
+- No se precargó ninguna materia ni horario: no hay datos oficiales del colegio de Joaco; **Gonzalo y Dani cargan el real**. Sin consulta web (no hay datos médicos ni fechas oficiales).
+- Esto prepara el ítem 58 (mochila según el día).
+- Estructura de datos: sin migración (SCHEMA sigue en 7). `checks.horario` ({id, dias:{1..5:[materias]}}) es un documento opcional que se crea recién al guardar un día; si falta o está mal formado se lee vacío.
+- Pruebas: no se crean datos al abrir, alta con limpieza de renglones, deshacer, copiar de otro día, educación física desde la ropa, vaciar un día, documentos rotos o con basura, datos ajenos intactos, accesibilidad y 390 px en claro y oscuro. Pruebas viejas adaptadas a 57/100.
+
 ## v1.41.0 — 2026-12-07
 - Pedido de Gonzalo (7/12): «el cerebro no es lindo en el camión, mejoralo» y seguir con la estética.
 - Cerebro nuevo (símbolo `lg-brain` y escena de la carga): silueta con lóbulos y cerebelo, surcos, brillo y degradé rosa (`#brg`). En la tarjeta de la carga tiene carita según el nivel: contento (liviana), tranquilo (normal) y preocupado con gotitas (pesada). Es más grande (×1, ×1,25, ×1,5) y la escena ajusta su alto al tamaño del cerebro.
