@@ -1,5 +1,13 @@
 # Novedades de Carga Mental
 
+## v1.41.0 — 2026-12-07
+- Pedido de Gonzalo (7/12): «el cerebro no es lindo en el camión, mejoralo» y seguir con la estética.
+- Cerebro nuevo (símbolo `lg-brain` y escena de la carga): silueta con lóbulos y cerebelo, surcos, brillo y degradé rosa (`#brg`). En la tarjeta de la carga tiene carita según el nivel: contento (liviana), tranquilo (normal) y preocupado con gotitas (pesada). Es más grande (×1, ×1,25, ×1,5) y la escena ajusta su alto al tamaño del cerebro.
+- Camión de la escena con faro amarillo y sombra en la ruta; el cerebro tiene una sombra suave.
+- Reparto: «por hacer» y «hechas hoy» en dos renglones y avatares centrados.
+- Prolijidad: títulos de pantalla más chicos, Joaco con el título corto («Joaquín, 10 años» abajo), categorías de compras sin mayúsculas, nombres de productos menos pesados y «sin compras aún» en lugar de «última sin registro».
+- Sin cambios de datos. La prueba de niveles de la carga ahora cuenta el camión y el cerebro dibujado.
+
 ## v1.40.0 — 2026-12-07
 - Ítem 56 del plan: visita de Daniela. En Casa → Daniela hay dos tarjetas nuevas.
 - «📌 Indicaciones que se repiten» (solo Gonzalo y Dani): lista de tareas y comidas que se le piden casi siempre. Se agregan con «+» (tipo Tarea o Comida, sin repetir), se quitan con ✕ y se pueden crear desde cualquier indicación con el 📌. «Sumar las fijas a esta visita» las agrega como indicaciones pendientes sin duplicar las que ya están. Todo con «Deshacer».
