@@ -576,10 +576,11 @@ const VENC = [
   {n:'Luz', i:'💡', r:1}, {n:'Gas', i:'🔥', r:1}, {n:'Internet y cable', i:'📶', r:1}
 ];
 const VREP = {0:'Una sola vez', 1:'Cada mes', 2:'Cada 2 meses', 3:'Cada 3 meses', 6:'Cada 6 meses', 12:'Cada año'};
-const VERSION = '1.42.0';
+const VERSION = '1.43.0';
 const SCHEMA = 7; // versión de la estructura de datos guardados (ver MIGRATIONS)
 /* Novedades: la primera es la versión actual. "hechas" = ítems del plan de 100 tildados hasta esa versión. */
 const NEWS = [
+  {v:'1.43.0', d:'2026-12-09', hechas:58, items:['Mochila según el día: en Joaco, la tarjeta «Mochila y ropa» suma sola lo del horario escolar: «Libros y cuadernos de…» por cada materia del día y la ropa de educación física cuando toca gimnasia. Se arma para hoy hasta las 15 h y, después, para el próximo día de clase (el viernes a la tarde muestra el lunes). Las cosas fijas de siempre quedan como estaban.','Cada cosa del día se tilda con tu nombre y cuenta para el anillo, el aviso de Hoy y el festejo de «mochila lista». Si todavía no cargaron el horario, la mochila se ve igual que antes.']},
   {v:'1.42.0', d:'2026-12-08', hechas:57, items:['Horario escolar de Joaco: en la pestaña Joaco hay una tarjeta nueva «📚 Horario escolar» con las materias de cada día, de lunes a viernes. Tocá un día para anotar sus materias (una por renglón), copiarlas de otro día o vaciarlas, con «Deshacer». Educación física aparece sola en los días que tienen ropa de gimnasia.','Arriba de la tarjeta se ve «Hoy en la escuela» con lo de hoy (o lo de mañana, si es fin de semana). No viene ninguna materia cargada: Gonzalo y Dani cargan el horario real de Joaco.','Tus datos quedan como estaban: el horario se guarda recién cuando lo cargás.']},
   {v:'1.41.0', d:'2026-12-07', hechas:56, items:['Pedido de Gonzalo: el cerebro del camión, dibujado de nuevo. Ahora tiene lóbulos, cerebelo y brillo, y una carita que cambia con la carga: contento si es liviana, tranquilo si es normal y preocupado (con gotitas de sudor) si es pesada. Es más grande y va bien sentado en la caja del camión, que ahora tiene faro y sombra.','El mismo cerebro nuevo aparece en el resto de la app.','Más prolijo: títulos más chicos, categorías de compras sin mayúsculas, avatares centrados en el reparto y «sin compras aún» en lugar de «sin registro».']},
   {v:'1.40.0', d:'2026-12-07', hechas:56, items:['Visita de Daniela: en su pestaña hay una tarjeta nueva «📌 Indicaciones que se repiten» con lo que le pedís casi siempre (tareas y comidas). Con «Sumar las fijas a esta visita» se agregan de una sola vez (sin repetir las que ya están). También podés tocar el 📌 de cualquier indicación para dejarla fija.','Nueva tarjeta «🍲 Lo que cocinó Daniela»: cuando se marca una comida como hecha queda anotada con la fecha, y también podés anotar a mano lo que cocinó. Todo tiene «Deshacer».']},
@@ -1081,6 +1082,15 @@ function snacksHtml(){
 }
 /* Horario escolar (ítem 57): documento opcional checks.horario {id, dias:{1..5:[materias]}}. Si falta o está mal formado se lee vacío. */
 function hor(){ const d = S.checks.horario, o = {}; for(let x = 1; x <= 5; x++){ const l = d && d.dias && Array.isArray(d.dias[x]) ? d.dias[x] : []; o[x] = l.filter(m => typeof m === 'string' && m.trim()).slice(0, 12); } return {id:'horario', dias:o}; }
+/* Mochila según el día (ítem 58): ítems fijos (checks.mochila.list, clave = índice) + los del horario (clave 'h:materia' y 'g'). Antes de las 15 h es la de hoy; después, la del próximo día de clase. */
+function mochDia(now){ let x = now.getDay(); const pasa = now.getHours() >= 15 || x === 0 || x === 6; if(x >= 1 && x <= 5 && !pasa) return {x, hoy:true}; do { x = (x + 1) % 7; } while(x === 0 || x === 6); return {x, hoy:false}; }
+function mochItems(){
+  const c = S.checks.mochila, out = (Array.isArray(c.list) ? c.list : []).map((t, i) => ({k:String(i), t:String(t), ex:false})), d = mochDia(new Date()), hm = horMats(d.x);
+  hm.mats.forEach(m => { const k = 'h:' + encodeURIComponent(m).replace(/'/g, '%27'); if(!out.some(o => o.k === k)) out.push({k, t:'Libros y cuadernos de ' + m, ex:true}); });
+  if(hm.gim) out.push({k:'g', t:'Ropa de educación física', ex:true});
+  return out;
+}
+function mochN(){ const c = S.checks.mochila, it = mochItems(), dn = c.date === dk() && c.done ? c.done : {}; return {n:it.filter(o => dn[o.k]).length, tot:it.length}; }
 function horMats(x){ const m = hor().dias[x].slice(), g = uni().dias[x] === 'gim'; return {mats:m, gim:g}; }
 function horHtml(){
   const d = hor(), now = new Date(), dw = now.getDay(), wk = dw >= 1 && dw <= 5, nx = wk ? dw : 1, quien = wk ? 'Hoy' : 'El lunes';
@@ -1989,7 +1999,7 @@ const A = {
   tueNight(monStr){ const w = weekCfg(parseDk(monStr)); w.tueNight = !w.tueNight; put('weeks', w, w.tueNight ? 'marcó guardia el martes de noche' : 'sacó la guardia del martes'); },
   office(monStr, dow){ const w = weekCfg(parseDk(monStr)); w.office = w.office || []; const i = w.office.indexOf(dow); if(i >= 0) w.office.splice(i,1); else w.office.push(dow); put('weeks', w, `Dani: ${DOWL[dow]} ${i >= 0 ? 'home office' : 'oficina'}`); },
   setBase(dow, field){ const b = S.weeks.base; const o = ['gonzalo','dani','abuelos']; b.days[dow][field] = o[(o.indexOf(b.days[dow][field])+1) % o.length]; put('weeks', b, `cambió la semana tipo (${DOWL[dow]})`); },
-  mochila(k){ const c = S.checks.mochila; const u = snapshot([['checks', 'mochila']]); if(c.date !== dk()){ c.date = dk(); c.done = {}; } if(c.done[k]) delete c.done[k]; else { c.done[k] = me; buzz(); pop('m:' + k); } const all = c.list.every((_, i) => c.done[i]); put('checks', c, all ? 'dejó lista la mochila de Joaco 🎒' : null); if(all && c.done[k]){ confetti(); toast('¡Mochila lista! 🎒', u); } },
+  mochila(k){ const c = S.checks.mochila; const u = snapshot([['checks', 'mochila']]); if(c.date !== dk()){ c.date = dk(); c.done = {}; } if(c.done[k]) delete c.done[k]; else { c.done[k] = me; buzz(); pop('m:' + k); } const all = mochItems().every(o => c.done[o.k]); put('checks', c, all ? 'dejó lista la mochila de Joaco 🎒' : null); if(all && c.done[k]){ confetti(); toast('¡Mochila lista! 🎒', u); } },
   uniDay(x){ const u = uni(), u0 = snapshot([['checks', 'uniforme']]); u.dias[x] = u.dias[x] === 'gim' ? 'calle' : 'gim'; put('checks', u, `cambió la ropa de Joaco del ${DOWL[x]}: ${u.tipos[u.dias[x]].n.toLowerCase()}`); toast(`${DOWL[x][0].toUpperCase() + DOWL[x].slice(1)}: ${u.tipos[u.dias[x]].n.toLowerCase()}`, u0); },
   uniEdit(){ const u = uni(); const f = (k, t) => `<fieldset class="uni-f"><legend>${esc(t.n)}</legend>
       <label>Nombre<input id="u_${k}_n" value="${esc(t.n)}"></label>
@@ -2305,8 +2315,8 @@ function ringsCard(){
   const t0 = new Date().setHours(0, 0, 0, 0);
   const pend = Object.values(S.items).filter(needs).length, hechas = Object.values(S.items).filter(i => i.state === 'ok' && i.last >= t0).length;
   const recs = Object.values(S.tasks).filter(t => t.kind === 'rec'), tdue = recs.filter(recDue).length, tdone = recs.filter(t => t.last >= t0 && !recDue(t)).length;
-  const c = S.checks.mochila, md = c.date === dk() ? Object.keys(c.done).length : 0;
-  return `<div class="card"><h3>${hic('ciclo')} Cómo va el día</h3><div class="rings">${ring(hechas, hechas + pend, 'Compras')}${ring(tdone, tdone + tdue, 'Tareas')}${ring(md, c.list.length, 'Mochila')}</div></div>`;
+  const c = S.checks.mochila, mn = mochN(), md = mn.n;
+  return `<div class="card"><h3>${hic('ciclo')} Cómo va el día</h3><div class="rings">${ring(hechas, hechas + pend, 'Compras')}${ring(tdone, tdone + tdue, 'Tareas')}${ring(md, mn.tot, 'Mochila')}</div></div>`;
 }
 
 /* Lo pendiente de hoy, de todos. Lo usan «Te toca» y los globitos de la barra inferior. */
@@ -2323,7 +2333,7 @@ function todoList(now = new Date(), j = joacoDay(now)){
   });
   if(favorN() > 0) todo.push({own:'gonzalo', html:`🤝 Dani cubrió <b>${favorN()}</b> tarea${favorN() > 1 ? 's' : ''} por tus guardias. Cuando puedas, devolvele una`, btn:`<button class="b sm ok" onclick="A.favorPay()">Devolví una</button>`});
   /* v1.20.1 (pedido de Gonzalo): los turnos médicos ya no aparecen en «Te toca»; se ven en el desplegable de la pestaña Joaco. */
-  if(j && !j.fer){ const c = S.checks.mochila, done = c.date === dk() ? Object.keys(c.done).length : 0; if(done < c.list.length) todo.push({own:j.lleva, html:`🎒 Mochila de Joaco ${done}/${c.list.length}`, go:`A.go('joaco')`}); }
+  if(j && !j.fer){ const mn = mochN(), done = mn.n; if(done < mn.tot) todo.push({own:j.lleva, html:`🎒 Mochila de Joaco ${done}/${mn.tot}`, go:`A.go('joaco')`}); }
   if(now.getHours() >= 20){ const nn = noc(), k = nocN(); if(k < nn.list.length) todo.push({own:'ambos', html:`🌙 Rutina nocturna ${k}/${nn.list.length}`, go:`A.go('casa')`}); }
   const pend = Object.values(S.indic).filter(n => !n.done).length;
   if(S.checks.daniela?.next && daysTo(S.checks.daniela.next) >= 0 && daysTo(S.checks.daniela.next) <= 2) todo.push({own:S.checks.daniela.coord, html:`🧹 Daniela viene ${fdate(S.checks.daniela.next)} · ${pend} indicaciones`, go:`A.go('casa')`});
@@ -2337,7 +2347,7 @@ function badges(){
   b.compras = Object.values(S.items).filter(needs).length;
   b.casa = Object.values(S.tasks).filter(t => (t.kind === 'rec' && recDue(t)) || onceSoon(t) || vencSoon(t) || (t.kind === 'cycle' && (Object.keys(t.cur || {}).length || (t.more || []).length))).length;
   const now = new Date(), j = joacoDay(now), c = S.checks.mochila;
-  b.joaco = (j && !j.fer && c && (c.date === dk() ? Object.keys(c.done).length : 0) < c.list.length ? 1 : 0);
+  b.joaco = (j && !j.fer && c && mochN().n < mochN().tot ? 1 : 0);
   let read = 0; try { read = +localStorage.getItem(LS.read) || 0; } catch(e) {}
   b.chat = Object.values(S.msgs).filter(m => m.by !== me && (m.at || 0) > read).length;
   b.daniela = Object.values(S.indic).filter(n => !n.done).length;
@@ -2454,11 +2464,11 @@ function vJoaco(){
   <details><summary>Semana tipo (base)</summary><p class="muted">Lo que se repite todas las semanas. Lo de arriba es solo para esta semana.</p>${[1,2,3,4,5].map(x => { const b = S.weeks.base.days[x]; return `<div class="item"><div class="t">${DOWL[x]}</div><span class="meta">lleva</span>${PB(b.lleva, `A.setBase(${x},'lleva')`)}<span class="meta">busca</span>${PB(b.busca, `A.setBase(${x},'busca')`)}</div>`; }).join('')}</details></div>`;
 
   h += uniWeekHtml();
-  const c = S.checks.mochila, done = c.date === dk() ? c.done : {}, n = Object.keys(done).length;
-  h += `<div class="card"><div class="row"><h3>${hic('mochila')} Mochila y ropa</h3><button class="b sm" onclick="A.mochilaEdit()">Editar</button></div>
-    <div class="bar"><i style="width:${Math.round(100*n/Math.max(1,c.list.length))}%"></i></div>
-    ${c.list.map((x, i) => `<label class="item"><input type="checkbox" class="${pc('m:' + i).trim()}" ${done[i] ? 'checked' : ''} onchange="A.mochila(${i})"><div class="t"><div>${esc(x)}</div>${done[i] ? `<div class="meta">${esc(M[done[i]]?.n)}</div>` : ''}</div></label>`).join('')}
-    <div class="sub">Se reinicia cada día.</div></div>`;
+  const c = S.checks.mochila, done = c.date === dk() && c.done ? c.done : {}, mi = mochItems(), n = mi.filter(o => done[o.k]).length, md = mochDia(new Date());
+  h += `<div class="card" id="mochila"><div class="row"><h3>${hic('mochila')} Mochila y ropa</h3><button class="b sm" onclick="A.mochilaEdit()">Editar</button></div>
+    <div class="bar"><i style="width:${Math.round(100*n/Math.max(1,mi.length))}%"></i></div>
+    ${mi.map(o => `<label class="item"><input type="checkbox" class="${pc('m:' + o.k).trim()}" ${done[o.k] ? 'checked' : ''} onchange="A.mochila('${o.k}')"><div class="t"><div>${esc(o.t)}</div>${done[o.k] ? `<div class="meta">${esc(M[done[o.k]]?.n)}</div>` : ''}</div></label>`).join('')}
+    <div class="sub">${mi.some(o => o.ex) ? `Incluye lo del horario de ${md.hoy ? 'hoy' : 'del ' + DOWL[md.x]}. ` : ''}Se reinicia cada día.</div></div>`;
 
   h += horHtml();
   h += snacksHtml();

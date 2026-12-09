@@ -1,5 +1,12 @@
 # Novedades de Carga Mental
 
+## v1.43.0 — 2026-12-09
+- Ítem 58 del plan: mochila según el día. La tarjeta «Mochila y ropa» de Joaco suma sola lo del horario escolar (ítem 57): «Libros y cuadernos de <materia>» por cada materia del día y «Ropa de educación física» cuando la ropa de la semana marca gimnasia. Hasta las 15 h arma la mochila de hoy; después de las 15 h (y los fines de semana) arma la del próximo día de clase (el viernes a la tarde, la del lunes). Una leyenda aclara de qué día es.
+- Los ítems fijos de siempre no cambian. Cada ítem del día se tilda con el nombre de quien lo hizo y cuenta para el anillo de Hoy, el aviso «Mochila de Joaco n/m», el globito de la pestaña y el festejo de «mochila lista». Si no hay horario cargado, la mochila es idéntica a la anterior.
+- Sin datos médicos ni fechas oficiales: no hubo consulta web. Los feriados no se consideran para elegir el día (la mochila de un feriado se ve igual, se ignora).
+- Estructura de datos: sin migración (SCHEMA sigue en 7). Las cosas del día no se guardan como lista: se calculan desde `checks.horario` y la ropa; en `checks.mochila.done` solo se agregan claves `h:<materia>` y `g` al tildar (el reinicio diario ya existente las limpia).
+- Pruebas: sin horario no cambia nada, ítems de miércoles (con apóstrofo en el nombre), tilde y festejo, conteo `mochN`, cambio al jueves después de las 15 h, viernes a la tarde → lunes, documentos rotos, datos ajenos intactos, accesibilidad y 390 px en claro y oscuro. Las pruebas del horario (57) ahora fijan la fecha del reloj; pruebas viejas adaptadas a 58/100.
+
 ## v1.42.0 — 2026-12-08
 - Ítem 57 del plan: horario escolar por día. En Joaco hay una tarjeta nueva «📚 Horario escolar» con las materias de lunes a viernes. Cada día se edita con una hoja (una materia por renglón, sin repetir; hasta 12), con «Copiar de otro día» y «Deshacer». Educación física aparece sola en los días con ropa de gimnasia (se toma de «Ropa de la semana», no se duplica). Arriba, «Hoy en la escuela» (o «El lunes» si es fin de semana).
 - No se precargó ninguna materia ni horario: no hay datos oficiales del colegio de Joaco; **Gonzalo y Dani cargan el real**. Sin consulta web (no hay datos médicos ni fechas oficiales).
