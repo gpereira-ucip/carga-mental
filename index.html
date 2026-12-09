@@ -541,6 +541,104 @@ main > h2:first-child{font-size:23px}
 .hero .ht b{font-size:26px}
 .hero .heroart .hb{filter:drop-shadow(0 3px 4px rgba(0,0,0,.22))}
 .item .t > b,.item .t strong{font-weight:600}
+
+/* v1.44.0: saludo */
+h2.greet{font-size:24px}
+h2.greet .wave{display:inline-block;transform-origin:70% 80%;animation:wave 1.4s ease-in-out .4s 1}
+@keyframes wave{0%,100%{transform:rotate(0)}20%,60%{transform:rotate(14deg)}40%,80%{transform:rotate(-8deg)}}
+@media (prefers-reduced-motion:reduce){h2.greet .wave{animation:none}}
+
+/* v1.44.0: encabezado claro, con el logo integrado */
+header{background:#fbfcfe;color:var(--ink);border-radius:0 0 22px 22px;border-bottom:1px solid var(--line);box-shadow:0 10px 24px -18px rgba(20,40,70,.45)}
+.brand{color:var(--pri-tx)}.brand small{color:var(--mut);opacity:1}
+.brand img{width:42px;height:42px;border-radius:12px;box-shadow:none;border:1px solid var(--line);background:#fff}
+#who{background:var(--pri2);color:var(--pri-tx)}
+#who .av{box-shadow:0 0 0 2px #fff}
+:root[data-theme="dark"] header{background:var(--card);color:var(--ink);border-bottom-color:var(--line)}
+:root[data-theme="dark"] .brand img{border-color:rgba(255,255,255,.14)}
+:root[data-theme="dark"] #who .av{box-shadow:0 0 0 2px var(--card)}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) header{background:var(--card);color:var(--ink);border-bottom-color:var(--line)} :root:not([data-theme="light"]) .brand img{border-color:rgba(255,255,255,.14)} :root:not([data-theme="light"]) #who .av{box-shadow:0 0 0 2px var(--card)} }
+.sync[hidden]{display:none}
+/* fecha y clima */
+.gdate{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.wx{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:99px;background:var(--pri2);color:var(--pri-tx);font-weight:500;font-size:var(--fs-xs)}
+.wx .wxr{color:var(--mut);font-weight:400}
+.wx.rain{background:var(--warnbg,#fff4e0);color:var(--warn,#8a4b00)}
+.sync-card h3{font-size:15px}
+
+/* v1.44.0: «Te toca» más claro */
+.item.todo .t .meta{display:block;margin-top:2px}
+.whow{font-weight:600;color:var(--pri-tx)}
+
+/* v1.44.0: lista con tildes en Hoy */
+.item.todo{align-items:center}
+.item.todo .chk{flex:none}
+.item.todo.done .tn{color:var(--mut);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mut) 60%,transparent)}
+.item.todo.done .meta{display:block;color:var(--ok);font-weight:500}
+.item.todo .t{cursor:pointer}
+.tdot{flex:none;width:44px;height:44px;display:grid;place-items:center}
+.tdot::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--pri-tx);opacity:.35}
+.chev{flex:none;font-size:22px;color:var(--mut);padding:0 4px}
+.prog{font-size:var(--fs-xs);font-weight:600;color:var(--pri-tx);background:var(--pri2);border-radius:99px;padding:3px 10px}
+.allok{margin:8px 0 2px;font-weight:600;color:var(--ok)}
+
+/* v1.44.0: lo que se hizo hoy */
+#hizoHoy .log{align-items:flex-start}
+.lico{flex:none;width:28px;text-align:center;font-size:16px;line-height:1.5}
+
+/* v1.44.0: Compras en dos partes */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 6px}
+.seg button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:64px;padding:10px 14px;border-radius:16px;border:1.5px solid var(--line2);background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.seg button b{font-size:var(--fs-md);font-weight:650}
+.seg button small{font-size:var(--fs-xs);color:var(--mut)}
+.seg button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.seg button.on small{color:rgba(255,255,255,.85)}
+.seg button:focus-visible{outline:3px solid var(--focus,#5b9bd5);outline-offset:2px}
+.habhint,.quiet{margin:4px 4px 10px}
+.habl .item{align-items:center}
+
+/* v1.44.0: habituales ya anotados, en otro color */
+.habl .item.inlist{background:var(--okbg);border-radius:12px;margin:2px -8px;padding-left:8px;padding-right:8px;border-bottom-color:transparent}
+.habl .item.inlist .meta.inl{color:var(--ok);font-weight:600}
+/* Acuerdos de la casa, plegado */
+details.acuerdos > summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:4px 0;min-height:44px}
+details.acuerdos > summary::-webkit-details-marker{display:none}
+details.acuerdos .ah{font-weight:650;font-size:16px}
+details.acuerdos > summary small{color:var(--mut);font-size:var(--fs-xs)}
+details.acuerdos[open] > summary{margin-bottom:6px}
+
+.mantsug ul{margin:4px 0 6px;padding-left:4px;list-style:none}
+.mantsug li{padding:4px 0}
+
+.seg3{grid-template-columns:1fr 1fr 1fr}
+.seg3 button{padding:10px 10px;min-height:60px}
+.seg3 button b{font-size:var(--fs-sm)}
+.cseg[hidden]{display:none}
+
+.horas{margin:2px 0 6px;font-size:var(--fs-sm)}
+.horfin{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:var(--warnbg);color:var(--warn);font-size:var(--fs-sm)}
+
+/* v1.44.0: Comidas */
+.mday{display:grid;grid-template-columns:62px 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--line);align-items:center}
+.mday.hoy .mdn b{color:var(--pri-tx)}
+.mday.hoy{background:linear-gradient(90deg,var(--pri2),transparent 70%);margin:0 -16px;padding:10px 16px;border-radius:0}
+.mdn{display:flex;flex-direction:column;line-height:1.25;padding-top:12px}
+.mdn b{font-size:var(--fs-sm)}
+.mdn small{color:var(--mut);font-size:var(--fs-xs)}
+.mfs{display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:0}
+.mf{display:flex;flex-direction:column;gap:2px}
+.mf span{font-size:11px;color:var(--mut);font-weight:500}
+.mf input{width:100%;min-width:0;min-height:44px;border:1px solid var(--line2);border-radius:12px;padding:8px 12px;font:inherit;font-size:var(--fs-sm);background:var(--card);color:var(--ink)}
+.addrow{display:flex;gap:8px;margin-top:10px}
+.addrow input{flex:1;min-width:0;min-height:44px;border:1px solid var(--line2);border-radius:12px;padding:8px 12px;font:inherit;background:var(--card);color:var(--ink)}
+#tener .item.done .t div:first-child{color:var(--mut);text-decoration:line-through}
+#tener .meta.inl{color:var(--ok);font-weight:600}
+.mico{width:44px;text-align:center;font-size:20px;flex:none}
+/* Hoy → Organizar la casa */
+button.golink{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer;border:1px solid var(--line);min-height:64px}
+.gl-i{font-size:24px;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:var(--pri2);flex:none}
+.gl-t{display:flex;flex-direction:column;flex:1;min-width:0}
+.gl-t b{font-weight:650}.gl-t small{color:var(--mut);font-size:var(--fs-xs)}
 @media (prefers-reduced-motion:reduce){.hero .heroart *{animation:none!important}}
 </style>
 </head>
@@ -576,13 +674,14 @@ const VENC = [
   {n:'Luz', i:'💡', r:1}, {n:'Gas', i:'🔥', r:1}, {n:'Internet y cable', i:'📶', r:1}
 ];
 const VREP = {0:'Una sola vez', 1:'Cada mes', 2:'Cada 2 meses', 3:'Cada 3 meses', 6:'Cada 6 meses', 12:'Cada año'};
-const VERSION = '1.43.0';
-const SCHEMA = 7; // versión de la estructura de datos guardados (ver MIGRATIONS)
+const VERSION = '1.44.0';
+const SCHEMA = 8; // versión de la estructura de datos guardados (ver MIGRATIONS)
 /* Novedades: la primera es la versión actual. "hechas" = ítems del plan de 100 tildados hasta esa versión. */
 const NEWS = [
+  {v:'1.44.0', d:'2026-12-09', hechas:58, items:['Pedido de Gonzalo: con carga pesada el cerebro ya no tiene cara de miedo sino de enojo: cejas fruncidas, ojos entrecerrados, boca para abajo, una vena roja y humito saliendo de la cabeza.','El saludo de Hoy cambia según la hora («Buen día», «Buenas tardes», «Buenas noches»), la manito saluda con color de piel en vez de amarillo y la fecha sale completa (por ejemplo, «Miércoles 9 de diciembre»). Al lado aparece el clima del día en Belgrano–Núñez (temperatura, máxima y mínima) y, si hay 50% o más de lluvia, el aviso de llevar paraguas.','El encabezado ahora es claro: el logo del camión se funde con el fondo, con un reborde suave.','Se fue la línea «Por ahora solo en este teléfono». Mientras los teléfonos no estén conectados, al final de Hoy hay una tarjeta que explica para qué sirve conectarlos y cómo.','«Te toca» más claro: el botón dice «Lo hice» (antes decía «Hecho» y parecía que ya estaba hecha), y en lugar de las letras G y D dice «con Dani» cuando la tarea es de los dos. En «Lo de los demás» dice a quién le toca.','La mochila de Joaco ya no dice «0/7»: dice «Preparar la mochila de Joaco · 7 cosas para guardar» y, a medida que se avanza, «3 de 7 cosas listas». Lo mismo con la rutina de la noche.','«Te toca hoy» es una lista con tildes: tildás lo que hiciste y queda tildado hasta mañana, con quién lo hizo y a qué hora. Si te equivocaste, la destildás. Ya no aparece «hace X días» en la pantalla principal: eso queda en el historial de cada tarea.','Lo de los demás también se tilda: si hacés algo que le tocaba a otro, queda anotado que le diste una mano.','El limonero ahora se riega todos los días.','Al final de Hoy, «Lo que se hizo hoy»: solo lo de hoy, con hora (por ejemplo, «🛒 Gonzalo compró 4 productos de Verdulería · 10:30»). Lo de otros días queda en «Ver días anteriores». Se sacaron los anillos de Compras, Tareas y Mochila, que no se entendían.','Compras en dos partes, con dos botones grandes arriba: «🛒 Qué falta» es la lista para comprar (tildás lo que compraste y se va) y «📋 Habituales» es la ayuda memoria de lo de siempre de cada negocio (tildás lo que se está por acabar y pasa a «Qué falta»). Los negocios sin nada para comprar quedan en un renglón al final. En «Habituales», lo que ya está en «Qué falta» aparece tildado y en verde; si lo destildás, sale de la lista.','Casa: «Quién se encarga de qué» ya estaba acordado, así que ahora es «🤝 Acuerdos de la casa», plegado al final de la pestaña. Y la barra de abajo ya no muestra números en Casa ni en Joaco.','Las tareas diarias con pasos (la ropa, la ropa de Joaco) también aparecen en «Te toca hoy» aunque nadie las haya empezado. «Para hacer una vez» ahora se llama «Cosas sueltas, con fecha» y explica qué va ahí. Mantenimiento dice cuáles son las tareas sugeridas antes de sumarlas. Vencimientos pasó al final, plegado, porque los pagos se llevan en Control Mensual (la app de gastos).','Casa en tres partes, con botones arriba: «🏠 Tareas», «🧹 Daniela» (sus visitas e indicaciones) y «🤝 Más» (cuidados del limonero, vencimientos y acuerdos de la casa). El limonero ya no aparece repetido entre las tareas.','Horario de Joaco: entra a las 8:00 y sale a las 16:20; lunes y martes, a las 17:30 por las actividades extraprogramáticas. Se ve en el horario escolar y en «Hoy en casa». Aviso de que las clases de 2026 terminan el viernes 11/12 y de que para 2027 hay que confirmar los horarios.','Nueva pestaña «Comidas»: el plan de la semana, día por día, con almuerzo y cena, y la lista de «Qué tener disponible». Lo que no hay en casa pasa a Compras con un toque. Los domingos, «Te toca hoy» recuerda planificar la semana, y en Hoy se ve qué se come ese día.','La barra de abajo queda así: Hoy, Compras, Comidas, Joaco y Mensajes. «Casa» ya no está abajo: lo del día aparece en Hoy, y todo lo demás se abre desde Hoy con «Organizar la casa».']},
   {v:'1.43.0', d:'2026-12-09', hechas:58, items:['Mochila según el día: en Joaco, la tarjeta «Mochila y ropa» suma sola lo del horario escolar: «Libros y cuadernos de…» por cada materia del día y la ropa de educación física cuando toca gimnasia. Se arma para hoy hasta las 15 h y, después, para el próximo día de clase (el viernes a la tarde muestra el lunes). Las cosas fijas de siempre quedan como estaban.','Cada cosa del día se tilda con tu nombre y cuenta para el anillo, el aviso de Hoy y el festejo de «mochila lista». Si todavía no cargaron el horario, la mochila se ve igual que antes.']},
   {v:'1.42.0', d:'2026-12-08', hechas:57, items:['Horario escolar de Joaco: en la pestaña Joaco hay una tarjeta nueva «📚 Horario escolar» con las materias de cada día, de lunes a viernes. Tocá un día para anotar sus materias (una por renglón), copiarlas de otro día o vaciarlas, con «Deshacer». Educación física aparece sola en los días que tienen ropa de gimnasia.','Arriba de la tarjeta se ve «Hoy en la escuela» con lo de hoy (o lo de mañana, si es fin de semana). No viene ninguna materia cargada: Gonzalo y Dani cargan el horario real de Joaco.','Tus datos quedan como estaban: el horario se guarda recién cuando lo cargás.']},
-  {v:'1.41.0', d:'2026-12-07', hechas:56, items:['Pedido de Gonzalo: el cerebro del camión, dibujado de nuevo. Ahora tiene lóbulos, cerebelo y brillo, y una carita que cambia con la carga: contento si es liviana, tranquilo si es normal y preocupado (con gotitas de sudor) si es pesada. Es más grande y va bien sentado en la caja del camión, que ahora tiene faro y sombra.','El mismo cerebro nuevo aparece en el resto de la app.','Más prolijo: títulos más chicos, categorías de compras sin mayúsculas, avatares centrados en el reparto y «sin compras aún» en lugar de «sin registro».']},
+  {v:'1.41.0', d:'2026-12-07', hechas:56, items:['Pedido de Gonzalo: el cerebro del camión, dibujado de nuevo. Ahora tiene lóbulos, cerebelo y brillo, y una carita que cambia con la carga: contento si es liviana, tranquilo si es normal y enojado (con vena roja y humito) si es pesada. Es más grande y va bien sentado en la caja del camión, que ahora tiene faro y sombra.','El mismo cerebro nuevo aparece en el resto de la app.','Más prolijo: títulos más chicos, categorías de compras sin mayúsculas, avatares centrados en el reparto y «sin compras aún» en lugar de «sin registro».']},
   {v:'1.40.0', d:'2026-12-07', hechas:56, items:['Visita de Daniela: en su pestaña hay una tarjeta nueva «📌 Indicaciones que se repiten» con lo que le pedís casi siempre (tareas y comidas). Con «Sumar las fijas a esta visita» se agregan de una sola vez (sin repetir las que ya están). También podés tocar el 📌 de cualquier indicación para dejarla fija.','Nueva tarjeta «🍲 Lo que cocinó Daniela»: cuando se marca una comida como hecha queda anotada con la fecha, y también podés anotar a mano lo que cocinó. Todo tiene «Deshacer».']},
   {v:'1.39.0', d:'2026-12-04', hechas:55, items:['Pedido de Gonzalo: estética renovada. La tarjeta de la carga ahora es una escena: el camión va por la ruta con el cerebro arriba, que crece cuando hay mucho para hacer (y transpira si la carga es pesada). Abajo se ve cómo se reparte entre Gonzalo y Dani: cuánto le queda a cada uno y cuánto hizo hoy.','Cualquiera puede hacer una tarea aunque no le toque: en «Lo de los demás» el botón dice «La hago yo» y queda anotado que le diste una mano. Nueva tarjeta «Hecho hoy» en Hoy con quién hizo cada cosa; tocándola podés cambiar quién la hizo o desmarcarla.','Historial de cada tarea: al abrir una tarea ves quién la hizo y cuándo (ítem 55 del plan).','Mensajes: tocá un mensaje para copiarlo o borrarlo, y con «Borrar…» podés borrar los de más de una semana o todos. Todo tiene «Deshacer».','Detalles: «Hecho» en verde suave, acciones de cada tarea más prolijas y títulos más claros.']},
   {v:'1.38.0', d:'2026-12-03', hechas:54, items:['Rutina nocturna de orden: en Casa hay una tarjeta nueva «🌙 Rutina nocturna» con una checklist de 10 minutos para dejar la casa lista antes de dormir (platos, living, ropa sucia, ropa de mañana, mochila de Joaco, basura y agenda). Cada paso se tilda con tu nombre y la tarjeta se reinicia sola cada día.','A partir de las 20 h, si falta algo, aparece en Hoy «Rutina nocturna 3/7». Con «Editar» cambiás los pasos (uno por renglón) y podés volver a las sugeridas. Cuando se completa, ¡hay festejo!']},
@@ -700,6 +799,7 @@ const FILLER = /^(anota|anotar|anotame|anotate|agrega|agregar|agregame|compra|co
 
 /* ============ Íconos SVG propios (trazo, 24×24, toman el color del texto) ============ */
 const ICONS = {
+  comidas:'<path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M3 11h18"/><path d="M9 7.5c0-1.2 1-1.6 1-2.8M13 7.5c0-1.2 1-1.6 1-2.8"/>',
   mas:'<path d="M12 5v14M5 12h14"/>',
   hoy:'<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h4.5v-5.5h4V20h4.5V9.5"/>',
   compras:'<path d="M2.5 3.5h2.6l2.3 11.2h10.9l2-8H6"/><circle cx="9.5" cy="19.3" r="1.4"/><circle cx="17" cy="19.3" r="1.4"/>',
@@ -739,7 +839,7 @@ function brainG(face){
   const F = {
     1:`<path d="M20.5 22.5q2.2-2.6 4.4 0M30.5 22.5q2.2-2.6 4.4 0" stroke="${ink}" stroke-width="1.9" fill="none" stroke-linecap="round"/><path d="M24.6 26.4q3.1 3.2 6.2 0" stroke="${ink}" stroke-width="1.9" fill="none" stroke-linecap="round"/>`,
     2:`<circle cx="22.7" cy="22" r="1.8" fill="${ink}"/><circle cx="32.7" cy="22" r="1.8" fill="${ink}"/><path d="M25.4 26.6q2.3 1.8 4.6 0" stroke="${ink}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
-    3:`<path d="M19.8 20.2l4.2-1.7M35.6 20.2l-4.2-1.7" stroke="${ink}" stroke-width="1.7" stroke-linecap="round"/><circle cx="22.7" cy="22.6" r="1.8" fill="${ink}"/><circle cx="32.7" cy="22.6" r="1.8" fill="${ink}"/><path d="M23.4 28q1.4-1.6 2.8 0t2.8 0t2.8 0" stroke="${ink}" stroke-width="1.7" fill="none" stroke-linecap="round"/>`
+    3:`<path d="M19.4 18.2l5.2 2.6M36 18.2l-5.2 2.6" stroke="${ink}" stroke-width="2.1" stroke-linecap="round"/><path d="M21 23.2q1.7-1.2 3.4 0M31 23.2q1.7-1.2 3.4 0" stroke="${ink}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M24 29.2q3.6-3.4 7.2 0" stroke="${ink}" stroke-width="2" fill="none" stroke-linecap="round"/>`
   }[face] || '';
   return `<path d="M41.5 36.5c2.5-4.5 13-5 15.5-.5 2 4-2.5 8.5-8.5 8.5-5.5 0-8.6-3.6-7-8z" fill="#ec95a3" stroke="${sk}" stroke-width="1.8" stroke-linejoin="round"/>
 <path d="M45 40.6c2 .6 5 .6 8-.4M44.2 37.8c3 .4 6.4.2 9.6-.9" stroke="${sk}" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".75"/>
@@ -748,13 +848,76 @@ function brainG(face){
 <path d="M13.5 13.5c2-4 6.5-6 10.5-5.4" stroke="#fff" stroke-opacity=".75" stroke-width="2.4" fill="none" stroke-linecap="round"/>
 <ellipse cx="19.4" cy="26.2" rx="2.4" ry="1.5" fill="#ff6f86" opacity=".45"/><ellipse cx="36" cy="26.2" rx="2.4" ry="1.5" fill="#ff6f86" opacity=".45"/>${F}`;
 }
+/* v1.44.0: clima de hoy en Belgrano–Núñez (Open-Meteo, gratis y sin clave). Se guarda 1 hora; sin conexión no muestra nada. */
+const WX_KEY = 'cm_wx', WX_URL = 'https://api.open-meteo.com/v1/forecast?latitude=-34.55&longitude=-58.46&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FArgentina%2FBuenos_Aires&forecast_days=1';
+function wxCode(c){
+  if(c === 0) return ['☀️', 'despejado'];
+  if(c <= 2) return ['🌤️', 'algo nublado'];
+  if(c === 3) return ['☁️', 'nublado'];
+  if(c === 45 || c === 48) return ['🌫️', 'niebla'];
+  if(c >= 95) return ['⛈️', 'tormenta'];
+  if(c >= 80) return ['🌦️', 'chaparrones'];
+  if(c >= 71 && c <= 77) return ['❄️', 'nieve'];
+  if(c >= 51) return ['🌧️', 'lluvia'];
+  return ['🌡️', ''];
+}
+function wxHtml(){
+  let w = null; try { w = JSON.parse(localStorage.getItem(WX_KEY) || 'null'); } catch(e) {}
+  if(!w || w.day !== dk(new Date()) || typeof w.t !== 'number') return '';
+  const [ico, txt] = wxCode(w.c), rain = w.p >= 50;
+  return `<span class="wx" title="Clima en Belgrano–Núñez (Open-Meteo)">${ico} ${Math.round(w.t)}° ${txt ? esc(txt) : ''}<span class="wxr"> · máx ${Math.round(w.max)}°, mín ${Math.round(w.min)}°</span></span>${rain ? `<span class="wx rain">☔ ${w.p}% de lluvia: llevá paraguas</span>` : ''}`;
+}
+async function wxLoad(){
+  if(navigator.webdriver || !navigator.onLine) return;
+  let w = null; try { w = JSON.parse(localStorage.getItem(WX_KEY) || 'null'); } catch(e) {}
+  if(w && w.day === dk(new Date()) && Date.now() - w.at < 3600e3) return;
+  try {
+    const r = await fetch(WX_URL, {cache:'no-store'}); if(!r.ok) return; const d = await r.json();
+    const n = {at:Date.now(), day:dk(new Date()), t:d.current.temperature_2m, c:d.current.weather_code, max:d.daily.temperature_2m_max[0], min:d.daily.temperature_2m_min[0], p:d.daily.precipitation_probability_max[0] ?? 0};
+    try { localStorage.setItem(WX_KEY, JSON.stringify(n)); } catch(e) {}
+    const el = document.getElementById('wxline'); if(el) el.innerHTML = wxHtml();
+  } catch(e) {}
+}
+/* v1.44.0: un movimiento en palabras claras, con ícono según qué fue y la hora */
+function logRow(l){
+  const t = String(l.act || ''), ico = /^compr/.test(t) ? '🛒' : /^(hizo|anotó que)/.test(t) ? '✅' : /mensaje|pidi/.test(t) ? '💬' : /anot|sum|agreg/.test(t) ? '📝' : '•';
+  const d = new Date(l.at), hora = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return `<div class="log"><span class="lico" aria-hidden="true">${ico}</span><div><b>${esc(pm(l.by).n)}</b> ${esc(t.replace(/^hizo por ([^:]+): (.*)$/, 'hizo «$2» por $1').replace(/^hizo: (.*)$/, 'hizo «$1»'))} <span class="meta">· ${hora}</span></div></div>`;
+}
+/* v1.44.0 (pedido de Gonzalo): planificación de comidas. Un documento por semana en checks: {id:'menu:AAAA-MM-DD' (lunes), dias:{1..7:{a,c}}, tener:[{t, ok, sent}]}.
+   No cambia la estructura de datos: usa la colección checks, que ya existía. */
+let menuOff = 0;
+function menuWeek(off = menuOff){ const d = new Date(), m = monday(d); if(d.getDay() === 0) m.setDate(m.getDate() + 7); m.setDate(m.getDate() + off * 7); return m; }
+function menuDoc(mon){ const id = 'menu:' + dk(mon), d = S.checks[id] || {}; const dias = {}; for(let x = 1; x <= 7; x++){ const v = (d.dias || {})[x] || {}; dias[x] = {a:typeof v.a === 'string' ? v.a : '', c:typeof v.c === 'string' ? v.c : ''}; } const tener = Array.isArray(d.tener) ? d.tener.filter(x => x && typeof x.t === 'string' && x.t.trim()) : []; return {id, dias, tener}; }
+function menuHoy(d = new Date()){ const m = monday(d), x = d.getDay() || 7, doc = menuDoc(m).dias[x]; return doc; }
+const DIAS7 = {1:'Lunes', 2:'Martes', 3:'Miércoles', 4:'Jueves', 5:'Viernes', 6:'Sábado', 7:'Domingo'};
+function vComidas(){
+  const mon = menuWeek(), D = menuDoc(mon), hoyK = dk(new Date()), filled = Object.values(D.dias).filter(v => v.a || v.c).length;
+  const day = x => { const dd = new Date(mon); dd.setDate(dd.getDate() + x - 1); return dd; };
+  let h = `<h2>${hic('comidas')} Comidas</h2><p class="muted">Se planifica los domingos: qué se cocina cada día y qué hay que tener en casa.</p>`;
+  h += `<div class="card" id="menu"><div class="row"><button class="b sm" onclick="A.menuWeek(-1)" aria-label="Semana anterior">◀</button><h3>Semana del ${mon.getDate()}/${mon.getMonth() + 1}</h3><button class="b sm" onclick="A.menuWeek(1)" aria-label="Semana siguiente">▶</button></div>
+    <p class="sub">${filled ? `${filled} de 7 días planificados. ` : ''}Escribí qué se cocina (por ejemplo, «tarta de verdura»); se guarda solo.</p>
+    ${[1,2,3,4,5,6,7].map(x => { const v = D.dias[x], dd = day(x), es = dk(dd) === hoyK;
+      return `<div class="mday${es ? ' hoy' : ''}"><div class="mdn"><b>${DIAS7[x]}</b><small>${dd.getDate()}/${dd.getMonth() + 1}${es ? ' · hoy' : ''}</small></div>
+        <div class="mfs"><label class="mf"><span>Almuerzo</span><input type="text" value="${esc(v.a)}" placeholder="—" maxlength="80" onchange="A.menuSet('${D.id}',${x},'a',this.value)" aria-label="Almuerzo del ${DIAS7[x].toLowerCase()}"></label>
+        <label class="mf"><span>Cena</span><input type="text" value="${esc(v.c)}" placeholder="—" maxlength="80" onchange="A.menuSet('${D.id}',${x},'c',this.value)" aria-label="Cena del ${DIAS7[x].toLowerCase()}"></label></div></div>`; }).join('')}
+  </div>`;
+  const falta = D.tener.filter(x => !x.ok && !x.sent).length;
+  h += `<div class="card" id="tener"><h3>🧺 Qué tener disponible</h3><p class="sub">Lo que hace falta para esas comidas. Tildá lo que ya hay en casa; lo demás lo pasás a Compras con un toque.</p>
+    ${D.tener.map((x, i) => `<div class="item${x.ok ? ' done' : ''}">${chk(`<input type="checkbox" ${x.ok ? 'checked' : ''} onchange="A.tenerOk('${D.id}',${i})" aria-label="Ya hay en casa: ${esc(x.t)}">`)}<div class="t"><div>${esc(x.t)}</div>${x.sent ? '<div class="meta inl">en «Qué falta» de Compras</div>' : x.ok ? '<div class="meta">ya hay en casa</div>' : ''}</div><button class="b sm ghost" onclick="A.tenerDel('${D.id}',${i})" aria-label="Quitar ${esc(x.t)}">✕</button></div>`).join('')}
+    <div class="addrow"><input type="text" id="in_tener" placeholder="Ej: zapallitos, carne picada, arroz" maxlength="60" aria-label="Algo para tener disponible" onkeydown="if(event.key==='Enter')A.tenerAdd('${D.id}')"><button class="b" onclick="A.tenerAdd('${D.id}')">Agregar</button></div>
+    ${falta ? `<div class="btns"><button class="pri" onclick="A.tenerCompras('${D.id}')">🛒 Pasar ${falta === 1 ? 'lo que falta' : `las ${falta} cosas que faltan`} a Compras</button></div>` : ''}</div>`;
+  return h;
+}
 function heroCard(total, mineN, sp){
   const lv = total === 0 ? 0 : total <= 3 ? 1 : total <= 7 ? 2 : 3;
   const top = [-2, -6, -14, -24][lv];
   const T = [['Camión liviano', 'No queda nada para hoy. ¡Buen trabajo, equipo!'], ['Carga liviana', 'Pocas cosas para hoy: se reparten fácil.'], ['Carga normal', 'Hay para todos. Mirá «Te toca» y «Lo de los demás».'], ['Carga pesada', 'Hoy hay mucho. Conviene repartir entre los dos.']][lv];
   const sc = [0, 1, 1.25, 1.5][lv], w = 62 * sc, hh = 46 * sc, bx = 197.5, by = 59;
   const brain = lv ? `<g class="hb"><g transform="translate(${(bx - w / 2).toFixed(1)} ${(by - hh).toFixed(1)}) scale(${(sc * 62 / 64).toFixed(3)})">${brainG(lv)}</g></g>` : '';
-  const sweat = lv === 3 ? `<g class="sweat" fill="#9cd3ff"><path d="M${bx - w / 2 - 6} ${by - hh + 8}c-3 4-3 7 0 7s3-3 0-7z"/><path d="M${bx + w / 2 + 4} ${by - hh + 2}c-2.5 3.5-2.5 6 0 6s2.5-2.5 0-6z"/></g>` : '';
+  /* v1.44.0: con carga pesada el cerebro está enojado: vena 💢 roja y humito saliendo de la cabeza */
+  const ax = bx + w / 2 - 4, ay = by - hh + 6, lx = bx - w / 2 + 6, ly = by - hh + 4;
+  const sweat = lv === 3 ? `<g class="sweat"><g fill="none" stroke="#ff4d63" stroke-width="2.4" stroke-linecap="round"><path d="M${ax - 6} ${ay - 2}q4 0 4-4M${ax + 2} ${ay - 6}q0 4 4 4M${ax + 6} ${ay + 2}q-4 0-4 4M${ax - 2} ${ay + 6}q0-4-4-4"/></g><g fill="#eef3f9" opacity=".8"><circle cx="${lx}" cy="${ly - 4}" r="4"/><circle cx="${lx - 5}" cy="${ly - 9}" r="3.2"/><circle cx="${lx - 2}" cy="${ly - 15}" r="2.4"/></g></g>` : '';
   const spark = lv === 0 ? `<g class="spark" fill="#ffd98a"><path d="M196 30l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4z"/><path d="M220 40l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z"/><path d="M174 42l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z"/></g>` : '';
   const night = new Date().getHours() >= 19 || new Date().getHours() < 7;
   const sky = night ? '<path class="moon" d="M300 14a10 10 0 1 0 8 16 8 8 0 1 1-8-16z"/>' : '<circle class="sun" cx="300" cy="22" r="9"/>';
@@ -925,7 +1088,7 @@ function seed(){
   add('tasks', {id:'t_lava', kind:'cycle', name:'Lavavajillas', icon:'🍽️', owner:'gonzalo', steps:['Cargar','Encender','Guardar'], cur:{}, lastDone:null, ord:1, grp:'diaria'});
   add('tasks', {id:'t_ropa', kind:'cycle', name:'Ropa (lavarropas)', icon:'👕', owner:'ambos', steps:['Lavar','Colgar','Doblar','Guardar'], cur:{}, lastDone:null, ord:2, grp:'diaria'});
   add('tasks', {id:'t_orden', kind:'rec', name:'Orden de la cocina', icon:'🍳', owner:'ambos', every:1, last:null, ord:3, grp:'orden'});
-  add('tasks', {id:'t_riego', kind:'rec', name:'Regar el limonero', icon:'🍋', owner:'gonzalo', every:3, last:null, ord:4, grp:'otra'});
+  add('tasks', {id:'t_riego', kind:'rec', name:'Regar el limonero', icon:'🍋', owner:'gonzalo', every:1, last:null, ord:4, grp:'diaria'});
   M6_ADD.tasks.forEach(t => add('tasks', JSON.parse(JSON.stringify(t))));
   M7_ADD.tasks.forEach(t => add('tasks', JSON.parse(JSON.stringify(t))));
 
@@ -1033,6 +1196,12 @@ const MIGRATIONS = {
     D.checks.m7 = {id:'m7'}; up.push(['checks', D.checks.m7]);
     let F = null; try { F = fs; } catch(e) {}
     if(F){ try { up.forEach(([c, o]) => remotePath(c).doc(o.id).set(clean(o)).catch(() => {})); } catch(e) {} }
+  },
+  8(D){ // v1.44.x → esquema 8 (v1.44.0), pedido de Gonzalo 9/12: «al limonero hay que regarlo todos los días». Solo cambia la frecuencia del riego (y apaga el ajuste por estación); no toca nada más.
+    const t = D.tasks && D.tasks.t_riego; if(!t) return;
+    t.every = 1; t.seas = false; if(!t.grp || t.grp === 'otra') t.grp = 'diaria';
+    let F = null; try { F = fs; } catch(e) {}
+    if(F){ try { remotePath('tasks').doc(t.id).set(clean(t)).catch(() => {}); } catch(e) {} }
   }
 };
 const M7_ADD = {tasks:[
@@ -1058,6 +1227,9 @@ if(migrado || fresh) try { localStorage.setItem(LS.data, JSON.stringify(S)); } c
 let me = localStorage.getItem(LS.me) || '';
 let tab = localStorage.getItem(LS.tab) || 'hoy';
 let storeFilter = 'todos';
+/* v1.44.0 (pedido de Gonzalo): Compras en dos partes: «Qué falta» (la lista para comprar) y «Habituales» (ayuda memoria con tildes). */
+let ctab = (() => { try { const v = localStorage.getItem('cm_ctab'); return ['tareas', 'daniela', 'mas'].includes(v) ? v : 'tareas'; } catch(e) { return 'tareas'; } })();
+let cmode = (() => { try { return localStorage.getItem('cm_cmode') === 'hab' ? 'hab' : 'falta'; } catch(e) { return 'falta'; } })();
 let spendOff = 0; // meses hacia atrás en el resumen de gasto
 const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 /* Gasto de un mes (y = año, m = 0-11): suma los precios de las compras del historial, por negocio. */
@@ -1092,13 +1264,19 @@ function mochItems(){
 }
 function mochN(){ const c = S.checks.mochila, it = mochItems(), dn = c.date === dk() && c.done ? c.done : {}; return {n:it.filter(o => dn[o.k]).length, tot:it.length}; }
 function horMats(x){ const m = hor().dias[x].slice(), g = uni().dias[x] === 'gim'; return {mats:m, gim:g}; }
+/* v1.44.0 (dato de Gonzalo 9/12/2026): entra 8:00 y sale 16:20; lunes y martes, extraprogramáticas hasta las 17:30. El ciclo 2026 termina el viernes 11/12. */
+const ESCUELA = {entra:'8:00', sale:{1:'17:30', 2:'17:30', 3:'16:20', 4:'16:20', 5:'16:20'}, extra:[1, 2], fin:'2026-12-11'};
+const escSale = x => ESCUELA.sale[x] || '16:20';
+const clasesTerminaron = (d = new Date()) => dk(d) > ESCUELA.fin;
 function horHtml(){
   const d = hor(), now = new Date(), dw = now.getDay(), wk = dw >= 1 && dw <= 5, nx = wk ? dw : 1, quien = wk ? 'Hoy' : 'El lunes';
   const hm = horMats(nx), hoy = hm.mats.map(esc).concat(hm.gim ? ['Educación física'] : []);
   return `<div class="card" id="horario"><div class="row"><h3>📚 Horario escolar</h3></div>
+    <p class="horas">🕗 Entra a las ${ESCUELA.entra} y sale a las 16:20. <b>Lunes y martes sale a las 17:30</b> (actividades extraprogramáticas).</p>
+    ${clasesTerminaron() ? `<p class="horfin">🎉 Terminaron las clases de 2026 (viernes ${fdate(ESCUELA.fin)}). Cuando arranque 2027, revisen los horarios y las materias: pueden cambiar.</p>` : dk() >= '2026-12-07' ? `<p class="horfin">📅 Las clases de 2026 terminan el viernes ${fdate(ESCUELA.fin)}. Para 2027 hay que confirmar los horarios nuevos.</p>` : ''}
     <p class="muted" id="horHoy"><b>${quien} en la escuela:</b> ${hoy.length ? hoy.join(' · ') : 'todavía no hay materias cargadas'}</p>
     ${[1,2,3,4,5].map(x => { const m = horMats(x), l = m.mats.map(esc).concat(m.gim ? ['<span class="tag">🏃 Educación física</span>'] : []);
-      return `<div class="item"><div class="t" onclick="A.horForm(${x})" ${KB} aria-label="Editar el horario del ${DOWL[x]}"><div><b>${DOWL[x][0].toUpperCase() + DOWL[x].slice(1)}</b></div><div class="meta">${l.length ? l.join(' · ') : 'sin cargar'}</div></div><button class="b sm" onclick="A.horForm(${x})" aria-label="Editar el horario del ${DOWL[x]}">Editar</button></div>`; }).join('')}
+      return `<div class="item"><div class="t" onclick="A.horForm(${x})" ${KB} aria-label="Editar el horario del ${DOWL[x]}"><div><b>${DOWL[x][0].toUpperCase() + DOWL[x].slice(1)}</b></div><div class="meta">${ESCUELA.entra} a ${escSale(x)}${ESCUELA.extra.includes(x) ? ' (extraprogramáticas)' : ''} · ${l.length ? l.join(' · ') : 'materias sin cargar'}</div></div><button class="b sm" onclick="A.horForm(${x})" aria-label="Editar el horario del ${DOWL[x]}">Editar</button></div>`; }).join('')}
     <div class="sub">Educación física sale de la ropa de la semana (gimnasia).</div></div>`;
 }
 /* Ideas y antojos (ítem 36): lista aparte, sin urgencia; no cuenta como pendiente. */
@@ -1195,8 +1373,9 @@ async function notify(title, body){
   catch(e) { new Notification(title, {body}); }
 }
 function renderSync(){
-  const t = {local:'📱 Por ahora solo en este teléfono · podés sincronizar en ⚙', conectando:'⏳ Conectando…', nube:'☁️ Sincronizado con la familia', error:'⚠️ No se pudo sincronizar por ahora · revisá ⚙ cuando puedas'}[syncState];
+  const t = {local:'', conectando:'⏳ Conectando…', nube:'☁️ Sincronizado con la familia', error:'⚠️ No se pudo sincronizar por ahora · revisá ⚙ cuando puedas'}[syncState];
   $('#sync').textContent = navigator.onLine || syncState === 'local' ? t : '📴 Sin conexión · se sincroniza al volver';
+  $('#sync').hidden = !$('#sync').textContent;
 }
 
 /* ============ Lógica de dominio ============ */
@@ -1263,7 +1442,7 @@ function nocCard(){
 }
 function limCard(){
   const m = limMes(), now = new Date().getMonth(), t = (S.tasks || {}).t_riego, MES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-  return `<details class="card fold" id="limonero" ${limOpen ? 'open' : ''} ontoggle="limOpen=this.open"><summary><span class="fic" aria-hidden="true">🍋</span><span class="ft"><b>Limonero</b><small>${m.s} · regar ${limDias(m.r)}</small></span><span class="chev" aria-hidden="true">›</span></summary>
+  return `<details class="card fold" id="limonero" ${limOpen ? 'open' : ''} ontoggle="limOpen=this.open"><summary><span class="fic" aria-hidden="true">🍋</span><span class="ft"><b>Limonero</b><small>${m.s} · cuidados de este mes</small></span><span class="chev" aria-hidden="true">›</span></summary>
     <div class="lim-now"><b>Este mes (${MES[now].toLowerCase()})</b>${m.hacer.map(x => `<div>• ${esc(x)}</div>`).join('')}</div>
     ${t ? `<label class="item"><input type="checkbox" ${t.seas ? 'checked' : ''} onchange="A.limAuto()" aria-label="Ajustar el riego con las estaciones"><div class="t">Ajustar el riego con las estaciones<div class="meta">«Regar el limonero» pasa solo a ${limDias(m.r)} este mes y cambia con el año.</div></div></label>` : ''}
     <h4 style="margin:12px 0 4px">El año completo</h4>
@@ -1439,6 +1618,8 @@ let calOff = 0;
 function joacoDay(date){
   const dow = date.getDay(); if(dow === 0 || dow === 6) return null;
   const fer = feriado(date); if(fer) return {lleva:null, busca:null, fer, warn:[]};
+  /* v1.44.0: vacaciones de verano después del fin del ciclo 2026 (hasta que se confirme el inicio de 2027) */
+  if(typeof ESCUELA !== 'undefined' && dk(date) > ESCUELA.fin && dk(date) < '2027-03-01') return {lleva:null, busca:null, fer:['Vacaciones de verano', 'terminaron las clases'], warn:[]};
   const w = weekCfg(monday(date)); const b = (S.weeks.base?.days || {})[dow] || {lleva:'dani', busca:'dani'};
   let lleva = b.lleva, busca = b.busca;
   if(w.tueNight && dow === 3 && lleva === 'gonzalo') lleva = 'dani';
@@ -1536,6 +1717,8 @@ const A = {
 
   // Compras
   filter(s){ storeFilter = s; render(); },
+  ctab(k){ ctab = ['tareas', 'daniela', 'mas'].includes(k) ? k : 'tareas'; try { localStorage.setItem('cm_ctab', ctab); } catch(e) {} render(); window.scrollTo(0, 0); },
+  cmode(m){ cmode = m === 'hab' ? 'hab' : 'falta'; try { localStorage.setItem('cm_cmode', cmode); } catch(e) {} render(); window.scrollTo(0, 0); },
   spendMonth(n){ spendOff = Math.max(0, spendOff + n); render(); },
   shopMode(sid){ const st = S.stores[sid]; if(!st) return; const l = shopNeed(sid), tk = new Set(shopStruck(sid)), cats = new Set(l.map(catOf)).size > 1;
     $('#sheetbox').classList.add('shop');
@@ -2128,6 +2311,25 @@ const A = {
     ids.forEach(i => { delete S.msgs[i]; if(fs) remotePath('msgs').doc(i).delete().catch(e => console.warn(e)); });
     save(); A.close(); render(); toast(ids.length === 1 ? 'Mensaje borrado' : `${ids.length} mensajes borrados`, u);
   },
+  /* v1.44.0: movimientos de días anteriores, agrupados por día (antecedente) */
+  logOld(){
+    const d0 = new Date().setHours(0, 0, 0, 0), old = Object.values(S.log).filter(l => l.at < d0).sort((a, b) => b.at - a.at).slice(0, 80);
+    const by = {}; old.forEach(l => { const k = dk(new Date(l.at)); (by[k] = by[k] || []).push(l); });
+    A.open(`<h3>Días anteriores</h3><p class="muted">Lo que se fue haciendo en la casa, para tener de antecedente.</p>${Object.keys(by).map(k => `<h3 class="sec">${esc(fdate(k))}</h3>${by[k].map(logRow).join('')}`).join('') || '<p class="muted">No hay movimientos anteriores.</p>'}<div class="btns"><button onclick="A.close()">Cerrar</button></div>`);
+  },
+  /* v1.44.0: comidas */
+  menuWeek(d){ menuOff = Math.max(-8, Math.min(8, menuOff + d)); render(); },
+  menuSave(D, msg){ const doc = {id:D.id, dias:D.dias, tener:D.tener}; S.checks[D.id] = doc; put('checks', doc, msg); },
+  menuSet(id, x, k, v){ const D = menuDoc(new Date(id.slice(5) + 'T12:00')); D.dias[x][k] = String(v || '').trim().slice(0, 80); A.menuSave(D, D.dias[x][k] ? `planificó ${k === 'a' ? 'el almuerzo' : 'la cena'} del ${DIAS7[x].toLowerCase()}: ${D.dias[x][k]}` : null); },
+  tenerAdd(id){ const el = $('#in_tener'), t = (el && el.value || '').trim().slice(0, 60); if(!t) return; const D = menuDoc(new Date(id.slice(5) + 'T12:00')); D.tener.push({t, ok:false}); A.menuSave(D, null); render(); setTimeout(() => { const e = $('#in_tener'); if(e) e.focus(); }, 0); },
+  tenerOk(id, i){ const D = menuDoc(new Date(id.slice(5) + 'T12:00')); if(!D.tener[i]) return; D.tener[i].ok = !D.tener[i].ok; A.menuSave(D, null); render(); },
+  tenerDel(id, i){ const D = menuDoc(new Date(id.slice(5) + 'T12:00')); const u = snapshot([['checks', id]]); D.tener.splice(i, 1); A.menuSave(D, null); render(); toast('Quitado', u); },
+  tenerCompras(id){
+    const D = menuDoc(new Date(id.slice(5) + 'T12:00')), pend = D.tener.filter(x => !x.ok && !x.sent); if(!pend.length) return;
+    const ids = [];
+    pend.forEach(x => { const q = norm(x.t); let it = Object.values(S.items).find(i => norm(i.name) === q); if(it){ if(!needs(it)){ it.state = 'list'; put('items', it, null); } } else { it = newItem(x.t, defStore()); S.items[it.id] = it; put('items', it, null); } ids.push(it.id); x.sent = true; });
+    A.menuSave(D, `pasó ${pend.length} cosa${pend.length > 1 ? 's' : ''} de las comidas a Compras`); render(); toast(`${pend.length} ${pend.length > 1 ? 'cosas pasaron' : 'cosa pasó'} a «Qué falta» ✔`);
+  },
   send(txt){
     const el = $('#chatin'); const text = (txt || el?.value || '').trim(); if(!text) return;
     if(el) el.value = '';
@@ -2257,7 +2459,10 @@ function uniHoyHtml(now){
   return `<div class="card uni-hoy" onclick="A.go('joaco')" ${KB}><div class="uni-mini">${uniSvg(t)}</div><div><h3>Ropa de mañana: ${esc(t.n.toLowerCase())}</h3><p class="muted">${esc([t.arriba, t.abajo, t.pies].filter(Boolean).join(' · '))}</p></div></div>`; }
 function vHoy(){
   const now = new Date(), j = joacoDay(now);
-  let h = `<h2>Hola${me ? ', ' + esc(M[me].n) : ''} 👋</h2><p class="muted">${DOWL[now.getDay()][0].toUpperCase() + DOWL[now.getDay()].slice(1)} ${now.getDate()}/${now.getMonth()+1}</p><!--HERO-->`;
+  /* v1.44.0: saludo según la hora, mano con color de piel (no amarillo) y fecha completa */
+  const hr = now.getHours(), sal = hr < 6 ? 'Buenas noches' : hr < 13 ? 'Buen día' : hr < 20 ? 'Buenas tardes' : 'Buenas noches';
+  let h = `<h2 class="greet">${sal}${me ? ', ' + esc(M[me].n) : ''} <span class="wave" aria-hidden="true">👋🏼</span></h2><p class="muted gdate">${DOWL[now.getDay()][0].toUpperCase() + DOWL[now.getDay()].slice(1)} ${now.getDate()} de ${MESES[now.getMonth()]}<span id="wxline">${wxHtml()}</span></p><!--HERO-->`;
+  setTimeout(wxLoad, 0);
 
   const man = new Date(now); man.setDate(man.getDate() + 1); const fm = feriado(man);
   if(fm && man.getDay() >= 1 && man.getDay() <= 5) h += `<div class="card ferbox" onclick="A.go('joaco')" ${KB}><h3>${hic('calendario')} Mañana es feriado</h3><p>${esc(fm[0])}. Joaco no tiene clases.${gFeriado(man) ? ` <b>${esc(gFeriado(man))}.</b>` : ''}</p></div>`;
@@ -2268,25 +2473,53 @@ function vHoy(){
   todo.forEach(x => { sp.pend[x.own] = (sp.pend[x.own] || 0) + 1; });
   hechos.forEach(x => { sp.done[x.e.by] = (sp.done[x.e.by] || 0) + 1; if(x.e.for) sp.help++; });
   h = h.replace('<!--HERO-->', heroCard(todo.length, mineL.length, sp));
-  const row = (x, other) => `<div class="item todo"><div class="t" ${x.go ? `onclick="${x.go}" ${KB}` : ''}>${x.html}</div><span class="own" title="Le toca a ${esc(pm(x.own).n)}" aria-label="Le toca a ${esc(pm(x.own).n)}">${AV(x.own)}</span>${other && x.btn ? x.btn.replace('>Hecho<', ' aria-label="La hago yo, para darle una mano">La hago yo<') : x.btn || ''}</div>`;
-  h += `<div class="card"><h3>${hic('tetoca')} Te toca</h3>${mineL.length ? mineL.map(x => row(x)).join('') : empty('lg-truck', 'Nada pendiente para vos', 'Disfrutá el rato libre. Si surge algo, aparece acá solo.')}</div>`;
-  if(rest.length) h += `<div class="card"><h3>${hic('otros')} Lo de los demás</h3><p class="sub">Si podés, dale una mano: queda anotado que la hiciste vos.</p>${rest.map(x => row(x, true)).join('')}</div>`;
-  if(hechos.length) h += `<div class="card" id="hechoHoy"><h3>${hic('tetoca')} Hecho hoy</h3>${hechos.map(({t, e, i}) => `<div class="item done"><span class="ok-dot" aria-hidden="true">✓</span><div class="t" onclick="A.whoDid('${t.id}',${i})" ${KB} aria-label="${esc(t.name)}: lo hizo ${esc(pm(e.by).n)}. Tocá para cambiar quién"><div>${esc(t.icon || '')} ${esc(t.name)}</div><div class="meta">${esc(pm(e.by).n)}, ${pad(new Date(e.at).getHours())}:${pad(new Date(e.at).getMinutes())}${helpTxt(e)}</div></div>${AV(e.by)}</div>`).join('')}</div>`;
+  /* v1.44.0: en vez de avatares, quién en palabras: «con Dani» si es de los dos; «le toca a Dani» en lo de los demás */
+  const whoTag = (o, other) => {
+    if(o === 'ambos'){ const otro = me === 'dani' ? 'Gonzalo' : me === 'gonzalo' ? 'Dani' : 'Gonzalo y Dani'; return `con ${otro}`; }
+    return other ? `le toca a ${esc(pm(o).n)}` : '';
+  };
+  const withWho = (html, w) => {
+    html = html.replace(/<span class="meta">\s*<\/span>/g, '');
+    if(!w) return html;
+    return html.includes('<span class="meta">') ? html.replace(/(<span class="meta">[\s\S]*?)<\/span>/, `$1 · <b class="whow">${w}</b></span>`) : html + ` <span class="meta"><b class="whow">${w}</b></span>`;
+  };
+  /* v1.44.0 (pedido de Gonzalo): cada cosa del día es un renglón con tilde. Se tilda al hacerla y queda tildada hasta mañana,
+     con quién la hizo. No se muestra «hace X días»: el historial queda en cada tarea. */
+  const act = x => { const m = /onclick="(A\.[a-zA-Z]+\([^"]*\))"/.exec(x.btn || ''); return m && /A\.(recDone|onceDone|vencDone)\(/.test(m[1]) ? m[1] : null; };
+  const row = (x, other) => {
+    const a = act(x), name = (x.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, 80);
+    const lead = a ? chk(`<input type="checkbox" onchange="${a}" aria-label="${other ? 'La hago yo' : 'Lo hice'}: ${esc(name)}">`) : `<span class="tdot" aria-hidden="true"></span>`;
+    const tail = a ? '' : x.btn ? x.btn : x.go ? `<span class="chev" aria-hidden="true">›</span>` : '';
+    return `<div class="item todo">${lead}<div class="t" ${x.go ? `onclick="${x.go}" ${KB}` : ''}>${withWho(x.html, whoTag(x.own, other))}</div>${tail}</div>`;
+  };
+  const doneRow = ({t, e, i}) => {
+    const hora = `${pad(new Date(e.at).getHours())}:${pad(new Date(e.at).getMinutes())}`, quien = e.by === me ? 'Lo hiciste vos' : `Lo hizo ${esc(pm(e.by).n)}`;
+    const undo = (t.kind === 'rec' || t.kind === 'once') ? `A.unDone('${t.id}',${i})` : `A.whoDid('${t.id}',${i})`;
+    return `<div class="item todo done">${chk(`<input type="checkbox" checked onchange="${undo}" aria-label="Destildar: ${esc(t.name)}">`)}<div class="t" onclick="A.whoDid('${t.id}',${i})" ${KB} aria-label="${esc(t.name)}: ${quien.toLowerCase()} a las ${hora}. Tocá para cambiar quién"><span class="tn">${esc(t.icon || '')} ${esc(t.name)}</span><span class="meta">${quien}, ${hora}${helpTxt(e)}</span></div></div>`;
+  };
+  const isMineT = t => mine(t.kind === 'rec' || t.kind === 'once' ? effOwner(t) : t.owner);
+  const hMine = hechos.filter(x => isMineT(x.t)), hRest = hechos.filter(x => !isMineT(x.t));
+  const tot = mineL.length + hMine.length;
+  h += `<div class="card" id="teToca"><div class="row"><h3>${hic('tetoca')} Te toca hoy</h3>${tot ? `<span class="prog">${hMine.length} de ${tot}</span>` : ''}</div>${tot ? mineL.map(x => row(x)).join('') + hMine.map(doneRow).join('') + (!mineL.length ? '<p class="allok">¡Listo por hoy! 🎉</p>' : '') : empty('lg-truck', 'Nada pendiente para vos', 'Disfrutá el rato libre. Si surge algo, aparece acá solo.')}</div>`;
+  if(rest.length || hRest.length) h += `<div class="card" id="hechoHoy"><h3>${hic('otros')} Lo de los demás</h3>${rest.length ? '<p class="sub">Si podés, dale una mano: tildala y queda anotado que la hiciste vos.</p>' : ''}${rest.map(x => row(x, true)).join('')}${hRest.map(doneRow).join('')}</div>`;
 
   h += `<div class="card"><h3>${hic('pin')} Hoy en casa</h3>
     <div class="item"><span>${P('gonzalo')}</span><div class="t meta">${status('gonzalo', now)}</div></div>
     <div class="item"><span>${P('dani')}</span><div class="t meta">${status('dani', now)}</div></div>
-    ${j && j.fer ? `<div class="item"><span>${P('joaco')}</span><div class="t meta">Feriado (${esc(j.fer[0])}): no hay clases</div></div>` : j ? `<div class="item"><span>${P('joaco')}</span><div class="t meta">Lo lleva ${P(j.lleva)} · lo busca ${P(j.busca)}</div></div>${j.warn.length ? `<div class="warnbox">⚠ ${j.warn.join(' · ')}. Cambialo en la pestaña Joaco.</div>` : ''}` : ''}
+    ${(() => { const m = menuHoy(now); return m && (m.a || m.c) ? `<div class="item" onclick="A.go('comidas')" ${KB}><span class="mico" aria-hidden="true">🍲</span><div class="t meta">${m.a ? `Almuerzo: <b>${esc(m.a)}</b>` : ''}${m.a && m.c ? ' · ' : ''}${m.c ? `Cena: <b>${esc(m.c)}</b>` : ''}</div></div>` : ''; })()}
+    ${j && j.fer ? `<div class="item"><span>${P('joaco')}</span><div class="t meta">${/^Vacaciones/.test(j.fer[0]) ? 'De vacaciones: terminaron las clases' : `Feriado (${esc(j.fer[0])}): no hay clases`}</div></div>` : j ? `<div class="item"><span>${P('joaco')}</span><div class="t meta">${`Lo lleva ${P(j.lleva)} a las ${ESCUELA.entra} · lo busca ${P(j.busca)} a las ${escSale(now.getDay())}`}</div></div>${j.warn.length ? `<div class="warnbox">⚠ ${j.warn.join(' · ')}. Cambialo en la pestaña Joaco.</div>` : ''}` : ''}
     ${S.checks.daniela?.next === dk() ? `<div class="item"><span>${P('daniela')}</span><div class="t meta">Viene hoy ${esc(S.checks.daniela.hours)}</div></div>` : ''}
   </div>`;
 
   h += uniHoyHtml(now);
   h += lavaCard();
-  h += ringsCard();
+  h += `<button class="card golink" onclick="A.go('casa')"><span class="gl-i" aria-hidden="true">🏠</span><span class="gl-t"><b>Organizar la casa</b><small>Todas las tareas, Daniela, acuerdos y más</small></span><span class="chev" aria-hidden="true">›</span></button>`;
+  if(syncState === 'local') h += `<div class="card sync-card"><h3>📱 Conectar los teléfonos de la familia</h3><p class="muted">Por ahora lo que anotás queda solo en este teléfono. Si lo conectás, Dani y Daniela ven lo mismo que vos y los cambios aparecen en todos al instante.</p><div class="btns"><button class="b sm" onclick="A.settings()">Ver cómo conectarlos</button></div></div>`;
   if(!isStandalone() && !localStorage.getItem(LS.noInst)) h += `<div class="card install"><h3>${hic('telefono')} Instalá Carga Mental</h3><p class="muted">Tenela a un toque en el teléfono, con el ícono del camión.</p><div class="btns"><button class="pri" onclick="A.install()">Instalar</button><button onclick="A.installHelp()">Cómo se hace</button><button onclick="A.hideInstall()">Ahora no</button></div></div>`;
 
-  const logs = Object.values(S.log).sort((a,b) => b.at - a.at).slice(0, 10);
-  h += `<div class="card"><h3>${hic('reloj')} Últimos movimientos</h3>${logs.length ? logs.map(l => `<div class="log">${AV(l.by)}<div><b>${esc(pm(l.by).n)}</b> ${esc(l.act)} <span class="meta">· ${ago(l.at)}</span></div></div>`).join('') : empty('reloj', 'Todavía no hay movimientos', 'Cuando alguien anote una compra o termine una tarea, lo vas a ver acá.', '', true)}</div>`;
+  /* v1.44.0 (pedido de Gonzalo): en Hoy, solo lo que se hizo hoy (compras incluidas). Lo de días anteriores, en «Ver días anteriores». */
+  const d0 = new Date().setHours(0, 0, 0, 0), logsHoy = Object.values(S.log).filter(l => l.at >= d0).sort((a, b) => b.at - a.at);
+  h += `<div class="card" id="hizoHoy"><h3>${hic('reloj')} Lo que se hizo hoy</h3>${logsHoy.length ? logsHoy.slice(0, 15).map(logRow).join('') : `<p class="muted">Todavía nada. Cuando alguien compre algo (tildándolo en Compras) o termine una tarea, aparece acá.</p>`}${Object.keys(S.log).length > logsHoy.length ? `<div class="btns"><button class="b sm ghost" onclick="A.logOld()">Ver días anteriores</button></div>` : ''}</div>`;
   h += verLink();
   return h;
 }
@@ -2326,15 +2559,20 @@ function todoList(now = new Date(), j = joacoDay(now)){
   sorted('stores').forEach(s => { const n = Object.values(S.items).filter(i => i.store === s.id && needs(i)); if(n.length) todo.push({own:s.owner, html:`${s.icon} <b>${esc(s.name)}</b>: ${n.length} para comprar`, go:`A.filter('${s.id}');A.go('compras')`}); });
   ['gonzalo', 'dani'].forEach(w => { const l = Object.values(S.items).filter(i => bringer(i) === w).sort((a, b) => a.name.localeCompare(b.name)); if(l.length) todo.push({own:w, html:`🙋 Lo traés vos: <b>${l.map(i => esc(i.name)).join(', ')}</b>`, go:"A.go('compras')"}); });
   sorted('tasks').forEach(t => {
-    if(vencSoon(t)) todo.push({own:t.owner, html:`${t.icon || '🗓️'} ${esc(t.name)} <span class="meta">${vencTxt(t)}</span>`, btn:`<button class="b sm ok" onclick="A.vencDone('${t.id}')">Hecho</button>`});
-    if(onceSoon(t)) todo.push({own:effOwner(t), html:`📌 ${esc(t.name)} <span class="meta">${onceTxt(t)}${effOwner(t) !== t.owner ? ' · cubre Dani por la guardia de Gonzalo' : ''}</span>${askOf(t) ? `<span class="ask-note">${askTxt(t)}</span>` : ''}`, btn:`<button class="b sm ok" onclick="A.onceDone('${t.id}')">Hecho</button>`});
-    if(t.kind === 'rec' && recDue(t)) todo.push({own:effOwner(t), html:`${t.icon} ${esc(t.name)} <span class="meta">${t.last ? ago(t.last) : 'todavía sin hacer'}${effOwner(t) !== t.owner ? ' · cubre Dani por la guardia de Gonzalo' : ''}</span>${askOf(t) ? `<span class="ask-note">${askTxt(t)}</span>` : ''}`, btn:`<button class="b sm ok" onclick="A.recDone('${t.id}')">Hecho</button>`});
-    if(t.kind === 'cycle'){ const k = t.steps.findIndex((_, i) => !(t.cur || {})[i]); if(Object.keys(t.cur || {}).length) todo.push({own:t.owner, html:`${t.icon} ${esc(t.name)}: falta <b>${esc(t.steps[k].toLowerCase())}</b>`, btn:`<button class="b sm" onclick="A.step('${t.id}',${k})">${esc(t.steps[k])}</button>`}); (t.more || []).forEach((L, li) => { const kk = t.steps.findIndex((_, i) => !(L.cur || {})[i]); if(kk >= 0) todo.push({own:t.owner, html:`${t.icon} ${esc(t.name)}, carga ${li + 2}: falta <b>${esc(t.steps[kk].toLowerCase())}</b>`, btn:`<button class="b sm" onclick="A.stepL('${t.id}',${li},${kk})">${esc(t.steps[kk])}</button>`}); }); }
+    if(vencSoon(t)) todo.push({own:t.owner, html:`${t.icon || '🗓️'} ${esc(t.name)} <span class="meta">${vencTxt(t)}</span>`, btn:`<button class="b sm ok" onclick="A.vencDone('${t.id}')">Lo hice</button>`});
+    if(onceSoon(t)) todo.push({own:effOwner(t), html:`📌 ${esc(t.name)} <span class="meta">${onceTxt(t)}${effOwner(t) !== t.owner ? ' · cubre Dani por la guardia de Gonzalo' : ''}</span>${askOf(t) ? `<span class="ask-note">${askTxt(t)}</span>` : ''}`, btn:`<button class="b sm ok" onclick="A.onceDone('${t.id}')">Lo hice</button>`});
+    if(t.kind === 'rec' && recDue(t)) todo.push({own:effOwner(t), html:`${t.icon} ${esc(t.name)} <span class="meta">${effOwner(t) !== t.owner ? 'cubre Dani por la guardia de Gonzalo' : ''}</span>${askOf(t) ? `<span class="ask-note">${askTxt(t)}</span>` : ''}`, btn:`<button class="b sm ok" onclick="A.recDone('${t.id}')">Lo hice</button>`});
+    if(t.kind === 'cycle'){ const k = t.steps.findIndex((_, i) => !(t.cur || {})[i]); const d0 = new Date().setHours(0, 0, 0, 0);
+      /* v1.44.0 (pedido de Gonzalo): las diarias con pasos aparecen en Hoy aunque nadie las haya empezado, salvo que ya se completaron hoy */
+      if(!Object.keys(t.cur || {}).length && t.id !== 't_lava' && !(t.lastDone && t.lastDone.at >= d0) && k >= 0) todo.push({own:t.owner, html:`${t.icon} ${esc(t.name)} <span class="meta">primer paso: ${esc(t.steps[k].toLowerCase())}</span>`, btn:`<button class="b sm" onclick="A.step('${t.id}',${k})">${esc(t.steps[k])}</button>`});
+      if(Object.keys(t.cur || {}).length) todo.push({own:t.owner, html:`${t.icon} ${esc(t.name)}: falta <b>${esc(t.steps[k].toLowerCase())}</b>`, btn:`<button class="b sm" onclick="A.step('${t.id}',${k})">${esc(t.steps[k])}</button>`}); (t.more || []).forEach((L, li) => { const kk = t.steps.findIndex((_, i) => !(L.cur || {})[i]); if(kk >= 0) todo.push({own:t.owner, html:`${t.icon} ${esc(t.name)}, carga ${li + 2}: falta <b>${esc(t.steps[kk].toLowerCase())}</b>`, btn:`<button class="b sm" onclick="A.stepL('${t.id}',${li},${kk})">${esc(t.steps[kk])}</button>`}); }); }
   });
   if(favorN() > 0) todo.push({own:'gonzalo', html:`🤝 Dani cubrió <b>${favorN()}</b> tarea${favorN() > 1 ? 's' : ''} por tus guardias. Cuando puedas, devolvele una`, btn:`<button class="b sm ok" onclick="A.favorPay()">Devolví una</button>`});
   /* v1.20.1 (pedido de Gonzalo): los turnos médicos ya no aparecen en «Te toca»; se ven en el desplegable de la pestaña Joaco. */
-  if(j && !j.fer){ const mn = mochN(), done = mn.n; if(done < mn.tot) todo.push({own:j.lleva, html:`🎒 Mochila de Joaco ${done}/${mn.tot}`, go:`A.go('joaco')`}); }
-  if(now.getHours() >= 20){ const nn = noc(), k = nocN(); if(k < nn.list.length) todo.push({own:'ambos', html:`🌙 Rutina nocturna ${k}/${nn.list.length}`, go:`A.go('casa')`}); }
+  if(j && !j.fer){ const mn = mochN(), done = mn.n; if(done < mn.tot) todo.push({own:j.lleva, html:`🎒 Preparar la mochila de Joaco <span class="meta">${done ? `${done} de ${mn.tot} cosas listas` : `${mn.tot} cosas para guardar`} · tocá para ver la lista</span>`, go:`A.go('joaco')`}); }
+  if(now.getHours() >= 20){ const nn = noc(), k = nocN(); if(k < nn.list.length) todo.push({own:'ambos', html:`🌙 Rutina de la noche <span class="meta">${k} de ${nn.list.length} pasos hechos · tocá para verla</span>`, go:`A.go('casa')`}); }
+  /* v1.44.0: los domingos toca planificar las comidas de la semana (si todavía no hay al menos 3 días cargados) */
+  if((now || new Date()).getDay() === 0){ const D = menuDoc(menuWeek(0)), n = Object.values(D.dias).filter(v => v.a || v.c).length; if(n < 3) todo.push({own:'ambos', html:`🍲 Planificar las comidas de la semana <span class="meta">${n ? `${n} de 7 días listos` : 'qué cocinar y qué tener'} · tocá para hacerlo</span>`, go:`A.go('comidas')`}); }
   const pend = Object.values(S.indic).filter(n => !n.done).length;
   if(S.checks.daniela?.next && daysTo(S.checks.daniela.next) >= 0 && daysTo(S.checks.daniela.next) <= 2) todo.push({own:S.checks.daniela.coord, html:`🧹 Daniela viene ${fdate(S.checks.daniela.next)} · ${pend} indicaciones`, go:`A.go('casa')`});
   return todo;
@@ -2345,9 +2583,9 @@ function badges(){
   const b = {};
   b.hoy = me ? todoList().filter(x => mine(x.own)).length : 0;
   b.compras = Object.values(S.items).filter(needs).length;
-  b.casa = Object.values(S.tasks).filter(t => (t.kind === 'rec' && recDue(t)) || onceSoon(t) || vencSoon(t) || (t.kind === 'cycle' && (Object.keys(t.cur || {}).length || (t.more || []).length))).length;
+  b.casa = 0 && Object.values(S.tasks).filter(t => (t.kind === 'rec' && recDue(t)) || onceSoon(t) || vencSoon(t) || (t.kind === 'cycle' && (Object.keys(t.cur || {}).length || (t.more || []).length))).length;
   const now = new Date(), j = joacoDay(now), c = S.checks.mochila;
-  b.joaco = (j && !j.fer && c && mochN().n < mochN().tot ? 1 : 0);
+  b.joaco = 0 && (j && !j.fer && c && mochN().n < mochN().tot ? 1 : 0); // v1.44.0: sin globito en Casa ni Joaco (pedido de Gonzalo)
   let read = 0; try { read = +localStorage.getItem(LS.read) || 0; } catch(e) {}
   b.chat = Object.values(S.msgs).filter(m => m.by !== me && (m.at || 0) > read).length;
   b.daniela = Object.values(S.indic).filter(n => !n.done).length;
@@ -2363,24 +2601,35 @@ function vCompras(){
   const stores = sorted('stores');
   let h = `<div class="search"><input type="text" id="buscar" inputmode="search" enterkeyhint="search" autocomplete="off" aria-label="Buscar o anotar un producto" placeholder="Buscar o anotar un producto…" value="${esc(searchQ)}" oninput="A.search(this.value)" onkeydown="if(event.key==='Enter')A.searchGo()"><button class="b" onclick="A.voice()" aria-label="Anotar por voz" title="Anotar por voz">${ic('mic')}</button></div><div id="sres">${searchHtml()}</div><div id="stl"${norm(searchQ) ? ' hidden' : ''}>`;
   h += `<div class="chips"><button class="${storeFilter==='todos'?'on':''}" aria-pressed="${storeFilter==='todos'}" onclick="A.filter('todos')">Todos</button>${stores.map(s => { const n = Object.values(S.items).filter(i => i.store === s.id && needs(i)).length; return `<button class="${storeFilter===s.id?'on':''}" aria-pressed="${storeFilter===s.id}" onclick="A.filter('${s.id}')">${s.icon} ${esc(s.name.split(' ')[0])}${n ? ` · ${n}` : ''}</button>`; }).join('')}</div>`;
+  const nFalta = Object.values(S.items).filter(needs).length, quiet = [];
+  h += `<div class="seg" role="tablist" aria-label="Qué ver en Compras"><button role="tab" class="${cmode === 'falta' ? 'on' : ''}" aria-selected="${cmode === 'falta'}" onclick="A.cmode('falta')"><b>🛒 Qué falta</b><small>${nFalta ? `${nFalta} para comprar` : 'nada por ahora'}</small></button><button role="tab" class="${cmode === 'hab' ? 'on' : ''}" aria-selected="${cmode === 'hab'}" onclick="A.cmode('hab')"><b>📋 Habituales</b><small>tildá lo que se acaba</small></button></div>`;
+  if(cmode === 'hab') h += `<p class="sub habhint">Repasá lo de siempre y tildá lo que se está por acabar: pasa a «Qué falta».</p>`;
   stores.filter(s => storeFilter === 'todos' || storeFilter === s.id).forEach(s => {
     const its = Object.values(S.items).filter(i => i.store === s.id).sort((a,b) => a.name.localeCompare(b.name));
     const need = its.filter(needs), rest = its.filter(i => !needs(i)), cats = new Set(its.map(catOf)).size > 1;
+    if(cmode === 'falta' && !need.length && !soonHtml(its) && !pc('s:' + s.id)){ quiet.push(s); return; }
+    const F = cmode === 'falta';
     h += `<section class="card${pc('s:' + s.id)}"><div class="row"><h3>${s.icon} ${esc(s.name)}</h3>${PB(s.owner, `A.cycleStore('${s.id}')`)}</div><div class="sub">${esc(s.how)} · se encarga ${esc(M[s.owner].n)}</div>
       ${orderDay(s) !== null ? `<div class="sub ordday">📅 ${esc(orderTxt(s))}${orderIn(s) <= 1 ? ` · <span class="tag w">${orderIn(s) === 0 ? 'hoy toca pedir' : 'mañana toca pedir'}</span>` : ''}</div>` : ''}
-      ${soonHtml(its)}
-      ${totalTxt(estTotal(need)) ? `<div class="total" role="status">${esc(totalTxt(estTotal(need)))}</div>` : ''}
-      ${need.length ? byCat(need, i => `<div class="item">${chk(`<input type="checkbox" onchange="A.bought('${i.id}')" aria-label="Comprado: ${esc(i.name)}">`)}${i.photo ? `<img class="pthumb" src="${i.photo}" alt="Foto de ${esc(i.name)}">` : ''}<div class="t" onclick="A.itemForm('${i.id}')" ${KB} aria-label="Editar ${esc(i.name)}"><div>${iname(i)}</div><div class="meta">${i.state === 'list' ? `anotado por ${esc(M[i.by]?.n || '—')}` : `<span class="tag w">toca reponer</span> ${i.last ? 'última ' + ago(i.last) : 'sin compras aún'}`}${i.note ? ' · ' + esc(i.note) : ''}${i.qual ? ' · ⭐ ' + esc(i.qual) : ''}${i.where ? ' · 📍 ' + esc(i.where) : ''}${priceOf(i) ? ' · ' + fmoney(priceOf(i)) : ''}${bringer(i) ? ` · <span class="tag">🙋 Lo trae ${esc(M[bringer(i)].n)}</span>` : ''}${missOf(i) ? ` · <span class="tag w">🚫 ${esc(missTxt(i))}</span>` : ''}</div></div><button class="b sm" onclick="A.bring('${i.id}')" aria-label="${bringer(i) === me ? 'Ya no traigo' : bringer(i) ? 'Cambiar quién trae' : 'Lo traigo yo:'} ${esc(i.name)}">${bringer(i) && bringer(i) === me ? 'Ya no' : bringer(i) ? 'Cambiar' : '🙋 Lo traigo'}</button><button class="b sm" onclick="A.noHabia('${i.id}')" aria-label="No había: ${esc(i.name)}">🚫 No había</button><button class="b sm" onclick="A.unlist('${i.id}')" aria-label="Sacar ${esc(i.name)} de la lista">✕</button></div>`, cats) : empty('compras', 'Nada para comprar', 'La despensa está al día. Si algo se acaba, tocá «Se acaba».', '', true)}
-      <details ${need.length ? "" : "open"}><summary>Habituales (${rest.length})</summary>${byCat(rest, i => `<div class="item"><div class="t" onclick="A.itemForm('${i.id}')" ${KB} aria-label="Editar ${esc(i.name)}"><div>${iname(i)}</div><div class="meta">${soonLeft(i) ? `<span class="tag w">${soonTxt(soonLeft(i))}</span> ` : ''}cada ${dias(i.every)}${isAuto(i) && (learned(i) || {}).days === i.every ? ' <span class="tag">aprendido</span>' : ''} · ${i.last ? 'última ' + ago(i.last) : 'sin compras aún'}${i.lastBy ? ' (' + esc(M[i.lastBy]?.n) + ')' : ''}</div></div><button class="b sm" onclick="A.need('${i.id}')" aria-label="Se acaba ${esc(i.name)}">Se acaba</button></div>`, cats)}</details>
-      <div class="btns">${need.length ? `<button class="pri" onclick="A.shopMode('${s.id}')">🛒 Estoy en el negocio</button>` : ''}<button onclick="A.share('${s.id}')">📲 Mandar lista</button>${need.length > 1 ? `<button onclick="A.boughtAll('${s.id}')">✔ Compré todo</button>` : ''}<button onclick="A.allList('${s.id}')">Pedido habitual</button><button onclick="A.tpls('${s.id}')">📋 Plantillas</button><button onclick="A.orderDay('${s.id}')">📅 Día de pedido</button>${storeUrl(s) ? `<a class="btn" href="${esc(storeUrl(s))}" target="_blank" rel="noopener noreferrer">🌐 Abrir web</a><button onclick="A.storeLink('${s.id}')" aria-label="Cambiar el enlace de ${esc(s.name)}">✎ Enlace</button>` : `<button onclick="A.storeLink('${s.id}')">🔗 Poner web</button>`}<button onclick="A.itemForm(null,'${s.id}')">+ Producto</button></div></section>`;
+      ${F ? soonHtml(its) : ''}
+      ${F && totalTxt(estTotal(need)) ? `<div class="total" role="status">${esc(totalTxt(estTotal(need)))}</div>` : ''}
+      ${F && need.length ? byCat(need, i => `<div class="item">${chk(`<input type="checkbox" onchange="A.bought('${i.id}')" aria-label="Comprado: ${esc(i.name)}">`)}${i.photo ? `<img class="pthumb" src="${i.photo}" alt="Foto de ${esc(i.name)}">` : ''}<div class="t" onclick="A.itemForm('${i.id}')" ${KB} aria-label="Editar ${esc(i.name)}"><div>${iname(i)}</div><div class="meta">${i.state === 'list' ? `anotado por ${esc(M[i.by]?.n || '—')}` : `<span class="tag w">toca reponer</span> ${i.last ? 'última ' + ago(i.last) : 'sin compras aún'}`}${i.note ? ' · ' + esc(i.note) : ''}${i.qual ? ' · ⭐ ' + esc(i.qual) : ''}${i.where ? ' · 📍 ' + esc(i.where) : ''}${priceOf(i) ? ' · ' + fmoney(priceOf(i)) : ''}${bringer(i) ? ` · <span class="tag">🙋 Lo trae ${esc(M[bringer(i)].n)}</span>` : ''}${missOf(i) ? ` · <span class="tag w">🚫 ${esc(missTxt(i))}</span>` : ''}</div></div><button class="b sm" onclick="A.bring('${i.id}')" aria-label="${bringer(i) === me ? 'Ya no traigo' : bringer(i) ? 'Cambiar quién trae' : 'Lo traigo yo:'} ${esc(i.name)}">${bringer(i) && bringer(i) === me ? 'Ya no' : bringer(i) ? 'Cambiar' : '🙋 Lo traigo'}</button><button class="b sm" onclick="A.noHabia('${i.id}')" aria-label="No había: ${esc(i.name)}">🚫 No había</button><button class="b sm" onclick="A.unlist('${i.id}')" aria-label="Sacar ${esc(i.name)} de la lista">✕</button></div>`, cats) : F ? empty('compras', 'Nada para comprar', 'La despensa está al día. Si algo se acaba, tildalo en «Habituales».', '', true) : ''}
+      ${F ? '' : `<div class="habl">${byCat(its, i => needs(i) ? `<div class="item inlist">${chk(`<input type="checkbox" checked onchange="A.unlist('${i.id}')" aria-label="Sacar de «Qué falta»: ${esc(i.name)}">`)}<div class="t" onclick="A.itemForm('${i.id}')" ${KB} aria-label="Editar ${esc(i.name)}"><div>${iname(i)}</div><div class="meta inl">ya está en «Qué falta»</div></div></div>` : `<div class="item">${chk(`<input type="checkbox" onchange="A.need('${i.id}')" aria-label="Se acaba: ${esc(i.name)}">`)}<div class="t" onclick="A.itemForm('${i.id}')" ${KB} aria-label="Editar ${esc(i.name)}"><div>${iname(i)}</div><div class="meta">${soonLeft(i) ? `<span class="tag w">${soonTxt(soonLeft(i))}</span> ` : ''}cada ${dias(i.every)}${isAuto(i) && (learned(i) || {}).days === i.every ? ' <span class="tag">aprendido</span>' : ''} · ${i.last ? 'última ' + ago(i.last) : 'sin compras aún'}${i.lastBy ? ' (' + esc(M[i.lastBy]?.n) + ')' : ''}</div></div></div>`, cats)}</div>`}
+      <div class="btns">${F ? `${need.length ? `<button class="pri" onclick="A.shopMode('${s.id}')">🛒 Estoy en el negocio</button>` : ''}<button onclick="A.share('${s.id}')">📲 Mandar lista</button>${need.length > 1 ? `<button onclick="A.boughtAll('${s.id}')">✔ Compré todo</button>` : ''}` : `<button onclick="A.allList('${s.id}')">Pedido habitual</button><button onclick="A.tpls('${s.id}')">📋 Plantillas</button><button onclick="A.orderDay('${s.id}')">📅 Día de pedido</button>${storeUrl(s) ? `<a class="btn" href="${esc(storeUrl(s))}" target="_blank" rel="noopener noreferrer">🌐 Abrir web</a><button onclick="A.storeLink('${s.id}')" aria-label="Cambiar el enlace de ${esc(s.name)}">✎ Enlace</button>` : `<button onclick="A.storeLink('${s.id}')">🔗 Poner web</button>`}<button onclick="A.itemForm(null,'${s.id}')">+ Producto</button>`}</div></section>`;
   });
-  if(storeFilter === 'todos') h += ideasHtml() + spendHtml();
+  if(cmode === 'falta'){
+    if(!nFalta && !Object.values(S.items).some(i => soonLeft(i))) h += `<div class="card">${empty('carrito', 'No falta nada', 'Cuando algo se acabe, tildalo en «Habituales» o escribilo arriba y aparece acá.')}</div>`;
+    if(quiet.length) h += `<p class="sub quiet">Sin nada para comprar: ${quiet.map(q => `${q.icon} ${esc(q.name)}`).join(', ')}.</p>`;
+  }
+  if(storeFilter === 'todos' && cmode === 'falta') h += ideasHtml() + spendHtml();
   h += `<p class="muted">Tocá un producto para editar la cantidad, la categoría o cada cuánto se repone, y para ver su historial. Cuando pasa ese tiempo desde la última compra, vuelve solo a la lista. Desde la tercera compra, la app ajusta sola ese tiempo con el promedio real.</p></div>`;
   return h;
 }
 
 function vCasa(){
-  let h = `<h2>${hic('reparto')} Quién se encarga de qué</h2><div class="card"><p class="muted">"Encargarse" es pensarlo, organizarlo y hacerlo. Tocá el nombre para cambiar.</p>${sorted('areas','name').filter(a => a.id !== 'a_salud').map(a => `<div class="item"><div class="t">${esc(a.name)}</div>${PB(a.owner, `A.cycleArea('${a.id}')`)}</div>`).join('')}</div>`;
+  let h = '';
+  /* v1.44.0 (pedido de Gonzalo): el reparto ya está acordado, así que va al final, plegado, como «Acuerdos de la casa» */
+  const acuerdos = `<details class="card acuerdos" id="acuerdos"><summary><span class="ah">🤝 Acuerdos de la casa</span><small>Quién se encarga de qué: pensarlo, organizarlo y hacerlo. Tocá para ver o cambiar.</small></summary>${sorted('areas','name').filter(a => a.id !== 'a_salud').map(a => `<div class="item"><div class="t">${esc(a.name)}</div>${PB(a.owner, `A.cycleArea('${a.id}')`)}</div>`).join('')}<p class="sub">Si uno cubre al otro, la app lo anota como una mano de ayuda y queda registrado en el historial de cada tarea.</p></details>`;
 
   const gp = t => t.grp || (t.kind === 'cycle' ? 'diaria' : 'otra');
   const cyc = t => { const cur = t.cur || {}, nx = t.steps.findIndex((_, i) => !cur[i]);
@@ -2398,23 +2647,25 @@ function vCasa(){
   const onceAll = all.filter(t => t.kind === 'once'), oOpen = onceAll.filter(t => !t.done).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')), oDone = onceAll.filter(t => t.done).sort((a, b) => b.done - a.done).slice(0, 10);
   const oRec = recOf('orden');
   h += `<h2>${hic('casa')} Orden de la casa</h2><div class="card">${oRec.length ? oRec.map(rec).join('') : '<p class="muted">Sin tareas de orden.</p>'}</div>`;
-  h += `<h2>${hic('calendario')} Para hacer una vez</h2><div class="card">${oOpen.map(once).join('') || '<p class="muted">Nada pendiente con fecha. Sumá una con «+ Nueva tarea» → «Una sola vez».</p>'}${oDone.length ? `<details><summary>Hechas (${oDone.length})</summary>${oDone.map(once).join('')}</details>` : ''}
+  h += `<h2>${hic('calendario')} Cosas sueltas, con fecha</h2><div class="card"><p class="sub">Lo que se hace una sola vez: llamar al plomero, renovar un documento, comprar un regalo.</p>${oOpen.map(once).join('') || '<p class="muted">Nada pendiente con fecha. Sumá una con «+ Nueva tarea» → «Una sola vez».</p>'}${oDone.length ? `<details><summary>Hechas (${oDone.length})</summary>${oDone.map(once).join('')}</details>` : ''}
     <div class="btns"><button class="add" onclick="A.taskForm('once')">Tarea de una vez</button></div></div>`;
   const rest = recOf('otra');
   h += `<h2>${hic('calendario')} Otras tareas que se repiten</h2><div class="card">${rest.length ? '' : empty('lg-brain', 'Sin otras tareas', 'Sumá las cosas que se repiten cada tantos días, como regar, y la app te avisa cuándo toca.', '', true)}${rest.map(rec).join('')}
     <div class="btns"><button class="add" onclick="A.taskForm()">Nueva tarea</button></div></div>`;
 
   const mRec = recOf('mant'), mFalta = MANT.filter(m => !S.tasks[m.id]);
-  h += `<h2>${hic('casa')} Mantenimiento de la casa</h2><div class="card" id="mant">${mRec.length ? mRec.map(rec).join('') : '<p class="muted">Lo que se hace cada tanto y se olvida: filtros, sarro, matafuego. Sumá las sugeridas y ajustá cada cuánto toca.</p>'}
-    <div class="btns">${mFalta.length ? `<button class="pri" onclick="A.mantAdd()">Sumar ${mRec.length ? 'las que faltan' : 'las sugeridas'}</button>` : ''}<button class="add" onclick="A.taskForm('rec','mant')">Nueva tarea de mantenimiento</button></div></div>`;
+  h += `<h2>${hic('casa')} Mantenimiento de la casa</h2><div class="card" id="mant"><p class="sub">Lo que se hace cada tanto y se olvida. Cuando toca, aparece solo en «Te toca hoy».</p>${mRec.map(rec).join('')}${mFalta.length ? `<div class="mantsug"><p class="sub"><b>Te sugerimos sumar:</b></p><ul>${mFalta.map(m => `<li>${m.icon} ${esc(m.name)} <span class="meta">(cada ${dias(m.every)})</span></li>`).join('')}</ul></div>` : ''}
+    <div class="btns">${mFalta.length ? `<button class="pri" onclick="A.mantAdd()">Sumar ${mFalta.length === 1 ? 'esta' : 'estas ' + mFalta.length}</button>` : ''}<button class="add" onclick="A.taskForm('rec','mant')">Nueva tarea de mantenimiento</button></div></div>`;
   const vAll = all.filter(t => t.kind === 'venc'), vOpen = vAll.filter(t => !t.done).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')), vDone = vAll.filter(t => t.done).sort((a, b) => b.done - a.done).slice(0, 10);
   const venc = t => `<div class="item${pc('v:' + t.id)}"><div class="t" onclick="A.vencForm('${t.id}')" ${KB} aria-label="Editar ${esc(t.name)}"><div><span class="tic">${t.icon || '🗓️'}</span>${esc(t.name)}</div><div class="meta">${t.due ? esc(fdate(t.due)) + ' · ' : ''}${t.done ? 'hecho ' + ago(t.done) : `<span class="tag${t.due && daysTo(t.due) <= 1 ? ' w' : ''}">${vencTxt(t)}</span> · ${(VREP[t.rep || 0] || 'Una sola vez').toLowerCase()}`}</div></div>${t.done ? '' : PB(t.owner, `A.cycleTask('${t.id}')`) + `<button class="b sm ok" onclick="A.vencDone('${t.id}')">Hecho</button>`}<button class="b sm x" onclick="A.vencDel('${t.id}')" aria-label="Borrar ${esc(t.name)}">✕</button></div>`;
-  h += `<h2>${hic('calendario')} Vencimientos</h2><div class="card" id="venc">${vOpen.map(venc).join('') || '<p class="muted">Seguros, servicios, cuota del colegio. Cargá la fecha y la app te avisa en Hoy unos días antes.</p>'}${vDone.length ? `<details><summary>Hechos (${vDone.length})</summary>${vDone.map(venc).join('')}</details>` : ''}
-    <div class="btns"><button class="add" onclick="A.vencForm()">Nuevo vencimiento</button></div></div>`;
+  const vencHtml = `<details class="card acuerdos" id="vencd" ${vOpen.length ? 'open' : ''}><summary><span class="ah">🗓️ Vencimientos y pagos</span><small>Los pagos se llevan en Control Mensual, la app de gastos. Acá solo, si querés, un aviso para no olvidarte.</small></summary><div id="venc">${vOpen.map(venc).join('') || '<p class="muted">Seguros, servicios, cuota del colegio. Cargá la fecha y la app te avisa en Hoy unos días antes.</p>'}${vDone.length ? `<details><summary>Hechos (${vDone.length})</summary>${vDone.map(venc).join('')}</details>` : ''}
+    <div class="btns"><button class="add" onclick="A.vencForm()">Nuevo vencimiento</button></div></div></details>`;
   h += nocCard();
-  h += limCard();
-  h += vDaniela(true);
-  return h;
+  /* v1.44.0 (pedido de Gonzalo): Casa en tres partes, como Compras: las tareas; Daniela (visitas e indicaciones); y «Más» (limonero, vencimientos, acuerdos) */
+  const segB = vDaniela(true), segC = limCard() + vencHtml + acuerdos, nD = Object.values(S.indic).filter(n => !n.done).length;
+  const tab = (k, ico, t, sub) => `<button role="tab" class="${ctab === k ? 'on' : ''}" aria-selected="${ctab === k}" onclick="A.ctab('${k}')"><b>${ico} ${t}</b><small>${sub}</small></button>`;
+  return `<div class="row h2row"><h2>${hic('casa')} Organizar la casa</h2><button class="b sm ghost" onclick="A.go('hoy')">← Volver a Hoy</button></div><div class="seg seg3" role="tablist" aria-label="Qué ver en Casa">${tab('tareas', '🏠', 'Tareas', 'del día y de siempre')}${tab('daniela', '🧹', 'Daniela', nD ? `${nD} indicaciones` : 'visitas')}${tab('mas', '🤝', 'Más', 'acuerdos y otros')}</div>
+    <div class="cseg" ${ctab === 'tareas' ? '' : 'hidden'}>${h}</div><div class="cseg" ${ctab === 'daniela' ? '' : 'hidden'}>${segB}</div><div class="cseg" ${ctab === 'mas' ? '' : 'hidden'}>${segC}</div>`;
 }
 
 /* Visita de Daniela (v1.40.0): checks.dfijas {id, list:[{t, k:'tarea'|'comida'}]} = indicaciones que se repiten; checks.dcook {id, log:[{at, text, iid?, by}]} = lo que cocinó (hasta 40). Ambos documentos son opcionales. */
@@ -2424,7 +2675,7 @@ function vDaniela(embedded){
   const d = S.checks.daniela || {}, list = Object.values(S.indic).sort((a,b) => (a.created || 0) - (b.created || 0));
   const block = kind => list.filter(n => n.kind === kind).map(n => `<div class="item">${chk(`<input type="checkbox" class="${pc('n:' + n.id).trim()}" ${n.done ? 'checked' : ''} onchange="A.toggleIndic('${n.id}')" aria-label="Hecho: ${esc(n.text)}">`)}<div class="t"><div class="${n.done ? 'done-tx' : ''}">${esc(n.text)}</div><div class="meta">${esc(M[n.by]?.n || '')}${n.done ? ' · hecho ' + ago(n.doneAt) : ''}</div></div>${me !== 'daniela' ? `${n.done ? '' : `<button class="b sm" onclick="A.fijaDesde('${n.id}')" aria-label="Dejar fija: ${esc(n.text)}" title="Dejar fija para todas las visitas">📌</button>`}<button class="b sm" onclick="A.delIndic('${n.id}')" aria-label="Borrar ${esc(n.text)}">✕</button>` : ''}</div>`).join('') || (kind === 'tarea' ? empty('escoba', 'Sin tareas por ahora', me === 'daniela' ? 'Cuando te dejen algo para hacer, aparece acá.' : 'Escribí abajo lo que querés que haga Daniela en su próxima visita.', '', true) : empty('cocina', 'Nada para cocinar', me === 'daniela' ? 'Si hay comidas para preparar, las vas a ver acá.' : 'Anotá abajo qué comidas querés que deje preparadas.', '', true));
   const isD = me === 'daniela';
-  let h = `<h2>${hic('escoba')} ${isD ? 'Hola Daniela 👋' : 'Daniela (empleada de limpieza)'}</h2>
+  let h = `<h2>${hic('escoba')} ${isD ? 'Hola, Daniela 👋🏼' : 'Daniela (empleada de limpieza)'}</h2>
   <div class="card"><div class="row"><div><b>Próxima visita:</b> ${d.next ? fdate(d.next) + (d.hours ? ' · ' + esc(d.hours) : '') : 'sin fecha'}</div>${!isD ? `<button class="b sm" onclick="A.danielaForm()">Editar</button>` : ''}</div>
   <div class="sub">${esc(d.note || '')} Coordina esta vez: ${P(d.coord || 'dani')}</div></div>
   <div class="card"><h3>Tareas para hacer</h3>${block('tarea')}${!isD ? `<div class="row" style="margin-top:8px"><input type="text" id="in_tarea" aria-label="Nueva tarea para Daniela" placeholder="Ej: limpiar vidrios del balcón" onkeydown="if(event.key==='Enter')A.addIndic('tarea')"><button class="b" onclick="A.addIndic('tarea')" aria-label="Agregar tarea">+</button></div>` : ''}</div>
@@ -2499,20 +2750,21 @@ function render(){
   if(!render._rot || render._rot !== dk()){ render._rot = dk(); rotSync(); limSync(); }
   const tabs = me === 'daniela'
     ? [['daniela','escoba','Indicaciones'],['chat','chat','Mensajes']]
-    : [['hoy','hoy','Hoy'],['compras','compras','Compras'],['casa','casa','Casa'],['joaco','joaco','Joaco'],['chat','chat','Mensajes']];
-  if(!tabs.some(t => t[0] === tab)) tab = tabs[0][0];
+    : [['hoy','hoy','Hoy'],['compras','compras','Compras'],['comidas','comidas','Comidas'],['joaco','joaco','Joaco'],['chat','chat','Mensajes']];
+  /* v1.44.0 (pedido de Gonzalo): «Casa» sale de la barra; lo del día está en Hoy y la organización se abre desde Hoy («Organizar la casa») */
+  if(!tabs.some(t => t[0] === tab) && !(tab === 'casa' && me !== 'daniela')) tab = tabs[0][0];
   if(tab === 'chat') try { localStorage.setItem(LS.read, String(Date.now())); } catch(e) {}
   ringAnim = tab !== lastTab; lastTab = tab;
   const bd = badges(), nav = $('#nav');
   $('#navbtns').innerHTML = tabs.map(([k, i, l]) => { const n = k === tab && k === 'chat' ? 0 : bd[k] || 0;
     return `<button class="${tab === k ? 'on' : ''}" aria-current="${tab === k ? 'page' : 'false'}" data-tab="${k}" onclick="A.go('${k}')"><span class="nic">${ic(i)}${n ? `<span class="badge" aria-hidden="true">${n > 9 ? '9+' : n}</span>` : ''}</span>${l}${n ? `<span class="vh">, ${n} pendiente${n > 1 ? 's' : ''}</span>` : ''}</button>`; }).join('');
-  nav.style.setProperty('--n', tabs.length); nav.style.setProperty('--i', Math.max(0, tabs.findIndex(t => t[0] === tab)));
-  const FAB = {hoy:['Sumar algo', () => A.fab()], compras:['Anotar un producto', () => A.itemForm(null, storeFilter !== 'todos' ? storeFilter : 'super')], casa:['Nueva tarea', () => A.taskForm()], joaco:['Nuevo control de salud', () => A.saludForm()]};
+  nav.style.setProperty('--n', tabs.length); nav.style.setProperty('--i', Math.max(0, tabs.findIndex(t => t[0] === (tab === 'casa' ? 'hoy' : tab))));
+  const FAB = {hoy:['Sumar algo', () => A.fab()], compras:['Anotar un producto', () => A.itemForm(null, storeFilter !== 'todos' ? storeFilter : 'super')], casa:['Nueva tarea', () => A.taskForm()], comidas:['Anotar algo para tener', () => { const el = document.getElementById('in_tener'); if(el){ el.scrollIntoView({block:'center'}); el.focus(); } }], joaco:['Nuevo control de salud', () => A.saludForm()]};
   const fa = me && me !== 'daniela' ? FAB[tab] : null, fb = $('#fab'); fb.hidden = !fa;
   if(fa){ fb.innerHTML = ic('mas'); fb.setAttribute('aria-label', fa[0]); fb.title = fa[0]; fb.onclick = fa[1]; }
   $('#who').innerHTML = me ? `${AV(me)}${esc(pm(me).n)}${ic('ajustes')}` : ic('ajustes'); $('#who').classList.toggle('solo', !me);
   const typing = document.activeElement && ['chatin','in_tarea','in_comida','buscar'].includes(document.activeElement.id) ? {id:document.activeElement.id, v:document.activeElement.value} : null;
-  $('#main').innerHTML = ({hoy:vHoy, compras:vCompras, casa:vCasa, joaco:vJoaco, chat:vChat, daniela:() => vDaniela(false)})[tab]();
+  $('#main').innerHTML = ({hoy:vHoy, compras:vCompras, casa:vCasa, comidas:vComidas, joaco:vJoaco, chat:vChat, daniela:() => vDaniela(false)})[tab]();
   if(typing){ const el = document.getElementById(typing.id); if(el){ if(typing.id !== 'buscar') el.value = typing.v; el.focus(); } }
   renderSync();
 }

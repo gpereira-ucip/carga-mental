@@ -70,12 +70,24 @@ def sin_v15(d):
         for k in ('cat', 'qty', 'unit', 'hist', 'auto'): i.pop(k, None)
     return d
 
+def M8(d):
+    """Lo que hace la migración 8 (v1.44.0): limonero todos los días, sin ajuste por estación, en «Tareas diarias»; esquema 8."""
+    d = json.loads(json.dumps(d))
+    if isinstance(d, dict) and '_v' in d: d['_v'] = 8
+    x = (d.get('tasks') or {}).get('t_riego') if isinstance(d, dict) else None
+    if x:
+        x['every'] = 1; x['seas'] = False
+        if not x.get('grp') or x['grp'] == 'otra': x['grp'] = 'diaria'
+    return d
+
 def con_m6(d):
     """Datos viejos + lo que hacen las migraciones 6 (v1.20.0) y 7 (v1.24.0), para comparar."""
     d = con_m6_solo(d); ch = d.setdefault('checks', {})
     if 'm7' not in ch:
         d.setdefault('tasks', {}).setdefault('t_ropajoaco', {'id':'t_ropajoaco','kind':'cycle','name':'Ropa de Joaco','icon':'🎽','owner':'ambos','steps':['Uniforme','Educación física','En la mochila'],'cur':{},'lastDone':None,'ord':8,'grp':'diaria'})
         ch['m7'] = {'id':'m7'}
+    v = d.get('_v'); d = M8(d)
+    if v is not None: d['_v'] = v
     return d
 
 def con_m6_solo(d):
@@ -146,7 +158,7 @@ with sync_playwright() as p:
     check(pg.evaluate('localStorage.getItem("cm_seen")') == ver, 'No quedó marcada la versión vista')
     check(S(pg).get('_v') == pg.evaluate('SCHEMA'), 'Datos nuevos sin número de esquema')
 
-    for i, name in enumerate(['Hoy', 'Compras', 'Casa', 'Joaco', 'Mensajes']):
+    for i, name in enumerate(['Hoy', 'Compras', 'Comidas', 'Joaco', 'Mensajes']):
         loc = pg.locator(f'nav >> text={name}')
         if loc.count():
             loc.first.click(); pg.wait_for_timeout(250)
@@ -171,25 +183,35 @@ with sync_playwright() as p:
     # Compras: anotar y comprar
     pg.locator('nav >> text=Compras').click(); pg.wait_for_timeout(200)
     pg.evaluate("A.filter('super')"); pg.wait_for_timeout(150)
-    check(pg.locator('details[open]').count() == 1, 'Habituales debería estar abierto si no hay nada para comprar')
-    pg.locator('button:has-text("Se acaba")').first.click(); pg.wait_for_timeout(200)
+    # v1.44.0: Compras en dos partes; los habituales se tildan en «Habituales»
+    check(pg.locator('main .seg button').count() == 2 and 'nada por ahora' in pg.locator('main .seg').inner_text(), 'v1.44.0: faltan los dos botones de Compras')
+    pg.evaluate("A.cmode('hab')"); pg.wait_for_timeout(200)
+    check(pg.locator('main .habl input[type=checkbox]').count() >= 1, 'Habituales debería mostrar la lista con tildes')
+    pg.locator('main .habl input[type=checkbox]').first.click(); pg.wait_for_timeout(200)
     listed = [i for i in S(pg)['items'].values() if i['state'] == 'list']
     check(len(listed) == 1, f'«Se acaba» no anotó el producto ({len(listed)})')
+    check(pg.locator('main .habl .item.inlist').count() == 1 and 'ya está en «Qué falta»' in pg.locator('main').inner_text(), 'v1.44.0: Habituales no marca lo que pasó a «Qué falta»')
+    pg.screenshot(path='/tmp/cm-v1440-habituales.png')
+    pg.evaluate("A.cmode('falta')"); pg.wait_for_timeout(200)
+    check('1 para comprar' in pg.locator('main .seg').inner_text(), 'v1.44.0: el botón «Qué falta» no cuenta')
+    pg.screenshot(path='/tmp/cm-v1440-falta.png')
     pg.locator('section.card input[type=checkbox]').first.click(); pg.wait_for_timeout(200)
     it = S(pg)['items'][listed[0]['id']] if listed else {}
     check(it.get('state') == 'ok' and it.get('last'), 'Marcar comprado no registró la compra')
     check(pg.locator('nav button[data-tab=compras] .badge').count() == 0, 'El globito de compras no se actualizó')
 
     # Casa: ciclo del lavavajillas y tarea que se repite
-    pg.locator('nav >> text=Casa').click(); pg.wait_for_timeout(200)
+    pg.evaluate("A.go('casa')"); pg.wait_for_timeout(200)  # v1.44.0: Casa se abre desde Hoy
     for step in ['Cargar', 'Encender', 'Guardar']:
         pg.locator(f'.steps button:has-text("{step}")').first.click(); pg.wait_for_timeout(150)
     check((S(pg)['tasks']['t_lava'].get('lastDone') or {}).get('by') == 'gonzalo', 'El ciclo del lavavajillas no se completó')
     pg.evaluate("A.recDone('t_riego')"); pg.wait_for_timeout(100)
     check(S(pg)['tasks']['t_riego'].get('last'), '«Hecho» no registró la tarea que se repite')
     # Indicaciones para Daniela
+    pg.evaluate("A.ctab('daniela')"); pg.wait_for_timeout(150)
     pg.fill('#in_tarea', 'Limpiar vidrios del balcón'); pg.press('#in_tarea', 'Enter'); pg.wait_for_timeout(200)
     check(any(n['text'] == 'Limpiar vidrios del balcón' for n in S(pg)['indic'].values()), 'No se agregó la indicación')
+    pg.evaluate("A.ctab('tareas')")
 
     # Joaco: mochila
     pg.locator('nav >> text=Joaco').click(); pg.wait_for_timeout(200)
@@ -238,7 +260,7 @@ with sync_playwright() as p:
     check(pg.locator('#sheet >> text=Novedades y progreso').count() > 0, 'Migración: Novedades no se abrió para la versión nueva')
     pg.screenshot(path='/tmp/cm-migracion.png')
     pg.locator('#sheet >> text=¡Genial!').click(); pg.wait_for_timeout(150)
-    for name in ['Hoy', 'Compras', 'Casa', 'Joaco', 'Mensajes']:
+    for name in ['Hoy', 'Compras', 'Comidas', 'Joaco', 'Mensajes']:
         pg.locator(f'nav >> text={name}').first.click(); pg.wait_for_timeout(150); width_ok(pg, f'Migración/{name}')
     check(pg.locator('text=Mensaje viejo que no se tiene que perder').count() == 1, 'Migración: el mensaje viejo no se ve')
     # Segunda carga: no vuelve a migrar ni pisa la copia
@@ -302,7 +324,7 @@ with sync_playwright() as p:
         check(pg.locator('nav b').count() == 0, 'Quedaron emojis en la barra inferior')
         check(pg.locator('#who .av').count() == 1, 'El botón de usuario no muestra el avatar')
         check(pg.locator('main h3 .hic svg').count() >= 3, 'Los títulos de Hoy no tienen íconos')
-        for name in ['Hoy', 'Compras', 'Casa', 'Joaco', 'Mensajes']:
+        for name in ['Hoy', 'Compras', 'Comidas', 'Joaco', 'Mensajes']:
             pg.locator(f'nav >> text={name}').first.click(); pg.wait_for_timeout(200)
             pg.screenshot(path=f'/tmp/cm-{scheme}-{name.lower()}.png', full_page=True)
             width_ok(pg, f'{scheme}/{name}')
@@ -393,7 +415,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(2300)
     check(pg.locator('#confeti').count() == 0, 'El confeti no se limpió')
     # Etapa con tilde animada; apagar la vibración
-    pg.locator('nav button[data-tab=casa]').click(); pg.wait_for_timeout(200)
+    pg.evaluate("A.go('casa')"); pg.wait_for_timeout(200)
     pg.locator('.steps button:has-text("Encender")').first.click(); pg.wait_for_timeout(100)
     check(pg.locator('.steps button.pop').count() == 1, 'La etapa marcada no tiene la tilde animada')
     pg.locator('#who').click(); pg.wait_for_timeout(200)
@@ -439,8 +461,9 @@ with sync_playwright() as p:
     check(pg.locator('#sheet >> text=Novedades y progreso').count() > 0 and pg.locator(f'#sheet >> text={hechas}/100').count() > 0, 'v1.4: Novedades no muestra el progreso')
     pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
     # Anillos en Hoy
-    check(pg.locator('main svg.ring').count() == 3, 'Hoy no muestra los 3 anillos')
-    lbl = lambda: pg.locator('main svg.ring').evaluate_all('els => els.map(e => e.getAttribute("aria-label"))')
+    # v1.44.0: los anillos salieron de Hoy (pedido de Gonzalo); la función sigue para el resumen
+    check(pg.locator('main svg.ring').count() == 0 and pg.locator('#hizoHoy').count() == 1, 'v1.44.0: Hoy sigue con anillos o sin «Lo que se hizo hoy»')
+    lbl = lambda: [pg.evaluate("(() => { const d = document.createElement('div'); d.innerHTML = ringsCard(); return d.querySelector('svg.ring').getAttribute('aria-label'); })()")]
     check(lbl()[0] == 'Compras: 0 de 2', f'Anillo de compras: {lbl()}')
     pg.screenshot(path='/tmp/cm-anillos.png', full_page=True)
     # Botón + por pestaña
@@ -452,7 +475,7 @@ with sync_playwright() as p:
     check(pg.locator('#sheet >> text=Nuevo producto').count() == 1, '«Anotar una compra» no abrió el formulario')
     pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
     for tabk, lab, sheet in [('compras', 'Anotar un producto', 'Nuevo producto'), ('casa', 'Nueva tarea', 'Nueva tarea'), ('joaco', 'Nuevo control de salud', 'Nuevo control')]:
-        pg.locator(f'nav button[data-tab={tabk}]').click(); pg.wait_for_timeout(200)
+        pg.evaluate(f"A.go('{tabk}')"); pg.wait_for_timeout(200)
         check(pg.locator('#fab').get_attribute('aria-label') == lab and pg.locator('#fab:not([hidden])').count() == 1, f'Botón + de {tabk}: {pg.locator("#fab").get_attribute("aria-label")}')
         pg.locator('#fab').click(); pg.wait_for_timeout(250)
         check(pg.locator(f'#sheet >> text={sheet}').count() >= 1, f'Botón + de {tabk} no abrió «{sheet}»')
@@ -516,7 +539,7 @@ with sync_playwright() as p:
     check(big_fs > base_fs, f'La letra grande no agrandó el texto ({base_fs} → {big_fs})')
     pg.reload(); pg.wait_for_timeout(1200)
     check(pg.evaluate("document.documentElement.dataset.big") == '1', 'La letra grande no se recordó')
-    for tk in ['hoy', 'compras', 'casa', 'joaco', 'chat']:
+    for tk in ['hoy', 'compras', 'comidas', 'joaco', 'chat']:
         pg.locator(f'nav button[data-tab={tk}]').click(); pg.wait_for_timeout(200)
         pg.screenshot(path=f'/tmp/cm-grande-{tk}.png', full_page=True); width_ok(pg, f'Letra grande/{tk}')
     ctx.close()
@@ -543,7 +566,7 @@ with sync_playwright() as p:
         pg.goto(URL); pg.wait_for_timeout(300)
         if bigv == '1': pg.evaluate("localStorage.setItem('cm_big','1')")
         pg.evaluate("localStorage.setItem('cm_seen', VERSION)"); pg.reload(); pg.wait_for_timeout(1500)
-        for tk in ['hoy', 'compras', 'casa', 'joaco', 'chat']:
+        for tk in ['hoy', 'compras', 'comidas', 'joaco', 'chat']:
             pg.locator(f'nav button[data-tab={tk}]').click(); pg.wait_for_timeout(200)
             if tk == 'compras':
                 pg.evaluate("A.filter('todos')"); pg.wait_for_timeout(100)
@@ -591,7 +614,7 @@ with sync_playwright() as p:
         pg.goto(URL); pg.wait_for_timeout(2200)
         d = S(pg)
         # Migración 1 → 2: nada se pierde, queda copia y se completan los campos nuevos
-        check(d['_v'] == 7, f"v1.5: _v={d['_v']} (esperaba 6)")
+        check(d['_v'] == 8, f"v1.5: _v={d['_v']} (esperaba 6)")
         check(sin_v15(d) == sin_v15(con_m6(V12)), 'v1.5: la migración cambió o perdió datos de v1.4.0')
         check(json.loads(pg.evaluate('localStorage.getItem("cm_backup_v1")') or 'null') == V12, 'v1.5: no quedó la copia cm_backup_v1 idéntica')
         it = d['items']
@@ -709,8 +732,9 @@ with sync_playwright() as p:
         check(pg.locator('#f_voz').count() == 1, 'Revisar con el texto vacío no debería avanzar')
         pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
         # Vista general con categorías (usuario con todos los productos de fábrica)
-        pg.evaluate("S = seed(); S._v = SCHEMA; ['i_agua','i_atun','i_higienico','i_limpieza'].forEach(k => S.items[k].state = 'list'); S.items.i_agua.qty = 6; S.items.i_agua.unit = 'L'; storeFilter = 'super'; render()"); pg.wait_for_timeout(200)
-        check(pg.locator('main section.card .cat').count() >= 5, 'El súper de fábrica no muestra las categorías')
+        pg.evaluate("S = seed(); S._v = SCHEMA; ['i_agua','i_atun','i_higienico','i_limpieza'].forEach(k => S.items[k].state = 'list'); S.items.i_agua.qty = 6; S.items.i_agua.unit = 'L'; storeFilter = 'super'; cmode = 'hab'; render()"); pg.wait_for_timeout(200)
+        check(pg.locator('main section.card .cat').count() >= 4, 'El súper de fábrica no muestra las categorías')
+        pg.evaluate("cmode = 'falta'; render()"); pg.wait_for_timeout(150)
         pg.screenshot(path=f'/tmp/cm-v15-compras-{scheme}.png', full_page=True); width_ok(pg, 'v1.5 compras')
         ctx.close()
 
@@ -731,7 +755,7 @@ with sync_playwright() as p:
         pg.goto(URL); pg.wait_for_timeout(2200)
         d = S(pg); pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")'))
         # Migración 2 → 3: solo agrega «auto», no cambia «every» ni nada más, y deja copia
-        check(d['_v'] == 7, f"v1.6: _v={d['_v']} (esperaba 6)")
+        check(d['_v'] == 8, f"v1.6: _v={d['_v']} (esperaba 6)")
         check(all(x.get('auto') is True for x in d['items'].values()), 'v1.6: la migración no puso auto=true')
         d0 = json.loads(json.dumps(d)); d0['_v'] = 2; d0.pop('tpls', None); d0.pop('ideas', None)
         for x in d0['items'].values(): x.pop('auto', None)
@@ -753,7 +777,9 @@ with sync_playwright() as p:
         a = S(pg)['items']['i_agua']
         check(a['every'] == 7 and len(a['hist']) == 4, f"Agua: promedio (5+5+10)/3≈7, no debía cambiar: {a['every']}")
         check('ahora cada' not in pg.locator('#toast').inner_text(), 'Agua: avisó un ajuste que no hubo')
+        pg.evaluate("cmode = 'hab'; render()"); pg.wait_for_timeout(150)
         check(pg.locator('main .item:has-text("Agua") .tag:has-text("aprendido")').count() == 1, 'Agua: falta la etiqueta «aprendido»')
+        pg.evaluate("cmode = 'falta'; render()"); pg.wait_for_timeout(150)
         # Otro producto: compras hace 12, 8 y 4 días, cada 7 → al comprar hoy pasa a 4
         pg.evaluate("(() => { const i = S.items.i_mio, now = Date.now(), D = 86400000; i.hist = [12, 8, 4].map(n => ({at: now - n * D, by: 'gonzalo'})); i.last = now - 4 * D; i.every = 7; i.state = 'list'; save(); render(); })()"); pg.wait_for_timeout(200)
         nm = S(pg)['items']['i_mio']['name']
@@ -808,7 +834,7 @@ with sync_playwright() as p:
         ctx.close()
 
     # ---------- 10. v1.7.0: aviso anticipado («se acaba en 2 días») ----------
-    init17 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.43.0');"
+    init17 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.44.0');"
               " if(!localStorage.getItem('cm_data')){ const d = %s; d._v = 7; d.tpls = {}; d.ideas = {}; d.checks.m6 = {id:'m6'}; d.checks.m7 = {id:'m7'}; d.tasks.t_ropajoaco = {id:'t_ropajoaco', kind:'cycle', name:'Ropa de Joaco', icon:'🎽', owner:'ambos', steps:['Uniforme','Educación física','En la mochila'], cur:{}, lastDone:null, ord:8, grp:'diaria'}; Object.values(d.tasks || {}).forEach(t => { if(!t.grp) t.grp = t.kind === 'cycle' ? 'diaria' : (t.id === 't_orden' ? 'orden' : 'otra'); }); Object.values(d.items).forEach(i => i.auto = true);"
               " localStorage.setItem('cm_pre', JSON.stringify(d)); localStorage.setItem('cm_data', JSON.stringify(d)); }") % json.dumps(V15)
     for scheme in ['light', 'dark']:
@@ -817,7 +843,7 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(f'[v1.7] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.7] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
-        pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); check(S(pg) == pre, 'v1.7: los datos cambiaron al abrir (no hay migración)')
+        pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); check(S(pg) == M8(pre), 'v1.7: los datos cambiaron al abrir (no hay migración)')
         r = pg.evaluate("""() => { const D = 86400000, n = Date.now(), t = (e, ago) => ({state: 'ok', every: e, last: n - ago * D});
           const f = (o) => soonLeft(Object.assign({}, o));
           return [f(t(7, 5.5)), f(t(7, 6.2)), f(t(7, 4)), f(t(7, 8)), f(t(3, 1.5)), f({state: 'list', every: 7, last: n - 6 * D}), f({state: 'ok', every: 7, last: 0}), f(t(10, 7.1))]; }""")
@@ -825,7 +851,9 @@ with sync_playwright() as p:
         pg.evaluate("""(() => { const D = 86400000, n = Date.now(), a = S.items.i_agua; a.state = 'ok'; a.every = 7; a.last = n - 6.2 * D; a.hist = []; save(); A.go('compras'); storeFilter = 'todos'; render(); })()""")
         pg.wait_for_timeout(300)
         check(pg.locator('main .soon .item:has-text("se acaba mañana")').count() == 1, 'Aviso anticipado: no aparece «se acaba mañana»')
-        check(pg.locator('main details .tag:has-text("se acaba mañana")').count() == 1, 'Aviso anticipado: falta la etiqueta en Habituales')
+        pg.evaluate("A.cmode('hab')"); pg.wait_for_timeout(200)
+        check(pg.locator('main .habl .tag:has-text("se acaba mañana")').count() == 1, 'Aviso anticipado: falta la etiqueta en Habituales')
+        pg.evaluate("A.cmode('falta')"); pg.wait_for_timeout(200)
         pg.screenshot(path=f'/tmp/cm-v17-compras-{scheme}.png'); width_ok(pg, 'v1.7 compras')
         pg.locator('main .soon button:has-text("Anotar")').first.click(); pg.wait_for_timeout(300)
         check(S(pg)['items']['i_agua']['state'] == 'list', 'Aviso anticipado: «Anotar» no pasó el producto a la lista')
@@ -841,7 +869,7 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(f'[v1.8] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.8] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
-        pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); check(S(pg) == pre, 'v1.8: los datos cambiaron al abrir (no hay migración)')
+        pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); check(S(pg) == M8(pre), 'v1.8: los datos cambiaron al abrir (no hay migración)')
         pg.evaluate("""(() => { ['i_agua','i_leche','i_pan'].forEach(k => { if(S.items[k]){ S.items[k].state = 'list'; S.items[k].by = 'dani'; } }); save(); A.go('compras'); storeFilter = 'todos'; render(); })()""")
         pg.wait_for_timeout(300)
         ids = pg.evaluate("Object.values(S.items).filter(i => i.store === 'super' && needs(i)).map(i => i.id)")
@@ -879,8 +907,8 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(f'[v1.10] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.10] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
-        pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); check(S(pg) == pre, 'v1.10: los datos cambiaron al abrir (sin migración, SCHEMA sigue en 3)')
-        check(pg.evaluate('SCHEMA') == 7, 'v1.10: SCHEMA cambió')
+        pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); check(S(pg) == M8(pre), 'v1.10: los datos cambiaron al abrir (sin migración, SCHEMA sigue en 3)')
+        check(pg.evaluate('SCHEMA') == 8, 'v1.10: SCHEMA cambió')
         r = pg.evaluate("[parsePrice('1500'), parsePrice('1.500'), parsePrice('$ 1.234,50'), parsePrice('12,5'), parsePrice(''), parsePrice('0'), parsePrice('abc'), fmoney(1234567), fmoney(999)]")
         check(r == [1500, 1500, 1234.5, 12.5, None, None, None, '$1.234.567', '$999'], f'v1.10: parsePrice/fmoney {r}')
         pg.evaluate("""(() => { ['i_agua','i_leche','i_pan'].forEach(k => { if(S.items[k]){ S.items[k].state = 'list'; S.items[k].by = 'dani'; delete S.items[k].price; } }); save(); A.go('compras'); storeFilter = 'todos'; render(); })()""")
@@ -920,7 +948,7 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(f'[v1.11] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.11] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
-        pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); check(S(pg) == pre, 'v1.11: los datos cambiaron al abrir')
+        pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); check(S(pg) == M8(pre), 'v1.11: los datos cambiaron al abrir')
         pg.evaluate("""(() => { const n = new Date(), ts = (dm, day) => new Date(n.getFullYear(), n.getMonth() - dm, day, 12).getTime();
           const its = Object.values(S.items); its.forEach(i => { i.hist = []; });
           const a = its.find(i => i.store === 'super'), c = its.find(i => i.store !== 'super');
@@ -944,7 +972,7 @@ with sync_playwright() as p:
         ctx.close()
 
     # ---- v1.12.0: plantillas de pedido (migración al esquema 4) ----
-    init18 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.43.0');"
+    init18 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.44.0');"
               " if(!localStorage.getItem('cm_data')){ const d = %s; d._v = 3; Object.values(d.items).forEach(i => i.auto = true);"
               " localStorage.setItem('cm_pre', JSON.stringify(d)); localStorage.setItem('cm_data', JSON.stringify(d)); }") % json.dumps(V15)
     for scheme in ['light', 'dark']:
@@ -954,13 +982,13 @@ with sync_playwright() as p:
         pg.on('console', lambda m: errs.append(f'[v1.12] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
         pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); d = S(pg)
-        check(d['_v'] == 7, 'v1.12: no pasó al esquema 6')
+        check(d['_v'] == 8, 'v1.12: no pasó al esquema 6')
         pm = con_m6(pre); check(all(d[c] == pm[c] for c in pm if c not in ('_v', 'tpls')), 'v1.12: la migración tocó datos existentes')
         check(json.loads(pg.evaluate('localStorage.getItem("cm_backup_v3")')) == pre, 'v1.12: la copia cm_backup_v3 no es idéntica')
         tp = d['tpls']; check('tp_super' in tp, f'v1.12: plantillas de fábrica {list(tp)}')
         check(all(k in d['items'] for t in tp.values() for k in t['items']), 'v1.12: plantilla con productos que no existen')
         check(tp['tp_super']['items'] == sorted(tp['tp_super']['items'], key=lambda k: d['items'][k]['name']) and all(d['items'][k]['every'] <= 7 for k in tp['tp_super']['items']), 'v1.12: Súper semanal')
-        pg.evaluate("""(() => { Object.values(S.items).forEach(i => { i.state = 'ok'; i.last = Date.now(); }); save(); A.go('compras'); storeFilter = 'super'; render(); })()""")
+        pg.evaluate("""(() => { Object.values(S.items).forEach(i => { i.state = 'ok'; i.last = Date.now(); }); save(); A.go('compras'); cmode = 'hab'; storeFilter = 'super'; render(); })()""")
         pg.wait_for_timeout(300)
         n_super = len(tp['tp_super']['items'])
         pg.locator('main button:has-text("Plantillas")').first.click(); pg.wait_for_timeout(300)
@@ -1001,11 +1029,11 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(f'[v1.12.1] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.12.1] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
-        pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); check(S(pg) == pre, 'v1.12.1: los datos cambiaron al abrir')
+        pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); check(S(pg) == M8(pre), 'v1.12.1: los datos cambiaron al abrir')
         r = pg.evaluate("['www.ejemplo.com.ar', 'https://a.com/x?y=1', 'javascript:alert(1)', 'hola', '', 'ftp://a.com'].map(parseUrl)")
         check(r == ['https://www.ejemplo.com.ar/', 'https://a.com/x?y=1', None, None, '', None], f'v1.12.1: parseUrl {r}')
         sid = next((k for k in pre['stores'] if k != 'ml'), None)
-        pg.evaluate(f"A.go('compras'); storeFilter = '{sid}'; render()"); pg.wait_for_timeout(300)
+        pg.evaluate(f"A.go('compras'); cmode = 'hab'; storeFilter = '{sid}'; render()"); pg.wait_for_timeout(300)
         check(pg.locator('main a:has-text("Abrir web")').count() == 0 and pg.locator('main button:has-text("Poner web")').count() == 1, 'v1.12.1: negocio sin web')
         pg.locator('main button:has-text("Poner web")').click(); pg.wait_for_timeout(300)
         pg.fill('#su_url', 'hola'); pg.locator('#sheet button:has-text("Guardar")').click(); pg.wait_for_timeout(200)
@@ -1028,13 +1056,13 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(f'[v1.13.0] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.13.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
-        pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); check(S(pg) == pre, 'v1.13.0: los datos cambiaron al abrir')
+        pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); check(S(pg) == M8(pre), 'v1.13.0: los datos cambiaron al abrir')
         check(pg.evaluate("[undefined, null, 3, 7, -1, '2', 0].map(x => orderDay({orderDay:x}))") == [None, None, 3, None, None, None, 0], 'v1.13.0: orderDay')
         r = pg.evaluate("[[0,0],[0,6],[1,0],[5,3],[3,3]].map(([d,w]) => orderIn({orderDay:d}, new Date(2026,10,15+w)))")
         check(r == [0, 1, 1, 2, 0], f'v1.13.0: orderIn {r}')
         check(pg.evaluate("[0,3,6].map(d => orderTxt({orderDay:d}))") == ['Se pide los domingos', 'Se pide los miércoles', 'Se pide los sábados'], 'v1.13.0: plural de los días')
         sid = next(k for k in pre['stores'] if k != 'ml')
-        pg.evaluate(f"A.go('compras'); storeFilter = '{sid}'; render()"); pg.wait_for_timeout(300)
+        pg.evaluate(f"A.go('compras'); cmode = 'hab'; storeFilter = '{sid}'; render()"); pg.wait_for_timeout(300)
         check(pg.locator('main .ordday').count() == 0, 'v1.13.0: muestra día sin haberlo puesto')
         pg.locator('main button:has-text("Día de pedido")').click(); pg.wait_for_timeout(300)
         hoy = pg.evaluate('new Date().getDay()'); mañana = (hoy + 1) % 7
@@ -1049,7 +1077,7 @@ with sync_playwright() as p:
         check(pg.locator('main >> text=Hoy es el día de pedir').count() == 1, 'v1.13.0: Hoy no muestra el recordatorio de hoy')
         pg.evaluate(f"A.saveOrderDay('{sid}', {(hoy + 3) % 7})"); pg.wait_for_timeout(300); pg.evaluate("render()")
         check(pg.locator('main >> text=día de pedir').count() == 0, 'v1.13.0: recordatorio fuera de fecha')
-        pg.evaluate(f"A.go('compras'); storeFilter = '{sid}'; render()"); pg.wait_for_timeout(300)
+        pg.evaluate(f"A.go('compras'); cmode = 'hab'; storeFilter = '{sid}'; render()"); pg.wait_for_timeout(300)
         pg.locator('main button:has-text("Día de pedido")').click(); pg.wait_for_timeout(300)
         pg.locator('#sheet button:has-text("Sin día fijo")').click(); pg.wait_for_timeout(300)
         check(S(pg)['stores'][sid]['orderDay'] is None and pg.locator('main .ordday').count() == 0, 'v1.13.0: no quitó el día')
@@ -1062,12 +1090,12 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(f'[v1.14.0] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.14.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
-        pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); check(S(pg) == pre, 'v1.14.0: los datos cambiaron al abrir')
+        pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); check(S(pg) == M8(pre), 'v1.14.0: los datos cambiaron al abrir')
         iid = next(k for k, v in pre['items'].items() if v.get('state') == 'list')
         sid = pre['items'][iid]['store']
         check(pg.evaluate(f"bringer(S.items['{iid}'])") is None, 'v1.14.0: tiene responsable sin haberlo puesto')
         check(pg.evaluate("[{state:'list',bring:'dani'},{state:'list',bring:'joaco'},{state:'ok',bring:'dani'},{state:'list'}].map(x => bringer(x))") == ['dani', None, None, None], 'v1.14.0: bringer')
-        pg.evaluate(f"A.go('compras'); storeFilter = '{sid}'; render()"); pg.wait_for_timeout(300)
+        pg.evaluate(f"A.go('compras'); cmode = 'falta'; storeFilter = '{sid}'; render()"); pg.wait_for_timeout(300)
         btn = pg.locator('main button:has-text("Lo traigo")').first
         check(btn.bounding_box()['height'] >= 44, 'v1.14.0: botón chico')
         btn.click(); pg.wait_for_timeout(300)
@@ -1101,12 +1129,12 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(f'[v1.15.0] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.15.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
-        pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); check(S(pg) == pre, 'v1.15.0: los datos cambiaron al abrir')
+        pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); check(S(pg) == M8(pre), 'v1.15.0: los datos cambiaron al abrir')
         iid = next(k for k, v in pre['items'].items() if v.get('state') == 'list')
         sid = pre['items'][iid]['store']; otro = next(k for k in pre['stores'] if k != sid)
         check(pg.evaluate(f"missOf(S.items['{iid}'])") is None, 'v1.15.0: tiene faltante sin haberlo puesto')
         check(pg.evaluate("[{state:'list',miss:{at:5,from:'x'}},{state:'ok',miss:{at:5}},{state:'list'},{state:'list',miss:'x'}].map(x => !!missOf(x))") == [True, False, False, False], 'v1.15.0: missOf')
-        pg.evaluate(f"A.go('compras'); storeFilter = '{sid}'; render()"); pg.wait_for_timeout(300)
+        pg.evaluate(f"A.go('compras'); cmode = 'falta'; storeFilter = '{sid}'; render()"); pg.wait_for_timeout(300)
         btn = pg.locator('main button:has-text("No había")').first
         check(btn.bounding_box()['height'] >= 44, 'v1.15.0: botón chico')
         width_ok(pg, 'v1.15.0 lista')
@@ -1139,11 +1167,11 @@ with sync_playwright() as p:
         pg.on('console', lambda m: errs.append(f'[v1.16.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
         pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); d = S(pg)
-        check(d['_v'] == 7 and d.get('ideas') == {}, 'v1.16.0: la migración 5 no agregó ideas vacías')
+        check(d['_v'] == 8 and d.get('ideas') == {}, 'v1.16.0: la migración 5 no agregó ideas vacías')
         d0 = json.loads(json.dumps(d)); d0['_v'] = 4; d0.pop('ideas', None)
         check(d0 == con_m6(pre), 'v1.16.0: la migración cambió o perdió datos')
         check(json.loads(pg.evaluate('localStorage.getItem("cm_backup_v4")') or 'null') == pre, 'v1.16.0: no quedó la copia cm_backup_v4 idéntica')
-        pg.evaluate("A.go('compras'); storeFilter = 'todos'; render()"); pg.wait_for_timeout(300)
+        pg.evaluate("A.go('compras'); cmode = 'falta'; storeFilter = 'todos'; render()"); pg.wait_for_timeout(300)
         check(pg.locator('#ideas').count() == 1 and pg.locator('#ideas >> text=Todavía no hay ideas').count() == 1, 'v1.16.0: no muestra la tarjeta vacía')
         pg.screenshot(path=f'/tmp/cm-v1160-vacio-{scheme}.png', full_page=True); width_ok(pg, 'v1.16.0 vacío')
         n0 = pg.evaluate("Object.values(S.items).filter(needs).length")
@@ -1181,7 +1209,7 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(f'[v1.17.0] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.17.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
-        pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); check(S(pg) == pre, 'v1.17.0: los datos cambiaron al abrir')
+        pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); check(S(pg) == M8(pre), 'v1.17.0: los datos cambiaron al abrir')
         check('snacks' not in S(pg)['checks'], 'v1.17.0: creó el documento sin que lo pidan')
         pg.evaluate("A.go('joaco'); render()"); pg.wait_for_timeout(300)
         check(pg.locator('#snacks >> text=sin elegir').count() == 5, 'v1.17.0: no muestra los 5 días sin elegir')
@@ -1220,7 +1248,7 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(f'[v1.18.0] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.18.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
-        pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); check(S(pg) == pre, 'v1.18.0: los datos cambiaron al abrir')
+        pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); check(S(pg) == M8(pre), 'v1.18.0: los datos cambiaron al abrir')
         sid = pg.evaluate("(() => { const s = Object.keys(S.stores)[0]; A.allList(s); return s; })()"); pg.wait_for_timeout(300)
         pg.evaluate("A.go('compras'); render()"); pg.wait_for_timeout(300)
         pg.evaluate(f"A.share('{sid}')"); pg.wait_for_timeout(300)
@@ -1259,7 +1287,7 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(f'[v1.19.0] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.19.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
-        pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); check(S(pg) == pre, 'v1.19.0: los datos cambiaron al abrir')
+        pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); check(S(pg) == M8(pre), 'v1.19.0: los datos cambiaron al abrir')
         iid = pg.evaluate("(() => { const i = Object.values(S.items)[0]; i.state = 'list'; save(); A.go('compras'); render(); return i.id; })()"); pg.wait_for_timeout(300)
         pg.evaluate(f"A.itemForm('{iid}')"); pg.wait_for_timeout(300)
         check(pg.locator('#f_brand').count() == 1, 'v1.19.0: falta el campo de marca')
@@ -1290,7 +1318,7 @@ with sync_playwright() as p:
     V5['tasks']['t_orden'] = {'id':'t_orden','kind':'rec','name':'Orden general (cocina y living)','icon':'🧺','owner':'ambos','every':1,'last':1762000000000,'ord':3}
     V5['areas']['a_salud'] = {'id':'a_salud','name':'Turnos médicos y odontología de Joaco','owner':'gonzalo'}
     V5['areas']['a_orden'] = {'id':'a_orden','name':'Orden general','owner':'ambos'}
-    init20 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.43.0');"
+    init20 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.44.0');"
               " if(!sessionStorage.getItem('s20')){ sessionStorage.setItem('s20','1'); localStorage.setItem('cm_data', %s); }") % json.dumps(json.dumps(V5))
     for scheme in ['light', 'dark']:
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init20)
@@ -1299,7 +1327,7 @@ with sync_playwright() as p:
         pg.on('console', lambda m: errs.append(f'[v1.20.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
         d = S(pg)
-        check(d['_v'] == 7, 'v1.20.0: no pasó al esquema 6')
+        check(d['_v'] == 8, 'v1.20.0: no pasó al esquema 6')
         check(json.loads(pg.evaluate('localStorage.getItem("cm_backup_v5")') or 'null') == V5, 'v1.20.0: no quedó la copia cm_backup_v5 idéntica')
         check('t_fert' not in d['tasks'], 'v1.20.0: sigue «Fertilizar el limonero»')
         check(d['tasks']['t_orden']['name'] == 'Orden de la cocina' and d['tasks']['t_orden']['last'] == 1762000000000, 'v1.20.0: el orden de la cocina perdió su registro')
@@ -1345,8 +1373,8 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(f'[v1.21.0] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.21.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
-        pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); check(S(pg) == pre, 'v1.21.0: los datos cambiaron al abrir')
-        check(pg.evaluate("SCHEMA") == 7, 'v1.21.0: no debería haber migración nueva')
+        pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); check(S(pg) == M8(pre), 'v1.21.0: los datos cambiaron al abrir')
+        check(pg.evaluate("SCHEMA") == 8, 'v1.21.0: no debería haber migración nueva')
         hid = pg.evaluate("(() => { let i = Object.values(S.items).find(i => /huevo/i.test(i.name)); if(!i){ i = newItem('Huevos de campo', 'naturista'); S.items[i.id] = i; } i.state = 'list'; save(); A.go('compras'); render(); return i.id; })()"); pg.wait_for_timeout(300)
         pg.evaluate(f"A.itemForm('{hid}')"); pg.wait_for_timeout(300)
         check(pg.locator('#f_qual').count() == 1 and pg.locator('#f_where').count() == 1, 'v1.21.0: faltan los campos de calidad y dónde')
@@ -1378,8 +1406,8 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(f'[v1.22.0] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.22.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
-        pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); check(S(pg) == pre, 'v1.22.0: los datos cambiaron al abrir')
-        check(pg.evaluate("SCHEMA") == 7, 'v1.22.0: no debería haber migración nueva')
+        pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); check(S(pg) == M8(pre), 'v1.22.0: los datos cambiaron al abrir')
+        check(pg.evaluate("SCHEMA") == 8, 'v1.22.0: no debería haber migración nueva')
         pg.evaluate("A.go('hoy'); render()"); pg.wait_for_timeout(300)
         pg.evaluate("S.tasks.t_lava.cur = {}; render()"); pg.wait_for_timeout(300)
         card = pg.locator('#lavaCard'); check(card.count() == 1, 'v1.22.0: falta la tarjeta del lavavajillas')
@@ -1403,8 +1431,8 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(f'[v1.23.0] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.23.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
-        pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); check(S(pg) == pre, 'v1.23.0: los datos cambiaron al abrir')
-        check(pg.evaluate("SCHEMA") == 7, 'v1.23.0: no debería haber migración nueva')
+        pre = json.loads(pg.evaluate('localStorage.getItem("cm_pre")')); check(S(pg) == M8(pre), 'v1.23.0: los datos cambiaron al abrir')
+        check(pg.evaluate("SCHEMA") == 8, 'v1.23.0: no debería haber migración nueva')
         pg.evaluate("S.tasks.t_ropa = seed().tasks.t_ropa; save()")
         pg.evaluate("A.go('casa'); render()"); pg.wait_for_timeout(300)
         btn = pg.locator('button:has-text("+ Otra carga")'); check(btn.count() == 1, 'v1.23.0: falta + Otra carga')
@@ -1427,7 +1455,7 @@ with sync_playwright() as p:
 
     # ---- v1.24.0: ropa de Joaco aparte (ítem 43), migración al esquema 7 ----
     V6 = json.loads(json.dumps(con_m6(V15))); V6['tasks'].pop('t_ropajoaco', None); V6['checks'].pop('m7', None); V6['_v'] = 6; V6['tpls'] = {}; V6['ideas'] = {}
-    init24 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.43.0');"
+    init24 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.44.0');"
               " if(!sessionStorage.getItem('s24')){ sessionStorage.setItem('s24','1'); localStorage.setItem('cm_data', %s); }") % json.dumps(json.dumps(V6))
     for scheme in ['light', 'dark']:
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init24)
@@ -1436,10 +1464,10 @@ with sync_playwright() as p:
         pg.on('console', lambda m: errs.append(f'[v1.24.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
         d = S(pg)
-        check(d['_v'] == 7 and pg.evaluate('SCHEMA') == 7, 'v1.24.0: no pasó al esquema 7')
+        check(d['_v'] == 8 and pg.evaluate('SCHEMA') == 8, 'v1.24.0: no pasó al esquema 7')
         check(json.loads(pg.evaluate('localStorage.getItem("cm_backup_v6")') or 'null') == V6, 'v1.24.0: no quedó la copia cm_backup_v6 idéntica')
         d0 = json.loads(json.dumps(d)); d0['tasks'].pop('t_ropajoaco', None); d0['checks'].pop('m7', None)
-        check(d0 == {k: v for k, v in V6.items() if k != '_v'} | {'_v': 7}, 'v1.24.0: la migración cambió o perdió datos')
+        check(d0 == M8({k: v for k, v in V6.items() if k != '_v'} | {'_v': 7}), 'v1.24.0: la migración cambió o perdió datos')
         check('t_ropajoaco' in d['tasks'] and d['tasks']['t_ropajoaco']['steps'] == ['Uniforme', 'Educación física', 'En la mochila'], 'v1.24.0: falta la tarea Ropa de Joaco')
         pg.evaluate("A.go('casa'); render()"); pg.wait_for_timeout(300)
         check(pg.locator('body').inner_text().count('Ropa de Joaco') >= 1, 'v1.24.0: Casa no muestra Ropa de Joaco')
@@ -1459,7 +1487,7 @@ with sync_playwright() as p:
 
     # ---- v1.25.0: ropa de la semana de Joaco (sin migración) ----
     V7 = json.loads(json.dumps(con_m6(V15))); V7['_v'] = 7; V7['tpls'] = {}; V7['ideas'] = {}
-    init25 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.43.0');"
+    init25 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.44.0');"
               " if(!sessionStorage.getItem('s25')){ sessionStorage.setItem('s25','1'); localStorage.setItem('cm_data', %s); }") % json.dumps(json.dumps(V7))
     for scheme in ['light', 'dark']:
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init25)
@@ -1467,7 +1495,7 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(f'[v1.25.0] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.25.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
-        check(S(pg) == V7, 'v1.25.0: al abrir cambió o perdió datos')
+        check(S(pg) == M8(V7), 'v1.25.0: al abrir cambió o perdió datos')
         pg.evaluate("A.go('joaco'); render()"); pg.wait_for_timeout(300)
         check(pg.locator('.uni-d').count() == 5 and 'Ropa de la semana' in pg.locator('body').inner_text(), 'v1.25.0: falta la ropa de la semana en Joaco')
         pg.screenshot(path=f'/tmp/cm-v1250-joaco-{scheme}.png', full_page=True); width_ok(pg, 'v1.25.0 joaco')
@@ -1476,14 +1504,14 @@ with sync_playwright() as p:
         pg.evaluate("A.uniDay(2)"); pg.wait_for_timeout(300)
         u = S(pg)['checks'].get('uniforme'); check(u and u['dias']['2'] == 'gim', 'v1.25.0: no cambió el martes')
         d0 = json.loads(json.dumps(S(pg))); d0['checks'].pop('uniforme'); d0['log'] = V7['log']
-        check(d0 == V7, 'v1.25.0: cambiar un día tocó otros datos')
+        check(d0 == M8(V7), 'v1.25.0: cambiar un día tocó otros datos')
         pg.evaluate("A.uniEdit()"); pg.wait_for_timeout(200)
         pg.fill('#u_fin', '2026-12-14'); pg.evaluate("A.uniSave()"); pg.wait_for_timeout(300)
         check(S(pg)['checks']['uniforme']['fin'] == '2026-12-14' and pg.evaluate("uniHoyHtml(new Date(2026,11,20,12))") == '', 'v1.25.0: no respeta el fin de clases')
         ctx.close()
 
     # ---- v1.26.0: tareas en días fijos (ítem 44, sin migración) ----
-    init26 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.43.0');"
+    init26 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.44.0');"
               " if(!sessionStorage.getItem('s26')){ sessionStorage.setItem('s26','1'); localStorage.setItem('cm_data', %s); }") % json.dumps(json.dumps(V7))
     for scheme in ['light', 'dark']:
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init26)
@@ -1491,7 +1519,7 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(f'[v1.26.0] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.26.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
-        check(S(pg) == V7, 'v1.26.0: al abrir cambió o perdió datos')
+        check(S(pg) == M8(V7), 'v1.26.0: al abrir cambió o perdió datos')
         # lógica de «toca»: probada con fechas fijas
         r = pg.evaluate("""(() => { const RD = Date; const out = {};
           const fake = (y, m, d, h) => { const t = new RD(y, m, d, h).getTime(); globalThis.Date = class extends RD { constructor(...a){ if(a.length) super(...a); else super(t); } static now(){ return t; } }; };
@@ -1537,11 +1565,11 @@ with sync_playwright() as p:
         pg.evaluate("A.close()")
         # el resto de los datos quedó igual
         d0 = json.loads(json.dumps(S(pg))); d0['tasks'].pop(tid); d0['tasks'][RT] = V7['tasks'][RT]; d0['log'] = V7['log']
-        check(d0 == V7, 'v1.26.0: crear/editar tareas tocó otros datos')
+        check(d0 == M8(V7), 'v1.26.0: crear/editar tareas tocó otros datos')
         ctx.close()
 
     # ---- v1.27.0: tareas de una sola vez con fecha límite (ítem 45, sin migración) ----
-    init27 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.43.0');"
+    init27 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.44.0');"
               " if(!sessionStorage.getItem('s27')){ sessionStorage.setItem('s27','1'); localStorage.setItem('cm_data', %s); }") % json.dumps(json.dumps(V7))
     for scheme in ['light', 'dark']:
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init27)
@@ -1549,9 +1577,9 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(f'[v1.27.0] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.27.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
-        check(S(pg) == V7, 'v1.27.0: al abrir cambió o perdió datos')
+        check(S(pg) == M8(V7), 'v1.27.0: al abrir cambió o perdió datos')
         pg.evaluate("A.go('casa'); render()"); pg.wait_for_timeout(300)
-        check('Para hacer una vez' in pg.locator('body').inner_text(), 'v1.27.0: falta la sección «Para hacer una vez»')
+        check('Cosas sueltas, con fecha' in pg.locator('body').inner_text(), 'v1.27.0: falta la sección de tareas de una vez')
         iso = lambda n: pg.evaluate(f"(() => {{ const d = new Date(); d.setDate(d.getDate() + ({n})); return dk(d); }})()")
         # alta: dos tareas con fecha y una sin fecha
         for name, n in [('Llevar el auto al service', 2), ('Renovar el seguro', -1), ('Comprar regalo', 20)]:
@@ -1566,14 +1594,14 @@ with sync_playwright() as p:
         check(txt.index('Renovar el seguro') < txt.index('Llevar el auto al service') < txt.index('Comprar regalo') < txt.index('Pensar el cumple'), 'v1.27.0: orden por fecha')
         pg.screenshot(path=f'/tmp/cm-v1270-casa-{scheme}.png', full_page=True); width_ok(pg, 'v1.27.0 casa')
         # Hoy: solo las que vencen en ≤ 3 días o vencidas
-        pg.evaluate("A.go('hoy'); render()"); pg.wait_for_timeout(300); ht = pg.locator('body').inner_text().split('Últimos movimientos')[0]
+        pg.evaluate("A.go('hoy'); render()"); pg.wait_for_timeout(300); ht = pg.locator('body').inner_text().split('Lo que se hizo hoy')[0]
         check('Renovar el seguro' in ht and 'Llevar el auto al service' in ht and 'Comprar regalo' not in ht and 'Pensar el cumple' not in ht, 'v1.27.0: Hoy muestra las tareas equivocadas')
         pg.screenshot(path=f'/tmp/cm-v1270-hoy-{scheme}.png', full_page=True); width_ok(pg, 'v1.27.0 hoy')
         # hecho + deshacer
         rid = T['Renovar el seguro']['id']
         pg.evaluate(f"A.onceDone('{rid}')"); pg.wait_for_timeout(250)
         check(S(pg)['tasks'][rid]['done'] and S(pg)['tasks'][rid]['doneBy'] == 'gonzalo', 'v1.27.0: no marcó hecha')
-        check('Renovar el seguro' not in pg.evaluate("(A.go('hoy'), render(), document.body.innerText.split('Hecho hoy')[0])") and 'Renovar el seguro' in pg.locator('#hechoHoy').inner_text(), 'v1.27.0: una tarea hecha sigue en Hoy (o no pasó a «Hecho hoy»)')
+        pg.evaluate("A.go('hoy'); render()"); check(pg.locator('main .item.todo:not(.done):has-text("Renovar el seguro")').count() == 0 and pg.locator('main .item.todo.done:has-text("Renovar el seguro")').count() == 1, 'v1.27.0: una tarea hecha sigue pendiente en Hoy (o no quedó tildada)')
         pg.click('#toast >> text=Deshacer') if pg.locator('#toast >> text=Deshacer').count() else None; pg.wait_for_timeout(250)
         check(not S(pg)['tasks'][rid]['done'], 'v1.27.0: Deshacer no revirtió')
         pg.evaluate(f"A.onceDone('{rid}')"); pg.evaluate("A.go('casa'); render()"); pg.wait_for_timeout(250)
@@ -1591,7 +1619,7 @@ with sync_playwright() as p:
         check(small == 0, f'v1.27.0: {small} botones chicos')
         # el resto de los datos quedó igual
         d0 = json.loads(json.dumps(S(pg))); d0['tasks'] = {k: v for k, v in d0['tasks'].items() if v.get('kind') != 'once'}; d0['log'] = V7['log']
-        check(d0 == V7, 'v1.27.0: las tareas de una vez tocaron otros datos')
+        check(d0 == M8(V7), 'v1.27.0: las tareas de una vez tocaron otros datos')
         pg.reload(); pg.wait_for_timeout(1200)
         check(len([t for t in S(pg)['tasks'].values() if t.get('kind') == 'once']) == 3, 'v1.27.0: se perdieron tareas al recargar')
         ctx.close()
@@ -1615,7 +1643,7 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(f'[v1.29.0] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.29.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
-        check(S(pg) == V7, 'v1.29.0: al abrir cambió o perdió datos')
+        check(S(pg) == M8(V7), 'v1.29.0: al abrir cambió o perdió datos')
         RT = next(k for k, v in V7['tasks'].items() if v.get('kind') == 'rec')
         pg.evaluate("A.go('casa'); render(); A.taskForm('once')"); pg.wait_for_timeout(250)
         pg.fill('#f_name', 'Service del auto'); pg.evaluate("A.saveTask()"); pg.wait_for_timeout(250)
@@ -1645,7 +1673,7 @@ with sync_playwright() as p:
         check('subs' not in S(pg)['tasks'][RT], 'v1.29.0: no quitó los pasos')
         pg.evaluate("A.close()")
         d0 = json.loads(json.dumps(S(pg))); d0['tasks'].pop(OID); d0['tasks'][RT] = V7['tasks'][RT]; d0['log'] = V7['log']
-        check(d0 == V7, 'v1.29.0: las subtareas tocaron otros datos')
+        check(d0 == M8(V7), 'v1.29.0: las subtareas tocaron otros datos')
         ctx.close()
 
     # ---- v1.30.0: posponer una tarea (ítem 47, sin migración) ----
@@ -1654,11 +1682,11 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(f'[v1.30.0] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.30.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
-        check(S(pg) == V7, 'v1.30.0: al abrir cambió o perdió datos')
+        check(S(pg) == M8(V7), 'v1.30.0: al abrir cambió o perdió datos')
         RT = next(k for k, v in V7['tasks'].items() if v.get('kind') == 'rec' and not v.get('last'))
         rname = V7['tasks'][RT]['name']
         iso = lambda n: pg.evaluate(f"(() => {{ const d = new Date(); d.setDate(d.getDate() + ({n})); return dk(d); }})()")
-        hoy = lambda: (pg.evaluate("A.go('hoy'); render()"), pg.wait_for_timeout(250), pg.locator('body').inner_text().split('Últimos movimientos')[0])[2]
+        hoy = lambda: (pg.evaluate("A.go('hoy'); render()"), pg.wait_for_timeout(250), pg.locator('body').inner_text().split('Lo que se hizo hoy')[0])[2]
         check(rname in hoy(), 'v1.30.0: la tarea debería tocar antes de posponerla')
         pg.evaluate("A.go('casa'); render()"); pg.wait_for_timeout(250)
         check(pg.locator('.snz').count() >= 1 and all(b['height'] >= 43.5 for b in [pg.locator('.snz').first.bounding_box()]), 'v1.30.0: falta el botón Posponer táctil')
@@ -1689,7 +1717,7 @@ with sync_playwright() as p:
         pg.evaluate(f"A.onceDone('{OID}')"); pg.wait_for_timeout(250)
         check('snooze' not in S(pg)['tasks'][OID], 'v1.30.0: «Hecho» no limpió la postergación')
         d0 = json.loads(json.dumps(S(pg))); d0['tasks'].pop(OID); d0['tasks'][RT] = V7['tasks'][RT]; d0['log'] = V7['log']
-        check(d0 == V7, 'v1.30.0: posponer tocó otros datos')
+        check(d0 == M8(V7), 'v1.30.0: posponer tocó otros datos')
         ctx.close()
 
     # ---- v1.31.0: rotación de responsables (ítem 48, sin migración) ----
@@ -1698,7 +1726,7 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(f'[v1.31.0] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.31.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
-        check(S(pg) == V7, 'v1.31.0: al abrir cambió o perdió datos (rotSync no debe tocar tareas sin turnos)')
+        check(S(pg) == M8(V7), 'v1.31.0: al abrir cambió o perdió datos (rotSync no debe tocar tareas sin turnos)')
         # lógica: la semana del lunes 23/11/2026 le toca a Gonzalo; cada lunes cambia (30/11 Dani, 7/12 Gonzalo...) y también hacia atrás
         r = pg.evaluate("""(() => { const t = {rot:{a:'gonzalo', b:'dani', ref:'2026-11-23'}};
           const o = (y, m, d) => rotOwner(t, new Date(y, m, d, 12));
@@ -1726,7 +1754,7 @@ with sync_playwright() as p:
         pg.evaluate(f"A.rotForm('{RT}')"); pg.wait_for_timeout(250); pg.select_option('#f_rotm', 'fijo'); pg.evaluate(f"A.rotSave('{RT}')"); pg.wait_for_timeout(250)
         t = S(pg)['tasks'][RT]; check('rot' not in t and t['owner'] == 'gonzalo', 'v1.31.0: no dejó de alternar')
         d0 = json.loads(json.dumps(S(pg))); d0['tasks'][RT] = V7['tasks'][RT]; d0['log'] = V7['log']
-        check(d0 == V7, 'v1.31.0: los turnos tocaron otros datos')
+        check(d0 == M8(V7), 'v1.31.0: los turnos tocaron otros datos')
         ctx.close()
 
     # ---- v1.32.0: reasignación por guardia (ítem 49, sin migración) ----
@@ -1736,7 +1764,7 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(f'[v1.32.0] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.32.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
-        check(S(pg) == V7, 'v1.32.0: al abrir cambió o perdió datos')
+        check(S(pg) == M8(V7), 'v1.32.0: al abrir cambió o perdió datos')
         r = pg.evaluate("""(() => { const R = Date, o = {}; const g = (y, m, d) => gGuardiaDay(new R(y, m, d, 12));
           o.dias = [g(2026,10,23), g(2026,10,24), g(2026,10,25), g(2026,10,26), g(2026,10,27), g(2026,10,28), g(2026,10,29)];
           S.weeks['w-2026-11-23'] = {id:'w-2026-11-23', tueNight:true, office:[4], over:{}}; o.martesNoche = g(2026,10,24); delete S.weeks['w-2026-11-23']; return o; })()""")
@@ -1768,10 +1796,10 @@ with sync_playwright() as p:
         # devolver
         pg.evaluate("A.favorPay()"); pg.wait_for_timeout(250); check(S(pg)['checks']['favor']['n'] == 0, 'v1.32.0: no devolvió')
         pg.evaluate("A.favorPay()"); pg.wait_for_timeout(250); check(S(pg)['checks']['favor']['n'] == 0, 'v1.32.0: la deuda quedó negativa')
-        pg.evaluate("A.go('hoy'); render()"); pg.wait_for_timeout(250); check('cubrió' not in pg.locator('body').inner_text().split('Últimos movimientos')[0], 'v1.32.0: Hoy sigue mostrando la deuda')
+        pg.evaluate("A.go('hoy'); render()"); pg.wait_for_timeout(250); check('cubrió' not in pg.locator('body').inner_text().split('Lo que se hizo hoy')[0], 'v1.32.0: Hoy sigue mostrando la deuda')
         pg.evaluate("globalThis.Date = window.__R")
         d0 = json.loads(json.dumps(S(pg))); d0['checks'].pop('favor', None); d0['tasks'][RT] = V7['tasks'][RT]; d0['log'] = V7['log']
-        check(d0 == V7, 'v1.32.0: la guardia tocó otros datos')
+        check(d0 == M8(V7), 'v1.32.0: la guardia tocó otros datos')
         ctx.close()
 
     # ---- v1.33.0: marca (camión con cerebro) por toda la app ----
@@ -1819,7 +1847,7 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(f'[v1.34.0] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.34.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
-        check(S(pg) == V7, 'v1.34.0: al abrir cambió o perdió datos')
+        check(S(pg) == M8(V7), 'v1.34.0: al abrir cambió o perdió datos')
         RT = next(k for k, v in V7['tasks'].items() if v.get('kind') == 'rec' and not v.get('last'))
         rname = V7['tasks'][RT]['name']; nmsg = len(V7['msgs'])
         pg.evaluate("A.go('casa'); render()"); pg.wait_for_timeout(250)
@@ -1837,7 +1865,7 @@ with sync_playwright() as p:
         check('pedida por Gonzalo' in pg.locator('body').inner_text(), 'v1.34.0: Casa no muestra el pedido')
         pg.screenshot(path=f'/tmp/cm-v1340-casa-{scheme}.png', full_page=True); width_ok(pg, 'v1.34.0 casa')
         pg.evaluate("me = 'dani'; A.go('hoy'); render()"); pg.wait_for_timeout(300)
-        check('pedida por Gonzalo' in pg.locator('body').inner_text().split('Últimos movimientos')[0], 'v1.34.0: Hoy no muestra el pedido a Dani')
+        check('pedida por Gonzalo' in pg.locator('body').inner_text().split('Lo que se hizo hoy')[0], 'v1.34.0: Hoy no muestra el pedido a Dani')
         pg.screenshot(path=f'/tmp/cm-v1340-hoy-{scheme}.png', full_page=True); width_ok(pg, 'v1.34.0 hoy')
         # Dani la hace → se limpia el pedido
         pg.evaluate(f"A.recDone('{RT}')"); pg.wait_for_timeout(250); pg.evaluate("me = 'gonzalo'")
@@ -1852,7 +1880,7 @@ with sync_playwright() as p:
         # tarea con turnos: se deja de alternar; tarea de una vez
         pg.evaluate(f"S.tasks['{RT}'].rot = {{a:'gonzalo', b:'dani', ref:dk(mondayOf())}}; render(); A.askSend('{RT}')") if False else None
         d0 = json.loads(json.dumps(S(pg))); d0['log'] = V7['log']; d0['msgs'] = V7['msgs']
-        check(d0 == V7, 'v1.34.0: el pedido tocó otros datos')
+        check(d0 == M8(V7), 'v1.34.0: el pedido tocó otros datos')
         ctx.close()
 
     # ---- v1.35.0: limonero con calendario estacional (ítem 51, sin migración) ----
@@ -1861,7 +1889,7 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(f'[v1.35.0] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.35.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
-        check(S(pg) == V7, 'v1.35.0: al abrir cambió o perdió datos')
+        check(S(pg) == M8(V7), 'v1.35.0: al abrir cambió o perdió datos')
         pg.evaluate("S.tasks.t_riego = {id:'t_riego', kind:'rec', name:'Regar el limonero', icon:'🍋', owner:'gonzalo', every:3, last:null, ord:4, grp:'otra'}; A.go('casa'); render()"); pg.wait_for_timeout(250)
         check(pg.locator('#limonero').count() == 1, 'v1.35.0: falta la tarjeta del limonero en Casa')
         pg.evaluate("document.querySelector('#limonero').open = true"); pg.wait_for_timeout(200)
@@ -1885,7 +1913,7 @@ with sync_playwright() as p:
         pg.evaluate("limSync()"); pg.wait_for_timeout(100)
         check(S(pg)['tasks']['t_riego']['every'] == 5, 'v1.35.0: limSync pisó una edición manual')
         d0 = json.loads(json.dumps(S(pg))); del d0['tasks']['t_riego']; d0['log'] = V7['log']
-        e0 = json.loads(json.dumps(V7)); e0['log'] = V7['log']
+        e0 = M8(V7); e0['log'] = V7['log']
         check(d0 == e0, 'v1.35.0: tocó otros datos')
         check(pg.evaluate("document.documentElement.scrollWidth") == 390, f'v1.35.0: scroll horizontal tras usar ({scheme})')
         ctx.close()
@@ -1896,10 +1924,10 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(f'[v1.36.0] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.36.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
-        check(S(pg) == V7, 'v1.36.0: al abrir cambió o perdió datos')
-        check(pg.evaluate("SCHEMA") == 7, 'v1.36.0: no debería haber migración nueva')
+        check(S(pg) == M8(V7), 'v1.36.0: al abrir cambió o perdió datos')
+        check(pg.evaluate("SCHEMA") == 8, 'v1.36.0: no debería haber migración nueva')
         pg.evaluate("A.go('casa'); render()"); pg.wait_for_timeout(250)
-        check(pg.locator('#mant').count() == 1 and pg.locator('#mant >> text=Sumar las sugeridas').count() == 1, 'v1.36.0: falta la sección vacía con su botón')
+        check(pg.locator('#mant').count() == 1 and pg.locator('#mant >> text=Sumar estas 4').count() == 1, 'v1.36.0: falta la sección vacía con su botón')
         pg.evaluate("A.mantAdd()"); pg.wait_for_timeout(300)
         T = S(pg)['tasks']
         got = {k: (v['every'], v['grp'], v['kind']) for k, v in T.items() if k.startswith('t_mant_')}
@@ -1915,14 +1943,14 @@ with sync_playwright() as p:
         pg.evaluate("A.go('hoy'); render()"); pg.wait_for_timeout(250)
         hoyt = pg.evaluate("todoList().map(x => x.html).join('|')"); check('matafuego' in hoyt and 'aire acondicionado' in hoyt and 'filtro del lavavajillas' not in hoyt, 'v1.36.0: Hoy no muestra lo que toca')
         pg.evaluate("delete S.tasks.t_mant_sarro; A.go('casa'); render()"); pg.wait_for_timeout(200)
-        check(pg.locator('#mant >> text=Sumar las que faltan').count() == 1, 'v1.36.0: falta «Sumar las que faltan»')
+        check(pg.locator('#mant >> text=Sumar esta').count() == 1, 'v1.36.0: falta «Sumar esta»')
         pg.evaluate("A.mantAdd()"); pg.wait_for_timeout(200)
         check('t_mant_sarro' in S(pg)['tasks'] and S(pg)['tasks']['t_mant_filtro']['last'], 'v1.36.0: repuso mal o pisó el registro')
         pg.evaluate("A.taskForm('rec','mant')"); pg.wait_for_timeout(250)
         check(pg.evaluate("document.getElementById('f_grp').value") == 'mant', 'v1.36.0: el alta no preelige Mantenimiento')
         pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
         d0 = json.loads(json.dumps(S(pg))); [d0['tasks'].pop(k) for k in [k for k in d0['tasks'] if k.startswith('t_mant_')]]; d0['log'] = V7['log']
-        check(d0 == V7, 'v1.36.0: tocó otros datos')
+        check(d0 == M8(V7), 'v1.36.0: tocó otros datos')
         check(pg.evaluate("document.documentElement.scrollWidth") == 390, f'v1.36.0: scroll horizontal tras usar ({scheme})')
         ctx.close()
 
@@ -1932,8 +1960,8 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(f'[v1.37.0] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.37.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
-        check(S(pg) == V7, 'v1.37.0: al abrir cambió o perdió datos')
-        check(pg.evaluate("SCHEMA") == 7, 'v1.37.0: no debería haber migración nueva')
+        check(S(pg) == M8(V7), 'v1.37.0: al abrir cambió o perdió datos')
+        check(pg.evaluate("SCHEMA") == 8, 'v1.37.0: no debería haber migración nueva')
         pg.evaluate("A.go('casa'); render()"); pg.wait_for_timeout(250)
         check(pg.locator('#venc').count() == 1 and pg.locator('#venc >> text=Nuevo vencimiento').count() == 1, 'v1.37.0: falta la sección vacía')
         pg.evaluate("A.vencForm()"); pg.wait_for_timeout(250)
@@ -1961,7 +1989,7 @@ with sync_playwright() as p:
         pg.evaluate("A.vencDel('t_v2')"); pg.wait_for_timeout(250); pg.click('#toast >> text=Deshacer'); pg.wait_for_timeout(250)
         check('t_v2' in S(pg)['tasks'], 'v1.37.0: deshacer borrar falló')
         d0 = json.loads(json.dumps(S(pg))); [d0['tasks'].pop(k) for k in ['t_v1', 't_v2']]; d0['log'] = V7['log']
-        check(d0 == V7, 'v1.37.0: tocó otros datos')
+        check(d0 == M8(V7), 'v1.37.0: tocó otros datos')
         check(pg.evaluate("document.documentElement.scrollWidth") == 390, f'v1.37.0: scroll horizontal ({scheme})')
         ctx.close()
 
@@ -1971,8 +1999,8 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(f'[v1.38.0] JS: {e}'))
         pg.on('console', lambda m: errs.append(f'[v1.38.0] consola: {m.text}') if m.type == 'error' else None)
         pg.goto(URL); pg.wait_for_timeout(1500)
-        check(S(pg) == V7, 'v1.38.0: al abrir cambió o perdió datos')
-        check(pg.evaluate("SCHEMA") == 7, 'v1.38.0: no debería haber migración nueva')
+        check(S(pg) == M8(V7), 'v1.38.0: al abrir cambió o perdió datos')
+        check(pg.evaluate("SCHEMA") == 8, 'v1.38.0: no debería haber migración nueva')
         pg.evaluate("A.go('casa'); render()"); pg.wait_for_timeout(250)
         check(pg.locator('#noche').count() == 1 and pg.locator('#noche input[type=checkbox]').count() == 7, 'v1.38.0: falta la tarjeta con 7 pasos')
         check(pg.locator('#noche >> text=0/7 hechos hoy').count() == 1, 'v1.38.0: no arranca en 0/7')
@@ -1985,7 +2013,7 @@ with sync_playwright() as p:
         check(S(pg)['checks']['noche']['done'] == {}, 'v1.38.0: destildar no limpió')
         # Hoy: a las 20 h aparece, a las 10 h no
         t20 = pg.evaluate("todoList(new Date(2026, 11, 3, 21, 0)).map(x => x.html).join('|')"); t10 = pg.evaluate("todoList(new Date(2026, 11, 3, 10, 0)).map(x => x.html).join('|')")
-        check('Rutina nocturna 0/7' in t20 and 'Rutina nocturna' not in t10, f'v1.38.0: aviso en Hoy mal {t20[:120]}')
+        check('Rutina de la noche' in t20 and '0 de 7 pasos' in t20 and 'Rutina de la noche' not in t10, f'v1.38.0: aviso en Hoy mal {t20[:120]}')
         # editar
         pg.evaluate("A.nocheEdit()"); pg.wait_for_timeout(250)
         pg.evaluate("document.getElementById('f_noche').value = 'Cargar el celular\\nApagar luces'"); pg.click('#sheet >> text=Guardar'); pg.wait_for_timeout(300)
@@ -2005,7 +2033,7 @@ with sync_playwright() as p:
         pg.evaluate("A.nocheEdit()"); pg.wait_for_timeout(250); pg.evaluate("document.getElementById('f_noche').value = ''"); pg.click('#sheet >> text=Guardar'); pg.wait_for_timeout(300)
         check('list' not in S(pg)['checks']['noche'] and pg.evaluate("noc().list.length") == 7, 'v1.38.0: vacío no volvió a las sugeridas')
         d0 = json.loads(json.dumps(S(pg))); d0['checks'].pop('noche'); d0['log'] = V7['log']
-        check(d0 == V7, 'v1.38.0: tocó otros datos')
+        check(d0 == M8(V7), 'v1.38.0: tocó otros datos')
         check(pg.evaluate("document.documentElement.scrollWidth") == 390, f'v1.38.0: scroll horizontal ({scheme})')
         ctx.close()
 
@@ -2026,14 +2054,14 @@ with sync_playwright() as p:
         pg.evaluate("A.recDone('t_orden')"); pg.wait_for_timeout(300)
         check('for' not in S(pg)['tasks']['t_orden']['hist'][-1], 'v1.39.0: tarea de los dos marcada como ayuda')
         pg.evaluate("A.go('hoy'); window.scrollTo(0,0)"); pg.wait_for_timeout(900)
-        hh = pg.locator('#hechoHoy'); check(hh.count() == 1 and 'Regar el limonero' in hh.inner_text() and 'le dio una mano a Gonzalo' in hh.inner_text(), 'v1.39.0: falta «Hecho hoy» con la ayuda')
+        hh = pg.locator('#teToca .item.todo.done:has-text("Regar el limonero")'); check(hh.count() == 1 and 'le dio una mano a Gonzalo' in hh.inner_text() and hh.locator('input[type=checkbox]:checked').count() == 1, 'v1.39.0/v1.44.0: lo hecho hoy no queda tildado con la ayuda')
         hero = pg.locator('#heroCard').inner_text(); check('hecha' in hero and 'mano de ayuda' in hero, f'v1.39.0: la escena no muestra el reparto {hero[:200]}')
         check(pg.locator('#heroCard .hbar').count() == 1, 'v1.39.0: falta la barra del reparto')
         pg.screenshot(path=f'/tmp/cm-v1390-hoy-{scheme}.png', full_page=True); width_ok(pg, 'v1.39.0 hoy')
         # «La hago yo» en lo de los demás
         pg.evaluate("me = 'daniela'; render()"); pg.wait_for_timeout(200)
         pg.evaluate("me = 'gonzalo'; S.tasks.t_hab.owner = 'dani'; S.tasks.t_hab.last = 0; render()"); pg.wait_for_timeout(300)
-        check(pg.locator('main button:has-text("La hago yo")').count() >= 1, 'v1.39.0: falta «La hago yo» en lo de los demás')
+        check(pg.locator('main input[type=checkbox][aria-label^="La hago yo"]').count() >= 1, 'v1.39.0: falta «La hago yo» en lo de los demás')
         # cambiar quién la hizo y desmarcar
         i = len(S(pg)['tasks']['t_orden']['hist']) - 1
         pg.evaluate(f"A.whoDid('t_orden', {i})"); pg.wait_for_timeout(250)
@@ -2080,7 +2108,7 @@ with sync_playwright() as p:
         pg.on('console', lambda m: m.type == 'error' and errs.append(f'[v1.40 {scheme}] consola: {m.text}'))
         pg.goto(URL); pg.wait_for_timeout(300); pg.evaluate("localStorage.setItem('cm_seen', VERSION)"); pg.reload(); pg.wait_for_timeout(1800)
         D0 = S(pg); check('dfijas' not in D0['checks'] and 'dcook' not in D0['checks'], 'v1.40.0: creó documentos sin que se pidan')
-        pg.evaluate("A.go('casa')"); pg.wait_for_timeout(400)
+        pg.evaluate("A.go('casa'); A.ctab('daniela')"); pg.wait_for_timeout(400)
         check(pg.locator('#dFijas').count() == 1 and pg.locator('#dCocino').count() == 1, 'v1.40.0: faltan las tarjetas')
         pg.fill('#in_fija', 'Cambiar las sábanas'); pg.click('#dFijas button[aria-label="Agregar indicación fija"]'); pg.wait_for_timeout(300)
         pg.select_option('#in_fijak', 'comida'); pg.fill('#in_fija', 'Tarta de verduras'); pg.press('#in_fija', 'Enter'); pg.wait_for_timeout(300)

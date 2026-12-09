@@ -1,4 +1,4 @@
-const CACHE = 'carga-mental-v1.43.0';
+const CACHE = 'carga-mental-v1.44.0';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'cover.jpg', 'logo-camion.png', 'icon-maskable-512.png', 'fonts/poppins-regular.woff', 'fonts/poppins-medium.woff', 'fonts/poppins-bold.woff'];
 
 self.addEventListener('install', e => {
@@ -18,6 +18,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   // Firestore/Auth traffic: never cache
   if (url.hostname.includes('googleapis.com') || url.hostname.includes('firebaseio')) return;
+  // Clima (Open-Meteo): siempre de la red, nunca guardado
+  if (url.hostname.includes('open-meteo.com')) return;
   // App shell + Firebase SDK scripts: stale-while-revalidate
   e.respondWith(
     caches.open(CACHE).then(async c => {
