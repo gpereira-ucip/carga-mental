@@ -1,5 +1,16 @@
 # Novedades de Carga Mental
 
+## v1.46.0 — 2026-12-10
+- Pedido de Gonzalo (10/12): «que quede para mostrársela a mi esposa, como una app de tienda: tipografía bien, botones bien».
+- Sistema de diseño (capa final de CSS): escala tipográfica corta en Poppins (24 / 16 / 15 / 13,5 / 12,5), títulos 650 con tracking negativo, nombres de renglón en 500; botones rectangulares redondeados (12 px) con tres niveles: principal azul marino (48 px), secundario celeste y fantasma con borde (todos de 44 px o más); chips y filtros siguen redondos; tarjetas de 20 px con borde fino y sombra muy suave; renglones de 56 px; casillas propias de 24 px con tilde animado (verde cuando ya está hecho); campos con foco azul; barra inferior translúcida con desenfoque; hojas con esquinas de 24 px; foco visible en todo.
+- Compras: un solo botón «⋯» por producto (`A.itemMenu`) con «Lo traigo yo / Ya no lo traigo / Cambiar quién lo trae», «No había», «Editar» y «Sacar de la lista». Botones de cada negocio a lo ancho; el secundario, con borde.
+- Hoy: lo que se abre tocando (mochila, compras, ropa) tiene un círculo punteado en lugar de casilla; «Hoy en casa» dice «Lo lleva Gonzalo a las 8:00 · lo busca Gonzalo a las 16:20» sin avatares en el medio.
+- Organizar la casa: botón redondo «←» para volver a Hoy, título en una línea, las tres partes sin subtítulo para que entren; acciones de cada tarea (Subtareas, Posponer, Turnos, Pedile) como texto discreto en un renglón; «Hecho» pasa a «✓ Lo hice» también ahí.
+- Gasto del mes y semana de Comidas: flechas redondas.
+- Bienvenida: «Te damos la bienvenida», qué es la app en una frase y «¿Quién usa este teléfono?» con tarjetas grandes (Papá, Mamá, Ayuda en la casa).
+- Sin cambios de datos.
+- Esta versión se armó sobre la v1.45.0 de la tarea diaria (ítem 59): se dejó su pronóstico (`wxAdvice`) y se descartó el duplicado (`wxManana`).
+
 ## v1.45.0 — 2026-12-10
 - Ítem 59 del plan: ropa de mañana según el pronóstico. La tarjeta «Ropa de mañana» de Hoy y «Ropa de la semana» de Joaco suman una línea con el clima de mañana (mínima, máxima y probabilidad de lluvia) y qué llevar: campera de abrigo (mínima de 10° o menos), buzo o campera finita (mínima de 15° o menos, o máxima de 18° o menos), ropa fresca y gorra (máxima de 27° o más), piloto o paraguas (lluvia de 50% o más); si nada aplica, «No hace falta abrigo extra».
 - Fuente: Open-Meteo (api.open-meteo.com, gratis y sin clave), el mismo pedido del clima de Hoy ahora con `forecast_days=2`; el pronóstico de mañana se guarda en `cm_wx.tm` (caché de 1 hora). Sin conexión, sin datos o con datos rotos, la línea no aparece. Si la caché de v1.44.0 no trae `tm`, se vuelve a pedir.

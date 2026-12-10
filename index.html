@@ -640,6 +640,111 @@ button.golink{display:flex;align-items:center;gap:12px;width:100%;text-align:lef
 .gl-i{font-size:24px;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:var(--pri2);flex:none}
 .gl-t{display:flex;flex-direction:column;flex:1;min-width:0}
 .gl-t b{font-weight:650}.gl-t small{color:var(--mut);font-size:var(--fs-xs)}
+
+/* ================= v1.45.0 · Sistema de diseño «de tienda» =================
+   Una sola voz: Poppins con escala corta, botones rectangulares redondeados (no píldoras) salvo chips,
+   tarjetas planas con borde fino, casillas propias y barra inferior translúcida.
+   El acento cálido es solo el rosa del cerebro; todo lo demás, azul marino y grises fríos. */
+:root{--fs-xs:12px;--fs-sm:13.5px;--fs-md:15px;--fs-lg:17px;--rad-b:12px;--rad-c:20px;
+  --bg:#eef2f7;--line:#e2e8f0;--line2:#d0d9e4;--mut:#5b6878;--ink:#16202b;
+  --e1:0 1px 1px rgba(16,32,52,.04),0 4px 14px -8px rgba(16,32,52,.18)}
+:root[data-theme="dark"]{--line:#243040;--line2:#33435a;--e1:0 1px 0 rgba(0,0,0,.4)}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--line:#243040;--line2:#33435a;--e1:0 1px 0 rgba(0,0,0,.4)} }
+body{font-size:var(--fs-md);line-height:1.45;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-feature-settings:"tnum" 0}
+main{padding-bottom:120px}
+/* Títulos */
+main > h2:first-child,h2.greet,.h2row h2{font-size:24px;font-weight:650;letter-spacing:-.022em;line-height:1.15}
+main > h2:first-child + .muted{font-size:var(--fs-sm);color:var(--mut)}
+.card > h3,.card .row > h3,details.acuerdos .ah{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.muted,.sub{color:var(--mut)}
+.sub{font-size:13px;line-height:1.45}
+/* Tarjetas */
+.card{border-radius:var(--rad-c);border:1px solid var(--line);box-shadow:var(--e1);padding:16px 16px 14px;margin-bottom:12px}
+.card.hero{border:0}
+/* Renglones */
+.item{min-height:56px;padding:8px 0;gap:12px;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item .t{font-size:var(--fs-md);line-height:1.35}
+.item .t > div:first-child,.item .t > b{font-weight:500}
+.item .meta,.meta{font-size:12.5px;color:var(--mut);line-height:1.4}
+/* Botones: rectángulos redondeados, una jerarquía clara */
+.btns{gap:8px;flex-wrap:wrap}
+.btns button,button.b,button.b.sm{border-radius:var(--rad-b);min-height:44px;font-size:var(--fs-sm);font-weight:600;letter-spacing:-.003em;padding:0 16px;border:1px solid transparent;background:var(--pri2);color:var(--pri-tx);box-shadow:none;transition:background-color .15s,transform .1s}
+.btns button:active,button.b:active{transform:scale(.98)}
+button.pri,.btns button.pri,button.b.pri{background:var(--pri);color:var(--pri-on);border-color:var(--pri);min-height:48px;font-size:var(--fs-md);box-shadow:0 6px 16px -10px rgba(36,71,107,.9)}
+button.b.ghost,.btns button.ghost{background:transparent;border-color:var(--line2);color:var(--ink);font-weight:500}
+button.b.ok{background:var(--okbg);color:var(--ok)}
+button.b.ok::before{content:none}
+button.b.x{border-radius:50%}
+button.b.more{width:44px;padding:0;background:transparent;border-color:transparent;color:var(--mut);font-size:22px;font-weight:700;line-height:1;flex:none}
+button.b.more:hover{background:var(--pri2);color:var(--pri-tx)}
+.btns button:focus-visible,button.b:focus-visible,.seg button:focus-visible,nav button:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 55%,transparent);outline-offset:2px}
+/* Chips (filtros de negocio, días): siguen redondos */
+.chips button,.chip,.pp,.filt button{border-radius:999px}
+/* Casillas propias */
+.chk input[type=checkbox],input[type=checkbox]{appearance:none;-webkit-appearance:none;width:24px;height:24px;margin:0;border-radius:8px;border:2px solid color-mix(in srgb,var(--pri-tx) 42%,var(--card));background:var(--card);display:grid;place-items:center;cursor:pointer;transition:background-color .15s,border-color .15s}
+input[type=checkbox]::after{content:'';width:6px;height:11px;border:solid #fff;border-width:0 2.6px 2.6px 0;transform:translateY(-1px) rotate(45deg) scale(0);transition:transform .15s}
+input[type=checkbox]:checked{background:var(--pri);border-color:var(--pri)}
+input[type=checkbox]:checked::after{transform:translateY(-1px) rotate(45deg) scale(1)}
+.item.todo.done input[type=checkbox]:checked,.habl .inlist input[type=checkbox]:checked{background:var(--ok);border-color:var(--ok)}
+:root[data-theme="dark"] .item.todo.done input[type=checkbox]:checked{background:#3f8f52;border-color:#3f8f52}
+input[type=checkbox]:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 55%,transparent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){input[type=checkbox],input[type=checkbox]::after{transition:none}}
+/* Lo que se abre tocando (mochila, compras): círculo punteado en lugar del puntito */
+.tdot::before{width:20px;height:20px;border-radius:50%;background:transparent;border:2px dashed color-mix(in srgb,var(--pri-tx) 38%,var(--card));opacity:1}
+/* Campos */
+input[type=text],input[type=search],input[type=number],input[type=date],input[type=time],textarea,select{border-radius:var(--rad-b);border:1px solid var(--line2);background:var(--field);color:var(--ink);font:inherit;font-size:var(--fs-md)}
+input[type=text]:focus,input[type=search]:focus,textarea:focus,select:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 22%,transparent)}
+/* Barra inferior translúcida */
+nav{background:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border-top:1px solid var(--line);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px -18px rgba(16,32,52,.35)}
+nav button{font-size:11.5px;font-weight:500;letter-spacing:.005em}
+nav button.on{font-weight:650}
+nav button.on .nic{background:var(--pri2);border-radius:16px}
+/* Segmentos (Compras, Casa) */
+.seg button{border-radius:16px;border:1px solid var(--line2);box-shadow:none}
+.seg button.on{box-shadow:0 8px 18px -12px rgba(36,71,107,.9)}
+/* Hojas */
+#sheetbox{border-radius:24px 24px 0 0}
+#sheetbox h3{font-size:18px;font-weight:650;letter-spacing:-.015em}
+/* Encabezado */
+.brand b,.brand > span:first-child{letter-spacing:-.01em}
+/* Toast */
+#toast{border-radius:14px;font-size:var(--fs-sm);font-weight:500}
+/* Etiquetas */
+.tag{border-radius:8px;font-weight:600;font-size:11.5px;padding:2px 8px}
+
+/* v1.45.0: retoques por pantalla */
+.subs button.b.sublink{background:transparent;border:0;color:var(--mut);font-size:12.5px;font-weight:500;padding:0 9px;min-height:44px;border-radius:10px}
+.subs button.b.sublink:hover{background:var(--pri2);color:var(--pri-tx)}
+.subs{flex-wrap:wrap;margin:0 0 0 -9px}
+.h2row.back{justify-content:flex-start;gap:10px}
+button.b.back{width:44px;padding:0;border-radius:50%;background:var(--card);border:1px solid var(--line2);color:var(--pri-tx);font-size:20px;flex:none}
+.seg3 button small{display:none}
+.seg3 button{min-height:52px;justify-content:center;align-items:center}
+.seg3 button b{font-size:var(--fs-sm);white-space:nowrap}
+.spend .nav{display:flex;align-items:center;gap:8px}
+.spend .nav h3{flex:1;text-align:center;margin:0}
+.spend .nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:var(--card);color:var(--pri-tx);font-size:22px;line-height:1;display:grid;place-items:center;padding:0}
+.spend .nav button:disabled{opacity:.35}
+#menu .row > button.b{width:44px;padding:0;border-radius:50%;background:var(--card);border-color:var(--line2);font-size:14px}
+#menu .row > h3{flex:1;text-align:center;margin:0}
+section.card .btns button{flex:1 1 auto}
+section.card .btns button:not(.pri){background:var(--card);border-color:var(--line2);color:var(--ink);font-weight:500}
+
+.wxm{margin:6px 0 0;font-size:12.5px;color:var(--pri-tx)}
+.wxm b{font-weight:600}
+.subs{justify-content:space-between;margin:0 -4px}
+.subs button.b.sublink{padding:0 6px;font-size:12px}
+
+.wq{margin:14px 0 6px;font-weight:600;font-size:var(--fs-md)}
+button.b.who-in{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0;text-align:left;min-height:60px;padding:0 14px;background:var(--card);border:1px solid var(--line2);color:var(--ink);border-radius:16px}
+button.b.who-in span{display:flex;flex-direction:column;flex:1;line-height:1.25}
+button.b.who-in b{font-size:var(--fs-md);font-weight:600}
+button.b.who-in small{color:var(--mut);font-weight:400;font-size:12.5px}
+button.b.who-in .av{width:36px;height:36px;font-size:14px}
+
+.tdot{margin:-8px -10px}
+.hero .hhelp{color:#ffe3e8;opacity:1;font-weight:500}
 @media (prefers-reduced-motion:reduce){.hero .heroart *{animation:none!important}}
 </style>
 </head>
@@ -675,10 +780,11 @@ const VENC = [
   {n:'Luz', i:'💡', r:1}, {n:'Gas', i:'🔥', r:1}, {n:'Internet y cable', i:'📶', r:1}
 ];
 const VREP = {0:'Una sola vez', 1:'Cada mes', 2:'Cada 2 meses', 3:'Cada 3 meses', 6:'Cada 6 meses', 12:'Cada año'};
-const VERSION = '1.45.0';
+const VERSION = '1.46.0';
 const SCHEMA = 8; // versión de la estructura de datos guardados (ver MIGRATIONS)
 /* Novedades: la primera es la versión actual. "hechas" = ítems del plan de 100 tildados hasta esa versión. */
 const NEWS = [
+  {v:'1.46.0', d:'2026-12-10', hechas:59, items:['Diseño renovado de punta a punta: letra más prolija, botones del mismo estilo en toda la app, tarjetas más limpias, casillas propias que se tildan con una animación suave y la barra de abajo translúcida.','Compras más simple: cada producto tiene un solo botón «⋯» con «Lo traigo yo», «No había», «Editar» y «Sacar de la lista», en lugar de tres botones por renglón.','Organizar la casa: botón para volver a Hoy y las tres partes en un solo renglón. Las acciones de cada tarea entran en una línea.','Pantalla de bienvenida nueva para cuando Dani la instale.']},
   {v:'1.45.0', d:'2026-12-10', hechas:59, items:['Ropa según el pronóstico (ítem 59): la tarjeta «Ropa de mañana» de Hoy y «Ropa de la semana» de Joaco suman una línea con el clima de mañana (mínima, máxima y lluvia) y qué llevar: campera de abrigo, buzo o campera finita, ropa fresca y gorra, piloto o paraguas, o «No hace falta abrigo extra».','Usa Open-Meteo (gratis, sin clave) con los mismos datos del clima de Hoy; si no hay conexión o todavía no se bajó el pronóstico, la línea no aparece. Los límites de temperatura son un criterio general de abrigo, pendientes de revisión de Gonzalo.']},
   {v:'1.44.0', d:'2026-12-09', hechas:58, items:['Pedido de Gonzalo: con carga pesada el cerebro ya no tiene cara de miedo sino de enojo: cejas fruncidas, ojos entrecerrados, boca para abajo, una vena roja y humito saliendo de la cabeza.','El saludo de Hoy cambia según la hora («Buen día», «Buenas tardes», «Buenas noches»), la manito saluda con color de piel en vez de amarillo y la fecha sale completa (por ejemplo, «Miércoles 9 de diciembre»). Al lado aparece el clima del día en Belgrano–Núñez (temperatura, máxima y mínima) y, si hay 50% o más de lluvia, el aviso de llevar paraguas.','El encabezado ahora es claro: el logo del camión se funde con el fondo, con un reborde suave.','Se fue la línea «Por ahora solo en este teléfono». Mientras los teléfonos no estén conectados, al final de Hoy hay una tarjeta que explica para qué sirve conectarlos y cómo.','«Te toca» más claro: el botón dice «Lo hice» (antes decía «Hecho» y parecía que ya estaba hecha), y en lugar de las letras G y D dice «con Dani» cuando la tarea es de los dos. En «Lo de los demás» dice a quién le toca.','La mochila de Joaco ya no dice «0/7»: dice «Preparar la mochila de Joaco · 7 cosas para guardar» y, a medida que se avanza, «3 de 7 cosas listas». Lo mismo con la rutina de la noche.','«Te toca hoy» es una lista con tildes: tildás lo que hiciste y queda tildado hasta mañana, con quién lo hizo y a qué hora. Si te equivocaste, la destildás. Ya no aparece «hace X días» en la pantalla principal: eso queda en el historial de cada tarea.','Lo de los demás también se tilda: si hacés algo que le tocaba a otro, queda anotado que le diste una mano.','El limonero ahora se riega todos los días.','Al final de Hoy, «Lo que se hizo hoy»: solo lo de hoy, con hora (por ejemplo, «🛒 Gonzalo compró 4 productos de Verdulería · 10:30»). Lo de otros días queda en «Ver días anteriores». Se sacaron los anillos de Compras, Tareas y Mochila, que no se entendían.','Compras en dos partes, con dos botones grandes arriba: «🛒 Qué falta» es la lista para comprar (tildás lo que compraste y se va) y «📋 Habituales» es la ayuda memoria de lo de siempre de cada negocio (tildás lo que se está por acabar y pasa a «Qué falta»). Los negocios sin nada para comprar quedan en un renglón al final. En «Habituales», lo que ya está en «Qué falta» aparece tildado y en verde; si lo destildás, sale de la lista.','Casa: «Quién se encarga de qué» ya estaba acordado, así que ahora es «🤝 Acuerdos de la casa», plegado al final de la pestaña. Y la barra de abajo ya no muestra números en Casa ni en Joaco.','Las tareas diarias con pasos (la ropa, la ropa de Joaco) también aparecen en «Te toca hoy» aunque nadie las haya empezado. «Para hacer una vez» ahora se llama «Cosas sueltas, con fecha» y explica qué va ahí. Mantenimiento dice cuáles son las tareas sugeridas antes de sumarlas. Vencimientos pasó al final, plegado, porque los pagos se llevan en Control Mensual (la app de gastos).','Casa en tres partes, con botones arriba: «🏠 Tareas», «🧹 Daniela» (sus visitas e indicaciones) y «🤝 Más» (cuidados del limonero, vencimientos y acuerdos de la casa). El limonero ya no aparece repetido entre las tareas.','Horario de Joaco: entra a las 8:00 y sale a las 16:20; lunes y martes, a las 17:30 por las actividades extraprogramáticas. Se ve en el horario escolar y en «Hoy en casa». Aviso de que las clases de 2026 terminan el viernes 11/12 y de que para 2027 hay que confirmar los horarios.','Nueva pestaña «Comidas»: el plan de la semana, día por día, con almuerzo y cena, y la lista de «Qué tener disponible». Lo que no hay en casa pasa a Compras con un toque. Los domingos, «Te toca hoy» recuerda planificar la semana, y en Hoy se ve qué se come ese día.','La barra de abajo queda así: Hoy, Compras, Comidas, Joaco y Mensajes. «Casa» ya no está abajo: lo del día aparece en Hoy, y todo lo demás se abre desde Hoy con «Organizar la casa».']},
   {v:'1.43.0', d:'2026-12-09', hechas:58, items:['Mochila según el día: en Joaco, la tarjeta «Mochila y ropa» suma sola lo del horario escolar: «Libros y cuadernos de…» por cada materia del día y la ropa de educación física cuando toca gimnasia. Se arma para hoy hasta las 15 h y, después, para el próximo día de clase (el viernes a la tarde muestra el lunes). Las cosas fijas de siempre quedan como estaban.','Cada cosa del día se tilda con tu nombre y cuenta para el anillo, el aviso de Hoy y el festejo de «mochila lista». Si todavía no cargaron el horario, la mochila se ve igual que antes.']},
@@ -2349,6 +2455,17 @@ const A = {
     pend.forEach(x => { const q = norm(x.t); let it = Object.values(S.items).find(i => norm(i.name) === q); if(it){ if(!needs(it)){ it.state = 'list'; put('items', it, null); } } else { it = newItem(x.t, defStore()); S.items[it.id] = it; put('items', it, null); } ids.push(it.id); x.sent = true; });
     A.menuSave(D, `pasó ${pend.length} cosa${pend.length > 1 ? 's' : ''} de las comidas a Compras`); render(); toast(`${pend.length} ${pend.length > 1 ? 'cosas pasaron' : 'cosa pasó'} a «Qué falta» ✔`);
   },
+  /* v1.45.0: opciones de un producto de la lista (antes eran tres botones por renglón) */
+  itemMenu(id){
+    const i = S.items[id]; if(!i) return; const br = bringer(i);
+    A.open(`<h3>${esc(i.name)}</h3><p class="muted">${esc(S.stores[i.store]?.name || '')}${br ? ` · lo trae ${esc(M[br].n)}` : ''}</p>
+      <div class="opts">
+        <button class="b opt" onclick="A.close(); A.bring('${id}')">${br === me ? '🙅 Ya no lo traigo yo' : br ? `🔁 Cambiar quién lo trae` : '🙋 Lo traigo yo'}</button>
+        <button class="b opt" onclick="A.close(); A.noHabia('${id}')">🚫 No había</button>
+        <button class="b opt" onclick="A.close(); A.itemForm('${id}')">✏️ Editar (cantidad, precio, nota)</button>
+        <button class="b opt del" onclick="A.close(); A.unlist('${id}')">✕ Sacar de la lista</button>
+      </div><div class="btns"><button onclick="A.close()">Cancelar</button></div>`);
+  },
   send(txt){
     const el = $('#chatin'); const text = (txt || el?.value || '').trim(); if(!text) return;
     if(el) el.value = '';
@@ -2526,7 +2643,7 @@ function vHoy(){
     <div class="item"><span>${P('gonzalo')}</span><div class="t meta">${status('gonzalo', now)}</div></div>
     <div class="item"><span>${P('dani')}</span><div class="t meta">${status('dani', now)}</div></div>
     ${(() => { const m = menuHoy(now); return m && (m.a || m.c) ? `<div class="item" onclick="A.go('comidas')" ${KB}><span class="mico" aria-hidden="true">🍲</span><div class="t meta">${m.a ? `Almuerzo: <b>${esc(m.a)}</b>` : ''}${m.a && m.c ? ' · ' : ''}${m.c ? `Cena: <b>${esc(m.c)}</b>` : ''}</div></div>` : ''; })()}
-    ${j && j.fer ? `<div class="item"><span>${P('joaco')}</span><div class="t meta">${/^Vacaciones/.test(j.fer[0]) ? 'De vacaciones: terminaron las clases' : `Feriado (${esc(j.fer[0])}): no hay clases`}</div></div>` : j ? `<div class="item"><span>${P('joaco')}</span><div class="t meta">${`Lo lleva ${P(j.lleva)} a las ${ESCUELA.entra} · lo busca ${P(j.busca)} a las ${escSale(now.getDay())}`}</div></div>${j.warn.length ? `<div class="warnbox">⚠ ${j.warn.join(' · ')}. Cambialo en la pestaña Joaco.</div>` : ''}` : ''}
+    ${j && j.fer ? `<div class="item"><span>${P('joaco')}</span><div class="t meta">${/^Vacaciones/.test(j.fer[0]) ? 'De vacaciones: terminaron las clases' : `Feriado (${esc(j.fer[0])}): no hay clases`}</div></div>` : j ? `<div class="item"><span>${P('joaco')}</span><div class="t meta">${`Lo lleva <b>${esc(pm(j.lleva).n)}</b> a las ${ESCUELA.entra} · lo busca <b>${esc(pm(j.busca).n)}</b> a las ${escSale(now.getDay())}`}</div></div>${j.warn.length ? `<div class="warnbox">⚠ ${j.warn.join(' · ')}. Cambialo en la pestaña Joaco.</div>` : ''}` : ''}
     ${S.checks.daniela?.next === dk() ? `<div class="item"><span>${P('daniela')}</span><div class="t meta">Viene hoy ${esc(S.checks.daniela.hours)}</div></div>` : ''}
   </div>`;
 
@@ -2632,7 +2749,7 @@ function vCompras(){
       ${orderDay(s) !== null ? `<div class="sub ordday">📅 ${esc(orderTxt(s))}${orderIn(s) <= 1 ? ` · <span class="tag w">${orderIn(s) === 0 ? 'hoy toca pedir' : 'mañana toca pedir'}</span>` : ''}</div>` : ''}
       ${F ? soonHtml(its) : ''}
       ${F && totalTxt(estTotal(need)) ? `<div class="total" role="status">${esc(totalTxt(estTotal(need)))}</div>` : ''}
-      ${F && need.length ? byCat(need, i => `<div class="item">${chk(`<input type="checkbox" onchange="A.bought('${i.id}')" aria-label="Comprado: ${esc(i.name)}">`)}${i.photo ? `<img class="pthumb" src="${i.photo}" alt="Foto de ${esc(i.name)}">` : ''}<div class="t" onclick="A.itemForm('${i.id}')" ${KB} aria-label="Editar ${esc(i.name)}"><div>${iname(i)}</div><div class="meta">${i.state === 'list' ? `anotado por ${esc(M[i.by]?.n || '—')}` : `<span class="tag w">toca reponer</span> ${i.last ? 'última ' + ago(i.last) : 'sin compras aún'}`}${i.note ? ' · ' + esc(i.note) : ''}${i.qual ? ' · ⭐ ' + esc(i.qual) : ''}${i.where ? ' · 📍 ' + esc(i.where) : ''}${priceOf(i) ? ' · ' + fmoney(priceOf(i)) : ''}${bringer(i) ? ` · <span class="tag">🙋 Lo trae ${esc(M[bringer(i)].n)}</span>` : ''}${missOf(i) ? ` · <span class="tag w">🚫 ${esc(missTxt(i))}</span>` : ''}</div></div><button class="b sm" onclick="A.bring('${i.id}')" aria-label="${bringer(i) === me ? 'Ya no traigo' : bringer(i) ? 'Cambiar quién trae' : 'Lo traigo yo:'} ${esc(i.name)}">${bringer(i) && bringer(i) === me ? 'Ya no' : bringer(i) ? 'Cambiar' : '🙋 Lo traigo'}</button><button class="b sm" onclick="A.noHabia('${i.id}')" aria-label="No había: ${esc(i.name)}">🚫 No había</button><button class="b sm" onclick="A.unlist('${i.id}')" aria-label="Sacar ${esc(i.name)} de la lista">✕</button></div>`, cats) : F ? empty('compras', 'Nada para comprar', 'La despensa está al día. Si algo se acaba, tildalo en «Habituales».', '', true) : ''}
+      ${F && need.length ? byCat(need, i => `<div class="item">${chk(`<input type="checkbox" onchange="A.bought('${i.id}')" aria-label="Comprado: ${esc(i.name)}">`)}${i.photo ? `<img class="pthumb" src="${i.photo}" alt="Foto de ${esc(i.name)}">` : ''}<div class="t" onclick="A.itemForm('${i.id}')" ${KB} aria-label="Editar ${esc(i.name)}"><div>${iname(i)}</div><div class="meta">${i.state === 'list' ? `anotado por ${esc(M[i.by]?.n || '—')}` : `<span class="tag w">toca reponer</span> ${i.last ? 'última ' + ago(i.last) : 'sin compras aún'}`}${i.note ? ' · ' + esc(i.note) : ''}${i.qual ? ' · ⭐ ' + esc(i.qual) : ''}${i.where ? ' · 📍 ' + esc(i.where) : ''}${priceOf(i) ? ' · ' + fmoney(priceOf(i)) : ''}${bringer(i) ? ` · <span class="tag">🙋 Lo trae ${esc(M[bringer(i)].n)}</span>` : ''}${missOf(i) ? ` · <span class="tag w">🚫 ${esc(missTxt(i))}</span>` : ''}</div></div><button class="b more" onclick="A.itemMenu('${i.id}')" aria-label="Más opciones: ${esc(i.name)}"><span aria-hidden="true">⋯</span></button></div>`, cats) : F ? empty('compras', 'Nada para comprar', 'La despensa está al día. Si algo se acaba, tildalo en «Habituales».', '', true) : ''}
       ${F ? '' : `<div class="habl">${byCat(its, i => needs(i) ? `<div class="item inlist">${chk(`<input type="checkbox" checked onchange="A.unlist('${i.id}')" aria-label="Sacar de «Qué falta»: ${esc(i.name)}">`)}<div class="t" onclick="A.itemForm('${i.id}')" ${KB} aria-label="Editar ${esc(i.name)}"><div>${iname(i)}</div><div class="meta inl">ya está en «Qué falta»</div></div></div>` : `<div class="item">${chk(`<input type="checkbox" onchange="A.need('${i.id}')" aria-label="Se acaba: ${esc(i.name)}">`)}<div class="t" onclick="A.itemForm('${i.id}')" ${KB} aria-label="Editar ${esc(i.name)}"><div>${iname(i)}</div><div class="meta">${soonLeft(i) ? `<span class="tag w">${soonTxt(soonLeft(i))}</span> ` : ''}cada ${dias(i.every)}${isAuto(i) && (learned(i) || {}).days === i.every ? ' <span class="tag">aprendido</span>' : ''} · ${i.last ? 'última ' + ago(i.last) : 'sin compras aún'}${i.lastBy ? ' (' + esc(M[i.lastBy]?.n) + ')' : ''}</div></div></div>`, cats)}</div>`}
       <div class="btns">${F ? `${need.length ? `<button class="pri" onclick="A.shopMode('${s.id}')">🛒 Estoy en el negocio</button>` : ''}<button onclick="A.share('${s.id}')">📲 Mandar lista</button>${need.length > 1 ? `<button onclick="A.boughtAll('${s.id}')">✔ Compré todo</button>` : ''}` : `<button onclick="A.allList('${s.id}')">Pedido habitual</button><button onclick="A.tpls('${s.id}')">📋 Plantillas</button><button onclick="A.orderDay('${s.id}')">📅 Día de pedido</button>${storeUrl(s) ? `<a class="btn" href="${esc(storeUrl(s))}" target="_blank" rel="noopener noreferrer">🌐 Abrir web</a><button onclick="A.storeLink('${s.id}')" aria-label="Cambiar el enlace de ${esc(s.name)}">✎ Enlace</button>` : `<button onclick="A.storeLink('${s.id}')">🔗 Poner web</button>`}<button onclick="A.itemForm(null,'${s.id}')">+ Producto</button>`}</div></section>`;
   });
@@ -2657,12 +2774,12 @@ function vCasa(){
       ${(t.more || []).map((L, li) => { const lc = L.cur || {}, ln = t.steps.findIndex((_, i) => !lc[i]); return `<div class="row" style="margin-top:10px"><div class="sub"><b>Carga ${li + 2}</b></div><button class="b sm" onclick="A.loadDel('${t.id}',${li})" aria-label="Quitar la carga ${li + 2}">Quitar</button></div><div class="steps">${t.steps.map((s, i) => `<button class="${lc[i] ? 'done' : i === ln ? 'next' : ''}${pc(`st:${t.id}:${li}:${i}`)}" aria-pressed="${!!lc[i]}" onclick="A.stepL('${t.id}',${li},${i})">${lc[i] ? '✔ ' : ''}${esc(s)}<small>${lc[i] ? esc(M[lc[i].by]?.n) + ' · ' + ago(lc[i].at) : '&nbsp;'}</small></button>`).join('')}</div>`; }).join('')}
       ${t.id === 't_ropa' ? `<div class="btns"><button onclick="A.loadAdd('${t.id}')">+ Otra carga</button></div>` : ''}
       <div class="sub" style="margin-top:6px">Último ciclo completo: ${t.lastDone ? ago(t.lastDone.at) + ' · ' + [...new Set(t.lastDone.who || [t.lastDone.by])].map(p => M[p]?.n).join(' y ') : 'todavía no'}${t.id.startsWith('t_') && !['t_lava','t_ropa'].includes(t.id) ? ` · <button class="b sm" onclick="A.delTask('${t.id}')" aria-label="Borrar la tarea ${esc(t.name)}">Borrar</button>` : ''}</div></div>`; };
-  const rec = t => `<div class="item${pc('r:' + t.id)}"><div class="t" onclick="A.recForm('${t.id}')" ${KB} aria-label="Editar cuándo se repite ${esc(t.name)}"><div><span class="tic">${t.icon}</span>${esc(t.name)}</div><div class="meta">${recDays(t) ? esc(daysTxt(recDays(t))) : `cada ${t.every} día${t.every > 1 ? 's' : ''}`} · ${t.last ? ago(t.last) + ' (' + esc(M[t.lastBy]?.n || '') + ')' : 'todavía sin hacer'} ${snoozed(t) ? `<span class="tag">pospuesta hasta ${snzTxt(t.snooze)}</span>` : recDue(t) ? '<span class="tag w">toca</span>' : '<span class="tag">al día</span>'}${askOf(t) ? `<span class="ask-note">${askTxt(t)}</span>` : ''}</div></div>${PB(t.owner, `A.cycleTask('${t.id}')`)}<button class="b sm ok" onclick="A.recDone('${t.id}')">Hecho</button>${subsHtml(t)}</div>`;
+  const rec = t => `<div class="item${pc('r:' + t.id)}"><div class="t" onclick="A.recForm('${t.id}')" ${KB} aria-label="Editar cuándo se repite ${esc(t.name)}"><div><span class="tic">${t.icon}</span>${esc(t.name)}</div><div class="meta">${recDays(t) ? esc(daysTxt(recDays(t))) : `cada ${t.every} día${t.every > 1 ? 's' : ''}`} · ${t.last ? ago(t.last) + ' (' + esc(M[t.lastBy]?.n || '') + ')' : 'todavía sin hacer'} ${snoozed(t) ? `<span class="tag">pospuesta hasta ${snzTxt(t.snooze)}</span>` : recDue(t) ? '<span class="tag w">toca</span>' : '<span class="tag">al día</span>'}${askOf(t) ? `<span class="ask-note">${askTxt(t)}</span>` : ''}</div></div>${PB(t.owner, `A.cycleTask('${t.id}')`)}<button class="b sm ok" onclick="A.recDone('${t.id}')">✓ Lo hice</button>${subsHtml(t)}</div>`;
   const all = sorted('tasks'), recOf = g => all.filter(t => t.kind === 'rec' && gp(t) === g);
   h += `<h2>${hic('ciclo')} Tareas diarias</h2>`;
   all.filter(t => t.kind === 'cycle').forEach(t => h += cyc(t));
   const dRec = recOf('diaria'); if(dRec.length) h += `<div class="card">${dRec.map(rec).join('')}</div>`;
-  const once = t => `<div class="item${pc('o:' + t.id)}"><div class="t" onclick="A.onceForm('${t.id}')" ${KB} aria-label="Editar ${esc(t.name)}"><div><span class="tic">${t.icon || '📌'}</span>${esc(t.name)}</div><div class="meta">${t.due ? esc(fdate(t.due)) + ' · ' : ''}${t.done ? 'hecha ' + ago(t.done) + (t.doneBy && M[t.doneBy] ? ' (' + esc(M[t.doneBy].n) + ')' : '') : `<span class="tag${t.due && daysTo(t.due) <= 1 && !snoozed(t) ? ' w' : ''}">${onceTxt(t)}</span>${snoozed(t) ? ` <span class="tag">pospuesta hasta ${snzTxt(t.snooze)}</span>` : ''}${askOf(t) ? `<span class="ask-note">${askTxt(t)}</span>` : ''}`}</div></div>${t.done ? '' : PB(t.owner, `A.cycleTask('${t.id}')`) + `<button class="b sm ok" onclick="A.onceDone('${t.id}')">Hecho</button>`}<button class="b sm x" onclick="A.onceDel('${t.id}')" aria-label="Borrar ${esc(t.name)}">✕</button>${t.done ? '' : subsHtml(t)}</div>`;
+  const once = t => `<div class="item${pc('o:' + t.id)}"><div class="t" onclick="A.onceForm('${t.id}')" ${KB} aria-label="Editar ${esc(t.name)}"><div><span class="tic">${t.icon || '📌'}</span>${esc(t.name)}</div><div class="meta">${t.due ? esc(fdate(t.due)) + ' · ' : ''}${t.done ? 'hecha ' + ago(t.done) + (t.doneBy && M[t.doneBy] ? ' (' + esc(M[t.doneBy].n) + ')' : '') : `<span class="tag${t.due && daysTo(t.due) <= 1 && !snoozed(t) ? ' w' : ''}">${onceTxt(t)}</span>${snoozed(t) ? ` <span class="tag">pospuesta hasta ${snzTxt(t.snooze)}</span>` : ''}${askOf(t) ? `<span class="ask-note">${askTxt(t)}</span>` : ''}`}</div></div>${t.done ? '' : PB(t.owner, `A.cycleTask('${t.id}')`) + `<button class="b sm ok" onclick="A.onceDone('${t.id}')">✓ Lo hice</button>`}<button class="b sm x" onclick="A.onceDel('${t.id}')" aria-label="Borrar ${esc(t.name)}">✕</button>${t.done ? '' : subsHtml(t)}</div>`;
   const onceAll = all.filter(t => t.kind === 'once'), oOpen = onceAll.filter(t => !t.done).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')), oDone = onceAll.filter(t => t.done).sort((a, b) => b.done - a.done).slice(0, 10);
   const oRec = recOf('orden');
   h += `<h2>${hic('casa')} Orden de la casa</h2><div class="card">${oRec.length ? oRec.map(rec).join('') : '<p class="muted">Sin tareas de orden.</p>'}</div>`;
@@ -2676,14 +2793,14 @@ function vCasa(){
   h += `<h2>${hic('casa')} Mantenimiento de la casa</h2><div class="card" id="mant"><p class="sub">Lo que se hace cada tanto y se olvida. Cuando toca, aparece solo en «Te toca hoy».</p>${mRec.map(rec).join('')}${mFalta.length ? `<div class="mantsug"><p class="sub"><b>Te sugerimos sumar:</b></p><ul>${mFalta.map(m => `<li>${m.icon} ${esc(m.name)} <span class="meta">(cada ${dias(m.every)})</span></li>`).join('')}</ul></div>` : ''}
     <div class="btns">${mFalta.length ? `<button class="pri" onclick="A.mantAdd()">Sumar ${mFalta.length === 1 ? 'esta' : 'estas ' + mFalta.length}</button>` : ''}<button class="add" onclick="A.taskForm('rec','mant')">Nueva tarea de mantenimiento</button></div></div>`;
   const vAll = all.filter(t => t.kind === 'venc'), vOpen = vAll.filter(t => !t.done).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')), vDone = vAll.filter(t => t.done).sort((a, b) => b.done - a.done).slice(0, 10);
-  const venc = t => `<div class="item${pc('v:' + t.id)}"><div class="t" onclick="A.vencForm('${t.id}')" ${KB} aria-label="Editar ${esc(t.name)}"><div><span class="tic">${t.icon || '🗓️'}</span>${esc(t.name)}</div><div class="meta">${t.due ? esc(fdate(t.due)) + ' · ' : ''}${t.done ? 'hecho ' + ago(t.done) : `<span class="tag${t.due && daysTo(t.due) <= 1 ? ' w' : ''}">${vencTxt(t)}</span> · ${(VREP[t.rep || 0] || 'Una sola vez').toLowerCase()}`}</div></div>${t.done ? '' : PB(t.owner, `A.cycleTask('${t.id}')`) + `<button class="b sm ok" onclick="A.vencDone('${t.id}')">Hecho</button>`}<button class="b sm x" onclick="A.vencDel('${t.id}')" aria-label="Borrar ${esc(t.name)}">✕</button></div>`;
+  const venc = t => `<div class="item${pc('v:' + t.id)}"><div class="t" onclick="A.vencForm('${t.id}')" ${KB} aria-label="Editar ${esc(t.name)}"><div><span class="tic">${t.icon || '🗓️'}</span>${esc(t.name)}</div><div class="meta">${t.due ? esc(fdate(t.due)) + ' · ' : ''}${t.done ? 'hecho ' + ago(t.done) : `<span class="tag${t.due && daysTo(t.due) <= 1 ? ' w' : ''}">${vencTxt(t)}</span> · ${(VREP[t.rep || 0] || 'Una sola vez').toLowerCase()}`}</div></div>${t.done ? '' : PB(t.owner, `A.cycleTask('${t.id}')`) + `<button class="b sm ok" onclick="A.vencDone('${t.id}')">✓ Lo hice</button>`}<button class="b sm x" onclick="A.vencDel('${t.id}')" aria-label="Borrar ${esc(t.name)}">✕</button></div>`;
   const vencHtml = `<details class="card acuerdos" id="vencd" ${vOpen.length ? 'open' : ''}><summary><span class="ah">🗓️ Vencimientos y pagos</span><small>Los pagos se llevan en Control Mensual, la app de gastos. Acá solo, si querés, un aviso para no olvidarte.</small></summary><div id="venc">${vOpen.map(venc).join('') || '<p class="muted">Seguros, servicios, cuota del colegio. Cargá la fecha y la app te avisa en Hoy unos días antes.</p>'}${vDone.length ? `<details><summary>Hechos (${vDone.length})</summary>${vDone.map(venc).join('')}</details>` : ''}
     <div class="btns"><button class="add" onclick="A.vencForm()">Nuevo vencimiento</button></div></div></details>`;
   h += nocCard();
   /* v1.44.0 (pedido de Gonzalo): Casa en tres partes, como Compras: las tareas; Daniela (visitas e indicaciones); y «Más» (limonero, vencimientos, acuerdos) */
   const segB = vDaniela(true), segC = limCard() + vencHtml + acuerdos, nD = Object.values(S.indic).filter(n => !n.done).length;
   const tab = (k, ico, t, sub) => `<button role="tab" class="${ctab === k ? 'on' : ''}" aria-selected="${ctab === k}" onclick="A.ctab('${k}')"><b>${ico} ${t}</b><small>${sub}</small></button>`;
-  return `<div class="row h2row"><h2>${hic('casa')} Organizar la casa</h2><button class="b sm ghost" onclick="A.go('hoy')">← Volver a Hoy</button></div><div class="seg seg3" role="tablist" aria-label="Qué ver en Casa">${tab('tareas', '🏠', 'Tareas', 'del día y de siempre')}${tab('daniela', '🧹', 'Daniela', nD ? `${nD} indicaciones` : 'visitas')}${tab('mas', '🤝', 'Más', 'acuerdos y otros')}</div>
+  return `<div class="row h2row back"><button class="b back" onclick="A.go('hoy')" aria-label="Volver a Hoy"><span aria-hidden="true">←</span></button><h2>Organizar la casa</h2></div><div class="seg seg3" role="tablist" aria-label="Qué ver en Casa">${tab('tareas', '🏠', 'Tareas', 'del día y de siempre')}${tab('daniela', '🧹', 'Daniela', nD ? `${nD} indicaciones` : 'visitas')}${tab('mas', '🤝', 'Más', 'acuerdos y otros')}</div>
     <div class="cseg" ${ctab === 'tareas' ? '' : 'hidden'}>${h}</div><div class="cseg" ${ctab === 'daniela' ? '' : 'hidden'}>${segB}</div><div class="cseg" ${ctab === 'mas' ? '' : 'hidden'}>${segC}</div>`;
 }
 
@@ -2838,8 +2955,8 @@ function swipeSheet(){
   if(go === 'anotar' && me && me !== 'daniela') setTimeout(() => A.itemForm(null, storeFilter !== 'todos' ? storeFilter : 'super'), 200);
   else setTimeout(maybeNews, 1600);
   setTimeout(() => { const sp = $('#splash'); sp.classList.add('out'); setTimeout(() => sp.remove(), 600); }, 1400);
-  if(!me) A.open(`<div class="welcome"><img src="logo-camion.png" alt=""></div><h3>¡Bienvenido/a! 🏡</h3><p class="muted">Para que se vea quién hace qué, elegí quién usa este teléfono:</p>
-    ${['gonzalo','dani','daniela'].map(p => `<button class="b" style="display:flex;align-items:center;gap:10px;width:100%;margin:6px 0;text-align:left;min-height:52px" onclick="A.setMe('${p}')">${AV(p)}<span><b>${M[p].n}</b> — ${M[p].r}</span></button>`).join('')}`);
+  if(!me) A.open(`<div class="welcome"><img src="logo-camion.png" alt=""></div><h3>Te damos la bienvenida</h3><p class="muted">Carga Mental reparte lo de la casa entre todos: compras, tareas, comidas y lo de Joaco. Cada uno ve lo suyo y nadie carga solo.</p><p class="wq">¿Quién usa este teléfono?</p>
+    ${[['gonzalo', 'Papá'], ['dani', 'Mamá'], ['daniela', 'Ayuda en la casa']].map(([p, r]) => `<button class="b who-in" onclick="A.setMe('${p}')">${AV(p)}<span><b>${M[p].n}</b><small>${r}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}`);
   connect();
   addEventListener('online', renderSync); addEventListener('offline', renderSync);
   setInterval(() => { if(!document.querySelector('#modal:not(.hidden)') && !(document.activeElement && document.activeElement.tagName === 'INPUT')) render(); }, 60000);
