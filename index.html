@@ -19,6 +19,7 @@
 .uni-svg{width:100%;max-width:52px;height:auto}
 .uni-hoy{display:flex;gap:12px;align-items:center;cursor:pointer}
 .uni-hoy h3{margin:0 0 2px}.uni-hoy p{margin:0}
+.wxadv{margin-top:4px!important;color:var(--navy,#24476b)}
 .uni-mini{width:40px;flex:none}
 .uni-f{border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin:10px 0}
 .uni-f legend{font-weight:600;padding:0 4px}
@@ -674,10 +675,11 @@ const VENC = [
   {n:'Luz', i:'💡', r:1}, {n:'Gas', i:'🔥', r:1}, {n:'Internet y cable', i:'📶', r:1}
 ];
 const VREP = {0:'Una sola vez', 1:'Cada mes', 2:'Cada 2 meses', 3:'Cada 3 meses', 6:'Cada 6 meses', 12:'Cada año'};
-const VERSION = '1.44.0';
+const VERSION = '1.45.0';
 const SCHEMA = 8; // versión de la estructura de datos guardados (ver MIGRATIONS)
 /* Novedades: la primera es la versión actual. "hechas" = ítems del plan de 100 tildados hasta esa versión. */
 const NEWS = [
+  {v:'1.45.0', d:'2026-12-10', hechas:59, items:['Ropa según el pronóstico (ítem 59): la tarjeta «Ropa de mañana» de Hoy y «Ropa de la semana» de Joaco suman una línea con el clima de mañana (mínima, máxima y lluvia) y qué llevar: campera de abrigo, buzo o campera finita, ropa fresca y gorra, piloto o paraguas, o «No hace falta abrigo extra».','Usa Open-Meteo (gratis, sin clave) con los mismos datos del clima de Hoy; si no hay conexión o todavía no se bajó el pronóstico, la línea no aparece. Los límites de temperatura son un criterio general de abrigo, pendientes de revisión de Gonzalo.']},
   {v:'1.44.0', d:'2026-12-09', hechas:58, items:['Pedido de Gonzalo: con carga pesada el cerebro ya no tiene cara de miedo sino de enojo: cejas fruncidas, ojos entrecerrados, boca para abajo, una vena roja y humito saliendo de la cabeza.','El saludo de Hoy cambia según la hora («Buen día», «Buenas tardes», «Buenas noches»), la manito saluda con color de piel en vez de amarillo y la fecha sale completa (por ejemplo, «Miércoles 9 de diciembre»). Al lado aparece el clima del día en Belgrano–Núñez (temperatura, máxima y mínima) y, si hay 50% o más de lluvia, el aviso de llevar paraguas.','El encabezado ahora es claro: el logo del camión se funde con el fondo, con un reborde suave.','Se fue la línea «Por ahora solo en este teléfono». Mientras los teléfonos no estén conectados, al final de Hoy hay una tarjeta que explica para qué sirve conectarlos y cómo.','«Te toca» más claro: el botón dice «Lo hice» (antes decía «Hecho» y parecía que ya estaba hecha), y en lugar de las letras G y D dice «con Dani» cuando la tarea es de los dos. En «Lo de los demás» dice a quién le toca.','La mochila de Joaco ya no dice «0/7»: dice «Preparar la mochila de Joaco · 7 cosas para guardar» y, a medida que se avanza, «3 de 7 cosas listas». Lo mismo con la rutina de la noche.','«Te toca hoy» es una lista con tildes: tildás lo que hiciste y queda tildado hasta mañana, con quién lo hizo y a qué hora. Si te equivocaste, la destildás. Ya no aparece «hace X días» en la pantalla principal: eso queda en el historial de cada tarea.','Lo de los demás también se tilda: si hacés algo que le tocaba a otro, queda anotado que le diste una mano.','El limonero ahora se riega todos los días.','Al final de Hoy, «Lo que se hizo hoy»: solo lo de hoy, con hora (por ejemplo, «🛒 Gonzalo compró 4 productos de Verdulería · 10:30»). Lo de otros días queda en «Ver días anteriores». Se sacaron los anillos de Compras, Tareas y Mochila, que no se entendían.','Compras en dos partes, con dos botones grandes arriba: «🛒 Qué falta» es la lista para comprar (tildás lo que compraste y se va) y «📋 Habituales» es la ayuda memoria de lo de siempre de cada negocio (tildás lo que se está por acabar y pasa a «Qué falta»). Los negocios sin nada para comprar quedan en un renglón al final. En «Habituales», lo que ya está en «Qué falta» aparece tildado y en verde; si lo destildás, sale de la lista.','Casa: «Quién se encarga de qué» ya estaba acordado, así que ahora es «🤝 Acuerdos de la casa», plegado al final de la pestaña. Y la barra de abajo ya no muestra números en Casa ni en Joaco.','Las tareas diarias con pasos (la ropa, la ropa de Joaco) también aparecen en «Te toca hoy» aunque nadie las haya empezado. «Para hacer una vez» ahora se llama «Cosas sueltas, con fecha» y explica qué va ahí. Mantenimiento dice cuáles son las tareas sugeridas antes de sumarlas. Vencimientos pasó al final, plegado, porque los pagos se llevan en Control Mensual (la app de gastos).','Casa en tres partes, con botones arriba: «🏠 Tareas», «🧹 Daniela» (sus visitas e indicaciones) y «🤝 Más» (cuidados del limonero, vencimientos y acuerdos de la casa). El limonero ya no aparece repetido entre las tareas.','Horario de Joaco: entra a las 8:00 y sale a las 16:20; lunes y martes, a las 17:30 por las actividades extraprogramáticas. Se ve en el horario escolar y en «Hoy en casa». Aviso de que las clases de 2026 terminan el viernes 11/12 y de que para 2027 hay que confirmar los horarios.','Nueva pestaña «Comidas»: el plan de la semana, día por día, con almuerzo y cena, y la lista de «Qué tener disponible». Lo que no hay en casa pasa a Compras con un toque. Los domingos, «Te toca hoy» recuerda planificar la semana, y en Hoy se ve qué se come ese día.','La barra de abajo queda así: Hoy, Compras, Comidas, Joaco y Mensajes. «Casa» ya no está abajo: lo del día aparece en Hoy, y todo lo demás se abre desde Hoy con «Organizar la casa».']},
   {v:'1.43.0', d:'2026-12-09', hechas:58, items:['Mochila según el día: en Joaco, la tarjeta «Mochila y ropa» suma sola lo del horario escolar: «Libros y cuadernos de…» por cada materia del día y la ropa de educación física cuando toca gimnasia. Se arma para hoy hasta las 15 h y, después, para el próximo día de clase (el viernes a la tarde muestra el lunes). Las cosas fijas de siempre quedan como estaban.','Cada cosa del día se tilda con tu nombre y cuenta para el anillo, el aviso de Hoy y el festejo de «mochila lista». Si todavía no cargaron el horario, la mochila se ve igual que antes.']},
   {v:'1.42.0', d:'2026-12-08', hechas:57, items:['Horario escolar de Joaco: en la pestaña Joaco hay una tarjeta nueva «📚 Horario escolar» con las materias de cada día, de lunes a viernes. Tocá un día para anotar sus materias (una por renglón), copiarlas de otro día o vaciarlas, con «Deshacer». Educación física aparece sola en los días que tienen ropa de gimnasia.','Arriba de la tarjeta se ve «Hoy en la escuela» con lo de hoy (o lo de mañana, si es fin de semana). No viene ninguna materia cargada: Gonzalo y Dani cargan el horario real de Joaco.','Tus datos quedan como estaban: el horario se guarda recién cuando lo cargás.']},
@@ -849,7 +851,7 @@ function brainG(face){
 <ellipse cx="19.4" cy="26.2" rx="2.4" ry="1.5" fill="#ff6f86" opacity=".45"/><ellipse cx="36" cy="26.2" rx="2.4" ry="1.5" fill="#ff6f86" opacity=".45"/>${F}`;
 }
 /* v1.44.0: clima de hoy en Belgrano–Núñez (Open-Meteo, gratis y sin clave). Se guarda 1 hora; sin conexión no muestra nada. */
-const WX_KEY = 'cm_wx', WX_URL = 'https://api.open-meteo.com/v1/forecast?latitude=-34.55&longitude=-58.46&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FArgentina%2FBuenos_Aires&forecast_days=1';
+const WX_KEY = 'cm_wx', WX_URL = 'https://api.open-meteo.com/v1/forecast?latitude=-34.55&longitude=-58.46&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FArgentina%2FBuenos_Aires&forecast_days=2';
 function wxCode(c){
   if(c === 0) return ['☀️', 'despejado'];
   if(c <= 2) return ['🌤️', 'algo nublado'];
@@ -870,14 +872,31 @@ function wxHtml(){
 async function wxLoad(){
   if(navigator.webdriver || !navigator.onLine) return;
   let w = null; try { w = JSON.parse(localStorage.getItem(WX_KEY) || 'null'); } catch(e) {}
-  if(w && w.day === dk(new Date()) && Date.now() - w.at < 3600e3) return;
+  if(w && w.day === dk(new Date()) && w.tm && Date.now() - w.at < 3600e3) return;
   try {
     const r = await fetch(WX_URL, {cache:'no-store'}); if(!r.ok) return; const d = await r.json();
-    const n = {at:Date.now(), day:dk(new Date()), t:d.current.temperature_2m, c:d.current.weather_code, max:d.daily.temperature_2m_max[0], min:d.daily.temperature_2m_min[0], p:d.daily.precipitation_probability_max[0] ?? 0};
+    const n = {at:Date.now(), day:dk(new Date()), t:d.current.temperature_2m, c:d.current.weather_code, max:d.daily.temperature_2m_max[0], min:d.daily.temperature_2m_min[0], p:d.daily.precipitation_probability_max[0] ?? 0,
+      tm:{max:d.daily.temperature_2m_max[1], min:d.daily.temperature_2m_min[1], p:d.daily.precipitation_probability_max[1] ?? 0}};
     try { localStorage.setItem(WX_KEY, JSON.stringify(n)); } catch(e) {}
     const el = document.getElementById('wxline'); if(el) el.innerHTML = wxHtml();
+    if(typeof render === 'function' && tab === 'hoy' && !document.querySelector('#modal:not(.hidden)')) { try { render(); } catch(e) {} }
   } catch(e) {}
 }
+/* v1.45.0 (ítem 59): ropa de mañana según el pronóstico de mañana (mismos datos de Open-Meteo, guardados en cm_wx.tm).
+   Consejo de abrigo general, no médico: pendiente de revisión de Gonzalo. Devuelve null si no hay pronóstico de mañana. */
+function wxAdvice(now = new Date()){
+  let w = null; try { w = JSON.parse(localStorage.getItem(WX_KEY) || 'null'); } catch(e) {}
+  const m = w && w.day === dk(now) && w.tm;
+  if(!m || typeof m.max !== 'number' || typeof m.min !== 'number') return null;
+  const items = [];
+  if(m.min <= 10) items.push('campera de abrigo');
+  else if(m.min <= 15 || m.max <= 18) items.push('buzo o campera finita');
+  if(m.max >= 27) items.push('ropa fresca y gorra');
+  if(m.p >= 50) items.push('piloto o paraguas');
+  const txt = `Mañana ${Math.round(m.min)}° a ${Math.round(m.max)}°` + (m.p >= 30 ? `, ${m.p}% de lluvia` : '');
+  return {txt, items, tip: items.length ? 'Llevá: ' + items.join(', ') + '.' : 'No hace falta abrigo extra.'};
+}
+function wxAdviceHtml(){ const a = wxAdvice(); return a ? `<p class="sub wxadv">🌡️ ${esc(a.txt)}. ${esc(a.tip)}</p>` : ''; }
 /* v1.44.0: un movimiento en palabras claras, con ícono según qué fue y la hora */
 function logRow(l){
   const t = String(l.act || ''), ico = /^compr/.test(t) ? '🛒' : /^(hizo|anotó que)/.test(t) ? '✅' : /mensaje|pidi/.test(t) ? '💬' : /anot|sum|agreg/.test(t) ? '📝' : '•';
@@ -2451,12 +2470,12 @@ function uniWeekHtml(){
   return `<div class="card"><div class="row"><h3>🎽 Ropa de la semana</h3><button class="b sm" onclick="A.uniEdit()">Editar</button></div>
     <div class="uni-w">${[1,2,3,4,5].map(x => { const t = u.tipos[u.dias[x]] || u.tipos.gim;
       return `<button class="uni-d${x === hoy ? ' today' : ''}" onclick="A.uniDay(${x})" aria-label="${DOWL[x]}: ${esc(t.n)}. Tocá para cambiar"><b>${DOW[x]}</b>${uniSvg(t)}<span>${esc(t.n)}</span></button>`; }).join('')}</div>
-    <div class="sub">Tocá un día para cambiar entre gimnasia y uniforme.${u.fin ? ` Clases hasta el ${fdate(u.fin)}.` : ''}</div></div>`; }
+    ${wxAdviceHtml()}<div class="sub">Tocá un día para cambiar entre gimnasia y uniforme.${u.fin ? ` Clases hasta el ${fdate(u.fin)}.` : ''}</div></div>`; }
 function uniHoyHtml(now){
   const man = new Date(now); man.setDate(man.getDate() + 1);
   if(man.getDay() < 1 || man.getDay() > 5 || feriado(man) || !uniClases(man)) return '';
   const t = uniTipo(man); if(!t) return '';
-  return `<div class="card uni-hoy" onclick="A.go('joaco')" ${KB}><div class="uni-mini">${uniSvg(t)}</div><div><h3>Ropa de mañana: ${esc(t.n.toLowerCase())}</h3><p class="muted">${esc([t.arriba, t.abajo, t.pies].filter(Boolean).join(' · '))}</p></div></div>`; }
+  return `<div class="card uni-hoy" onclick="A.go('joaco')" ${KB}><div class="uni-mini">${uniSvg(t)}</div><div><h3>Ropa de mañana: ${esc(t.n.toLowerCase())}</h3><p class="muted">${esc([t.arriba, t.abajo, t.pies].filter(Boolean).join(' · '))}</p>${wxAdviceHtml()}</div></div>`; }
 function vHoy(){
   const now = new Date(), j = joacoDay(now);
   /* v1.44.0: saludo según la hora, mano con color de piel (no amarillo) y fecha completa */

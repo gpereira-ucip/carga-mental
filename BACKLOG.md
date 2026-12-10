@@ -71,7 +71,7 @@ Las marcadas 🔑 necesitan algo de Gonzalo (una cuenta, una clave, un dato). En
 ## Joaco
 - [x] 57. Horario escolar por día (materias, educación física). — ✔ 2026-12-08 (v1.42.0) · Sin materias precargadas: Gonzalo y Dani cargan el horario real.
 - [x] 58. Mochila según el día: ítems fijos más los del horario. — ✔ 2026-12-09 (v1.43.0) · Hasta las 15 h es la mochila de hoy; después, la del próximo día de clase.
-- [ ] 59. Ropa para mañana según el pronóstico (Open-Meteo, sin clave).
+- [x] 59. Ropa para mañana según el pronóstico (Open-Meteo, sin clave). — ✔ 2026-12-10 (v1.45.0) · Umbrales de abrigo generales, pendientes de revisión de Gonzalo.
 - [ ] 60. Agenda escolar: actos, reuniones, salidas, pagos.
 - [ ] 61. Cumpleaños de compañeros con recordatorio de regalo.
 - [ ] 62. Actividades extraescolares con quién lleva y quién busca.

@@ -1,5 +1,11 @@
 # Novedades de Carga Mental
 
+## v1.45.0 — 2026-12-10
+- Ítem 59 del plan: ropa de mañana según el pronóstico. La tarjeta «Ropa de mañana» de Hoy y «Ropa de la semana» de Joaco suman una línea con el clima de mañana (mínima, máxima y probabilidad de lluvia) y qué llevar: campera de abrigo (mínima de 10° o menos), buzo o campera finita (mínima de 15° o menos, o máxima de 18° o menos), ropa fresca y gorra (máxima de 27° o más), piloto o paraguas (lluvia de 50% o más); si nada aplica, «No hace falta abrigo extra».
+- Fuente: Open-Meteo (api.open-meteo.com, gratis y sin clave), el mismo pedido del clima de Hoy ahora con `forecast_days=2`; el pronóstico de mañana se guarda en `cm_wx.tm` (caché de 1 hora). Sin conexión, sin datos o con datos rotos, la línea no aparece. Si la caché de v1.44.0 no trae `tm`, se vuelve a pedir.
+- Los umbrales de temperatura son un criterio general de abrigo, no un dato oficial ni médico: **pendiente de revisión de Gonzalo**.
+- Estructura de datos: sin migración (SCHEMA sigue en 8); solo cambia la caché local `cm_wx`, que no es dato de la familia.
+- Pruebas: cinco combinaciones de pronóstico (frío, fresco, calor, lluvia, templado), sin pronóstico, dato roto, tarjeta de Hoy con reloj fijo y 390 px. Pruebas viejas adaptadas a 59/100.
 ## v1.44.0 — 2026-12-09
 - Pedido de Gonzalo (9/12): «no me gusta esa cara de miedo, quiero cara de enojo». Con carga pesada el cerebro ahora está enojado: cejas fruncidas hacia el centro, ojos entrecerrados, boca para abajo, vena roja (💢) arriba a la derecha y humito saliendo de la cabeza, en lugar de las gotitas de sudor. Las caritas de carga liviana y normal no cambian.
 - Pedido de Gonzalo: «esa manito amarilla, poneme un color normal». El saludo de Hoy usa 👋🏼 (tono de piel) que saluda una sola vez (respeta «reducir movimiento»), dice «Buen día / Buenas tardes / Buenas noches» según la hora y muestra la fecha completa («Miércoles 9 de diciembre»). El saludo de Daniela también tiene la mano con color de piel.
