@@ -780,10 +780,11 @@ const VENC = [
   {n:'Luz', i:'💡', r:1}, {n:'Gas', i:'🔥', r:1}, {n:'Internet y cable', i:'📶', r:1}
 ];
 const VREP = {0:'Una sola vez', 1:'Cada mes', 2:'Cada 2 meses', 3:'Cada 3 meses', 6:'Cada 6 meses', 12:'Cada año'};
-const VERSION = '1.46.0';
+const VERSION = '1.47.0';
 const SCHEMA = 8; // versión de la estructura de datos guardados (ver MIGRATIONS)
 /* Novedades: la primera es la versión actual. "hechas" = ítems del plan de 100 tildados hasta esa versión. */
 const NEWS = [
+  {v:'1.47.0', d:'2026-12-12', hechas:60, items:['Agenda escolar (ítem 60): en Joaco hay una tarjeta nueva «🗓️ Agenda escolar» para anotar actos, reuniones, salidas y pagos del colegio, con fecha, hora, nota y, en los pagos, el monto. Cada uno dice «hoy», «mañana» o «en N días», y se marca «Listo» o «Pagado» con «Deshacer».','En Hoy aparece «🗓️ Agenda de Joaco» cuando hay algo hoy o mañana (o un pago vencido sin marcar). Tocarlo abre la agenda.','No viene nada cargado: Gonzalo y Dani anotan las fechas reales. Tus datos quedan como estaban.']},
   {v:'1.46.0', d:'2026-12-10', hechas:59, items:['Diseño renovado de punta a punta: letra más prolija, botones del mismo estilo en toda la app, tarjetas más limpias, casillas propias que se tildan con una animación suave y la barra de abajo translúcida.','Compras más simple: cada producto tiene un solo botón «⋯» con «Lo traigo yo», «No había», «Editar» y «Sacar de la lista», en lugar de tres botones por renglón.','Organizar la casa: botón para volver a Hoy y las tres partes en un solo renglón. Las acciones de cada tarea entran en una línea.','Pantalla de bienvenida nueva para cuando Dani la instale.']},
   {v:'1.45.0', d:'2026-12-10', hechas:59, items:['Ropa según el pronóstico (ítem 59): la tarjeta «Ropa de mañana» de Hoy y «Ropa de la semana» de Joaco suman una línea con el clima de mañana (mínima, máxima y lluvia) y qué llevar: campera de abrigo, buzo o campera finita, ropa fresca y gorra, piloto o paraguas, o «No hace falta abrigo extra».','Usa Open-Meteo (gratis, sin clave) con los mismos datos del clima de Hoy; si no hay conexión o todavía no se bajó el pronóstico, la línea no aparece. Los límites de temperatura son un criterio general de abrigo, pendientes de revisión de Gonzalo.']},
   {v:'1.44.0', d:'2026-12-09', hechas:58, items:['Pedido de Gonzalo: con carga pesada el cerebro ya no tiene cara de miedo sino de enojo: cejas fruncidas, ojos entrecerrados, boca para abajo, una vena roja y humito saliendo de la cabeza.','El saludo de Hoy cambia según la hora («Buen día», «Buenas tardes», «Buenas noches»), la manito saluda con color de piel en vez de amarillo y la fecha sale completa (por ejemplo, «Miércoles 9 de diciembre»). Al lado aparece el clima del día en Belgrano–Núñez (temperatura, máxima y mínima) y, si hay 50% o más de lluvia, el aviso de llevar paraguas.','El encabezado ahora es claro: el logo del camión se funde con el fondo, con un reborde suave.','Se fue la línea «Por ahora solo en este teléfono». Mientras los teléfonos no estén conectados, al final de Hoy hay una tarjeta que explica para qué sirve conectarlos y cómo.','«Te toca» más claro: el botón dice «Lo hice» (antes decía «Hecho» y parecía que ya estaba hecha), y en lugar de las letras G y D dice «con Dani» cuando la tarea es de los dos. En «Lo de los demás» dice a quién le toca.','La mochila de Joaco ya no dice «0/7»: dice «Preparar la mochila de Joaco · 7 cosas para guardar» y, a medida que se avanza, «3 de 7 cosas listas». Lo mismo con la rutina de la noche.','«Te toca hoy» es una lista con tildes: tildás lo que hiciste y queda tildado hasta mañana, con quién lo hizo y a qué hora. Si te equivocaste, la destildás. Ya no aparece «hace X días» en la pantalla principal: eso queda en el historial de cada tarea.','Lo de los demás también se tilda: si hacés algo que le tocaba a otro, queda anotado que le diste una mano.','El limonero ahora se riega todos los días.','Al final de Hoy, «Lo que se hizo hoy»: solo lo de hoy, con hora (por ejemplo, «🛒 Gonzalo compró 4 productos de Verdulería · 10:30»). Lo de otros días queda en «Ver días anteriores». Se sacaron los anillos de Compras, Tareas y Mochila, que no se entendían.','Compras en dos partes, con dos botones grandes arriba: «🛒 Qué falta» es la lista para comprar (tildás lo que compraste y se va) y «📋 Habituales» es la ayuda memoria de lo de siempre de cada negocio (tildás lo que se está por acabar y pasa a «Qué falta»). Los negocios sin nada para comprar quedan en un renglón al final. En «Habituales», lo que ya está en «Qué falta» aparece tildado y en verde; si lo destildás, sale de la lista.','Casa: «Quién se encarga de qué» ya estaba acordado, así que ahora es «🤝 Acuerdos de la casa», plegado al final de la pestaña. Y la barra de abajo ya no muestra números en Casa ni en Joaco.','Las tareas diarias con pasos (la ropa, la ropa de Joaco) también aparecen en «Te toca hoy» aunque nadie las haya empezado. «Para hacer una vez» ahora se llama «Cosas sueltas, con fecha» y explica qué va ahí. Mantenimiento dice cuáles son las tareas sugeridas antes de sumarlas. Vencimientos pasó al final, plegado, porque los pagos se llevan en Control Mensual (la app de gastos).','Casa en tres partes, con botones arriba: «🏠 Tareas», «🧹 Daniela» (sus visitas e indicaciones) y «🤝 Más» (cuidados del limonero, vencimientos y acuerdos de la casa). El limonero ya no aparece repetido entre las tareas.','Horario de Joaco: entra a las 8:00 y sale a las 16:20; lunes y martes, a las 17:30 por las actividades extraprogramáticas. Se ve en el horario escolar y en «Hoy en casa». Aviso de que las clases de 2026 terminan el viernes 11/12 y de que para 2027 hay que confirmar los horarios.','Nueva pestaña «Comidas»: el plan de la semana, día por día, con almuerzo y cena, y la lista de «Qué tener disponible». Lo que no hay en casa pasa a Compras con un toque. Los domingos, «Te toca hoy» recuerda planificar la semana, y en Hoy se ve qué se come ese día.','La barra de abajo queda así: Hoy, Compras, Comidas, Joaco y Mensajes. «Casa» ya no está abajo: lo del día aparece en Hoy, y todo lo demás se abre desde Hoy con «Organizar la casa».']},
@@ -1403,6 +1404,25 @@ function horHtml(){
     ${[1,2,3,4,5].map(x => { const m = horMats(x), l = m.mats.map(esc).concat(m.gim ? ['<span class="tag">🏃 Educación física</span>'] : []);
       return `<div class="item"><div class="t" onclick="A.horForm(${x})" ${KB} aria-label="Editar el horario del ${DOWL[x]}"><div><b>${DOWL[x][0].toUpperCase() + DOWL[x].slice(1)}</b></div><div class="meta">${ESCUELA.entra} a ${escSale(x)}${ESCUELA.extra.includes(x) ? ' (extraprogramáticas)' : ''} · ${l.length ? l.join(' · ') : 'materias sin cargar'}</div></div><button class="b sm" onclick="A.horForm(${x})" aria-label="Editar el horario del ${DOWL[x]}">Editar</button></div>`; }).join('')}
     <div class="sub">Educación física sale de la ropa de la semana (gimnasia).</div></div>`;
+}
+/* Agenda escolar (ítem 60): documento opcional checks.agenda {id, ev:[{id,k,t,d,h,n,m,ok}]}. k = acto|reu|sal|pago; d = AAAA-MM-DD; ok = hecho/pagado. Si falta o está mal formado se lee vacío; no hace falta migración. */
+const AGK = {acto:['🎭','Acto'], reu:['👥','Reunión'], sal:['🚌','Salida'], pago:['💲','Pago']};
+function agEv(){ const d = S.checks.agenda, l = d && Array.isArray(d.ev) ? d.ev : [];
+  return l.filter(e => e && typeof e === 'object' && typeof e.id === 'string' && typeof e.t === 'string' && e.t.trim() && /^\d{4}-\d\d-\d\d$/.test(e.d || '') && AGK[e.k]).sort((a, b) => (a.d + (a.h || '')).localeCompare(b.d + (b.h || ''))); }
+function agDoc(){ return {id:'agenda', ev:agEv().map(e => Object.assign({}, e))}; }
+const agCuando = d => { const n = daysTo(d); return n === 0 ? 'hoy' : n === 1 ? 'mañana' : n === -1 ? 'ayer' : n > 1 ? `en ${n} días` : `hace ${-n} días`; };
+function agHtml(){
+  const l = agEv(), hoy = dk(), prox = l.filter(e => !e.ok && e.d >= hoy), atras = l.filter(e => !e.ok && e.d < hoy && e.k === 'pago'), hechos = l.filter(e => e.ok).length;
+  const row = e => `<div class="item"><span class="mico" aria-hidden="true">${AGK[e.k][0]}</span><div class="t" onclick="A.agForm('${e.id}')" ${KB} aria-label="Editar: ${esc(e.t)}"><div>${esc(e.t)}</div><div class="meta">${AGK[e.k][1]} · ${fdate(e.d)}${e.h ? ' · ' + esc(e.h) : ''} · ${agCuando(e.d)}${e.k === 'pago' && e.m > 0 ? ' · $' + Math.round(e.m).toLocaleString('es-AR') : ''}${e.n ? ' · ' + esc(e.n) : ''}${e.d < hoy ? ' · <span class="tag w">vencido</span>' : ''}</div></div><button class="b sm" onclick="A.agOk('${e.id}')" aria-label="${e.k === 'pago' ? 'Marcar como pagado' : 'Marcar como hecho'}: ${esc(e.t)}">${e.k === 'pago' ? 'Pagado' : 'Listo'}</button></div>`;
+  return `<div class="card" id="agenda"><div class="row"><h3>🗓️ Agenda escolar</h3><button class="b sm" onclick="A.agForm()">Anotar</button></div>
+    <p class="muted">Actos, reuniones, salidas y pagos del colegio. Hoy y mañana aparecen en la pantalla Hoy.</p>
+    ${atras.map(row).join('')}${prox.map(row).join('') || (atras.length ? '' : '<p class="muted">No hay nada anotado. Tocá «Anotar» para sumar la primera fecha.</p>')}
+    ${hechos ? `<div class="sub">${hechos} ya ${hechos === 1 ? 'hecho' : 'hechos'}. <button class="b sm" onclick="A.agLimpiar()">Quitar los hechos</button></div>` : ''}</div>`;
+}
+function agHoyHtml(){
+  const man = dk(new Date(Date.now() + 86400000)), l = agEv().filter(e => !e.ok && e.d <= man && (e.d >= dk() || e.k === 'pago'));
+  if(!l.length) return '';
+  return `<div class="card" id="agHoy"><h3>🗓️ Agenda de Joaco</h3>${l.map(e => `<div class="item" onclick="A.go('joaco')" ${KB}><span class="mico" aria-hidden="true">${AGK[e.k][0]}</span><div class="t"><div>${esc(e.t)}</div><div class="meta">${AGK[e.k][1]} · ${agCuando(e.d)}${e.h ? ' · ' + esc(e.h) : ''}${e.d < dk() ? ' · <span class="tag w">vencido</span>' : ''}</div></div></div>`).join('')}</div>`;
 }
 /* Ideas y antojos (ítem 36): lista aparte, sin urgencia; no cuenta como pendiente. */
 function ideasHtml(){
@@ -2353,6 +2373,25 @@ const A = {
       <textarea id="f_hor" style="font-family:inherit;font-size:14px;min-height:160px" aria-label="Materias del ${DOWL[x]}" placeholder="Matemática&#10;Lengua&#10;Inglés">${esc(d.dias[x].join('\n'))}</textarea>
       ${otros.length ? `<div class="sub">Copiar de otro día:</div><div class="legend">${otros.map(k => `<button class="b sm" onclick="A.horCopy(${x},${k})">${DOW[k]}</button>`).join('')}</div>` : ''}
       <div class="btns"><button class="pri" onclick="A.horSave(${x})">Guardar</button><button onclick="A.close()">Cancelar</button></div>`); },
+  agForm(id){ const e = id ? agEv().find(x => x.id === id) : null; if(id && !e) return; A._agK = e ? e.k : 'acto';
+    A.open(`<h3>🗓️ ${e ? 'Editar' : 'Anotar en la agenda'}</h3>
+      <label class="f">¿Qué es?</label><div class="chips" id="ag_k">${Object.keys(AGK).map(k => `<button type="button" class="${k === A._agK ? 'on' : ''}" aria-pressed="${k === A._agK}" data-k="${k}" onclick="A.agK('${k}')">${AGK[k][0]} ${AGK[k][1]}</button>`).join('')}</div>
+      <label class="f" for="ag_t">Título</label><input type="text" id="ag_t" maxlength="60" value="${e ? esc(e.t) : ''}" placeholder="Ej: Acto del Día de la Tradición" autocomplete="off">
+      <label class="f" for="ag_d">Fecha</label><input type="date" id="ag_d" value="${e ? e.d : ''}">
+      <label class="f" for="ag_h">Hora (opcional)</label><input type="time" id="ag_h" value="${e && e.h ? esc(e.h) : ''}">
+      <div id="ag_mw" ${A._agK === 'pago' ? '' : 'hidden'}><label class="f" for="ag_m">Monto en pesos (opcional)</label><input type="number" id="ag_m" inputmode="numeric" min="0" value="${e && e.m > 0 ? e.m : ''}"></div>
+      <label class="f" for="ag_n">Nota (opcional)</label><input type="text" id="ag_n" maxlength="80" value="${e && e.n ? esc(e.n) : ''}" placeholder="Ej: llevar bidón, ropa blanca" autocomplete="off">
+      <div class="btns"><button class="pri" onclick="A.agSave('${e ? e.id : ''}')">Guardar</button>${e ? `<button onclick="A.agDel('${e.id}')">Borrar</button>` : ''}<button onclick="A.close()">Cancelar</button></div>`); },
+  agK(k){ A._agK = k; document.querySelectorAll('#ag_k button').forEach(b => { const on = b.dataset.k === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); $('#ag_mw').hidden = k !== 'pago'; },
+  agSave(id){ const t = $('#ag_t').value.trim().replace(/\s+/g, ' ').slice(0, 60), d = $('#ag_d').value; if(!t) return toast('Escribí qué es'); if(!/^\d{4}-\d\d-\d\d$/.test(d)) return toast('Elegí la fecha');
+    const doc = agDoc(), u = snapshot([['checks', 'agenda']]), h = $('#ag_h').value, m = A._agK === 'pago' ? Math.max(0, +$('#ag_m').value || 0) : 0, n = $('#ag_n').value.trim().replace(/\s+/g, ' ').slice(0, 80);
+    const o = {id:id || uid(), k:A._agK, t, d}; if(/^\d\d:\d\d$/.test(h)) o.h = h; if(m) o.m = m; if(n) o.n = n;
+    const i = doc.ev.findIndex(x => x.id === o.id); if(i >= 0){ if(doc.ev[i].ok) o.ok = doc.ev[i].ok; doc.ev[i] = o; } else doc.ev.push(o);
+    A.close(); put('checks', doc, `${id ? 'editó' : 'anotó'} en la agenda de Joaco: ${t}`); toast('Anotado ✔', u); },
+  agOk(id){ const doc = agDoc(), e = doc.ev.find(x => x.id === id); if(!e) return; const u = snapshot([['checks', 'agenda']]); e.ok = Date.now();
+    put('checks', doc, e.k === 'pago' ? `pagó «${e.t}» (agenda de Joaco)` : `dejó listo «${e.t}» (agenda de Joaco)`); toast(e.k === 'pago' ? 'Pagado ✔' : 'Listo ✔', u); },
+  agDel(id){ const doc = agDoc(), e = doc.ev.find(x => x.id === id); if(!e) return; const u = snapshot([['checks', 'agenda']]); doc.ev = doc.ev.filter(x => x.id !== id); A.close(); put('checks', doc, `borró de la agenda de Joaco: ${e.t}`); toast('Borrado', u); },
+  agLimpiar(){ const doc = agDoc(), n = doc.ev.filter(x => x.ok).length; if(!n) return; const u = snapshot([['checks', 'agenda']]); doc.ev = doc.ev.filter(x => !x.ok); put('checks', doc, 'limpió la agenda de Joaco'); toast(`Quité ${n}`, u); },
   horCopy(x, k){ $('#f_hor').value = hor().dias[k].join('\n'); },
   horSave(x){ const d = hor(), u = snapshot([['checks', 'horario']]), n = d.dias[x].length;
     d.dias[x] = [...new Set($('#f_hor').value.split('\n').map(m => m.trim().replace(/\s+/g, ' ').slice(0, 40)).filter(Boolean))].slice(0, 12);
@@ -2647,6 +2686,7 @@ function vHoy(){
     ${S.checks.daniela?.next === dk() ? `<div class="item"><span>${P('daniela')}</span><div class="t meta">Viene hoy ${esc(S.checks.daniela.hours)}</div></div>` : ''}
   </div>`;
 
+  h += agHoyHtml();
   h += uniHoyHtml(now);
   h += lavaCard();
   h += `<button class="card golink" onclick="A.go('casa')"><span class="gl-i" aria-hidden="true">🏠</span><span class="gl-t"><b>Organizar la casa</b><small>Todas las tareas, Daniela, acuerdos y más</small></span><span class="chev" aria-hidden="true">›</span></button>`;
@@ -2858,6 +2898,7 @@ function vJoaco(){
     <div class="sub">${mi.some(o => o.ex) ? `Incluye lo del horario de ${md.hoy ? 'hoy' : 'del ' + DOWL[md.x]}. ` : ''}Se reinicia cada día.</div></div>`;
 
   h += horHtml();
+  h += agHtml();
   h += snacksHtml();
   const sl = Object.values(S.salud), sAv = sl.filter(s => s.next ? daysTo(s.next) < 0 : (s.every && (!s.last || s.every + daysTo(s.last) <= 30))).length, sEnc = (S.areas.a_salud || {}).owner;
   h += feriadosHtml();

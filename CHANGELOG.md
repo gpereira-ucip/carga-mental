@@ -1,5 +1,11 @@
 # Novedades de Carga Mental
 
+## v1.47.0 — 2026-12-12
+- Ítem 60 del plan: agenda escolar. En Joaco, tarjeta «Agenda escolar» para anotar actos, reuniones, salidas y pagos (fecha, hora, nota y monto en los pagos). Dice «hoy», «mañana» o «en N días»; se marca «Listo» o «Pagado» con «Deshacer»; los pagos vencidos sin marcar quedan arriba con aviso; «Quitar los hechos» limpia.
+- En Hoy aparece «Agenda de Joaco» si hay algo hoy o mañana (o un pago vencido).
+- Datos: documento opcional `checks.agenda {ev:[…]}`; si falta o está mal formado se lee vacío. Sin migración y sin fechas precargadas (no se inventó ninguna fecha escolar: Gonzalo y Dani cargan las reales).
+- Pruebas ampliadas en tests/smoke.py (alta, edición, pagado, deshacer, Hoy, documento roto, sin crear datos al abrir).
+
 ## v1.46.0 — 2026-12-10
 - Pedido de Gonzalo (10/12): «que quede para mostrársela a mi esposa, como una app de tienda: tipografía bien, botones bien».
 - Sistema de diseño (capa final de CSS): escala tipográfica corta en Poppins (24 / 16 / 15 / 13,5 / 12,5), títulos 650 con tracking negativo, nombres de renglón en 500; botones rectangulares redondeados (12 px) con tres niveles: principal azul marino (48 px), secundario celeste y fantasma con borde (todos de 44 px o más); chips y filtros siguen redondos; tarjetas de 20 px con borde fino y sombra muy suave; renglones de 56 px; casillas propias de 24 px con tilde animado (verde cuando ya está hecho); campos con foco azul; barra inferior translúcida con desenfoque; hojas con esquinas de 24 px; foco visible en todo.
