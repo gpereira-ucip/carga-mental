@@ -1,5 +1,11 @@
 # Novedades de Carga Mental
 
+## v1.48.0 — 2026-12-13
+- Ítem 61 del plan: cumpleaños de compañeros con recordatorio de regalo. En Joaco, tarjeta «Cumpleaños de compañeros»: nombre, día, mes e idea de regalo opcional. Cada uno dice «hoy», «mañana» o «en N días» y se marca «Regalo comprado» (con «Deshacer»); el cumpleaños se repite solo cada año (29/2 se festeja el 28/2 en años no bisiestos) y la marca de «comprado» vale solo para el cumpleaños de ese año.
+- En Hoy aparece «Cumpleaños» desde 7 días antes si falta el regalo, y hoy o mañana aunque ya esté comprado («llevalo»).
+- Datos: documento opcional `checks.cumples {l:[{id,n,md,g,c}]}`; si falta o está mal formado se lee vacío. Sin migración (SCHEMA sigue en 8) y sin fechas precargadas: Gonzalo y Dani cargan las reales. Los 7 días de anticipación son un criterio mío, pendiente de revisión de Gonzalo.
+- Pruebas ampliadas en tests/smoke.py (alta, edición, comprado, deshacer, año siguiente, 29/2, Hoy, documento roto, sin crear datos al abrir).
+
 ## v1.47.0 — 2026-12-12
 - Ítem 60 del plan: agenda escolar. En Joaco, tarjeta «Agenda escolar» para anotar actos, reuniones, salidas y pagos (fecha, hora, nota y monto en los pagos). Dice «hoy», «mañana» o «en N días»; se marca «Listo» o «Pagado» con «Deshacer»; los pagos vencidos sin marcar quedan arriba con aviso; «Quitar los hechos» limpia.
 - En Hoy aparece «Agenda de Joaco» si hay algo hoy o mañana (o un pago vencido).

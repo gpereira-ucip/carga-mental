@@ -73,7 +73,7 @@ Las marcadas 🔑 necesitan algo de Gonzalo (una cuenta, una clave, un dato). En
 - [x] 58. Mochila según el día: ítems fijos más los del horario. — ✔ 2026-12-09 (v1.43.0) · Hasta las 15 h es la mochila de hoy; después, la del próximo día de clase.
 - [x] 59. Ropa para mañana según el pronóstico (Open-Meteo, sin clave). — ✔ 2026-12-10 (v1.45.0) · Umbrales de abrigo generales, pendientes de revisión de Gonzalo.
 - [x] 60. Agenda escolar: actos, reuniones, salidas, pagos. — ✔ 2026-12-12 (v1.47.0) · Sin fechas precargadas: Gonzalo y Dani cargan las reales.
-- [ ] 61. Cumpleaños de compañeros con recordatorio de regalo.
+- [x] 61. Cumpleaños de compañeros con recordatorio de regalo. — ✔ 2026-12-13 (v1.48.0) · Sin cumpleaños precargados; aviso desde 7 días antes (criterio a revisar por Gonzalo).
 - [ ] 62. Actividades extraescolares con quién lleva y quién busca.
 - [ ] 63. Ficha de Joaco: obra social, pediatra, alergias, contactos de emergencia.
 - [ ] 64. Vacunas según el calendario nacional argentino, con próximas dosis.

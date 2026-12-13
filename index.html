@@ -780,10 +780,11 @@ const VENC = [
   {n:'Luz', i:'💡', r:1}, {n:'Gas', i:'🔥', r:1}, {n:'Internet y cable', i:'📶', r:1}
 ];
 const VREP = {0:'Una sola vez', 1:'Cada mes', 2:'Cada 2 meses', 3:'Cada 3 meses', 6:'Cada 6 meses', 12:'Cada año'};
-const VERSION = '1.47.0';
+const VERSION = '1.48.0';
 const SCHEMA = 8; // versión de la estructura de datos guardados (ver MIGRATIONS)
 /* Novedades: la primera es la versión actual. "hechas" = ítems del plan de 100 tildados hasta esa versión. */
 const NEWS = [
+  {v:'1.48.0', d:'2026-12-13', hechas:61, items:['Cumpleaños de compañeros (ítem 61): en Joaco hay una tarjeta nueva «🎂 Cumpleaños de compañeros» para anotar el nombre, el día y el mes, y una idea de regalo. Dice «hoy», «mañana» o «en N días» y se marca «Regalo comprado» con «Deshacer».','En Hoy aparece «🎂 Cumpleaños» desde 7 días antes si falta comprar el regalo (y hoy o mañana aunque ya esté comprado, para que no se olvide de llevarlo). Se repite solo cada año.','No viene nada cargado: Gonzalo y Dani anotan los cumpleaños reales. Tus datos quedan como estaban.']},
   {v:'1.47.0', d:'2026-12-12', hechas:60, items:['Agenda escolar (ítem 60): en Joaco hay una tarjeta nueva «🗓️ Agenda escolar» para anotar actos, reuniones, salidas y pagos del colegio, con fecha, hora, nota y, en los pagos, el monto. Cada uno dice «hoy», «mañana» o «en N días», y se marca «Listo» o «Pagado» con «Deshacer».','En Hoy aparece «🗓️ Agenda de Joaco» cuando hay algo hoy o mañana (o un pago vencido sin marcar). Tocarlo abre la agenda.','No viene nada cargado: Gonzalo y Dani anotan las fechas reales. Tus datos quedan como estaban.']},
   {v:'1.46.0', d:'2026-12-10', hechas:59, items:['Diseño renovado de punta a punta: letra más prolija, botones del mismo estilo en toda la app, tarjetas más limpias, casillas propias que se tildan con una animación suave y la barra de abajo translúcida.','Compras más simple: cada producto tiene un solo botón «⋯» con «Lo traigo yo», «No había», «Editar» y «Sacar de la lista», en lugar de tres botones por renglón.','Organizar la casa: botón para volver a Hoy y las tres partes en un solo renglón. Las acciones de cada tarea entran en una línea.','Pantalla de bienvenida nueva para cuando Dani la instale.']},
   {v:'1.45.0', d:'2026-12-10', hechas:59, items:['Ropa según el pronóstico (ítem 59): la tarjeta «Ropa de mañana» de Hoy y «Ropa de la semana» de Joaco suman una línea con el clima de mañana (mínima, máxima y lluvia) y qué llevar: campera de abrigo, buzo o campera finita, ropa fresca y gorra, piloto o paraguas, o «No hace falta abrigo extra».','Usa Open-Meteo (gratis, sin clave) con los mismos datos del clima de Hoy; si no hay conexión o todavía no se bajó el pronóstico, la línea no aparece. Los límites de temperatura son un criterio general de abrigo, pendientes de revisión de Gonzalo.']},
@@ -1423,6 +1424,28 @@ function agHoyHtml(){
   const man = dk(new Date(Date.now() + 86400000)), l = agEv().filter(e => !e.ok && e.d <= man && (e.d >= dk() || e.k === 'pago'));
   if(!l.length) return '';
   return `<div class="card" id="agHoy"><h3>🗓️ Agenda de Joaco</h3>${l.map(e => `<div class="item" onclick="A.go('joaco')" ${KB}><span class="mico" aria-hidden="true">${AGK[e.k][0]}</span><div class="t"><div>${esc(e.t)}</div><div class="meta">${AGK[e.k][1]} · ${agCuando(e.d)}${e.h ? ' · ' + esc(e.h) : ''}${e.d < dk() ? ' · <span class="tag w">vencido</span>' : ''}</div></div></div>`).join('')}</div>`;
+}
+/* Cumpleaños de compañeros (ítem 61): documento opcional checks.cumples {id, l:[{id,n,md,g,c}]}. md = MM-DD (se repite cada año); g = idea de regalo; c = año del cumpleaños cuyo regalo ya se compró. Si falta o está mal formado se lee vacío; no hace falta migración. */
+function cuEv(){ const d = S.checks.cumples, l = d && Array.isArray(d.l) ? d.l : [];
+  return l.filter(e => e && typeof e === 'object' && typeof e.id === 'string' && typeof e.n === 'string' && e.n.trim() && /^\d\d-\d\d$/.test(e.md || '') && +e.md.slice(0, 2) >= 1 && +e.md.slice(0, 2) <= 12 && +e.md.slice(3) >= 1 && +e.md.slice(3) <= 31); }
+function cuDoc(){ return {id:'cumples', l:cuEv().map(e => Object.assign({}, e))}; }
+function cuProx(e){ const hoy = parseDk(dk()), mo = +e.md.slice(0, 2) - 1, dd = +e.md.slice(3);
+  const at = y => { const x = new Date(y, mo, dd); if(x.getMonth() !== mo) return new Date(y, mo + 1, 0); return x; };
+  let f = at(hoy.getFullYear()); if(f < hoy) f = at(hoy.getFullYear() + 1);
+  return {y:f.getFullYear(), n:Math.round((f - hoy)/DAY), f}; }
+function cuLista(){ return cuEv().map(e => Object.assign({p:cuProx(e)}, e)).sort((a, b) => a.p.n - b.p.n || a.n.localeCompare(b.n)); }
+const cuCuando = n => n === 0 ? 'hoy' : n === 1 ? 'mañana' : `en ${n} días`;
+const cuFecha = f => `${f.getDate()} de ${MESES[f.getMonth()]}`;
+function cuHtml(){
+  const l = cuLista();
+  return `<div class="card" id="cumples"><div class="row"><h3>🎂 Cumpleaños de compañeros</h3><button class="b sm" onclick="A.cuForm()">Anotar</button></div>
+    <p class="muted">Se repiten cada año. Desde 7 días antes te avisamos en Hoy si falta el regalo.</p>
+    ${l.map(e => { const ok = e.c === e.p.y; return `<div class="item"><span class="mico" aria-hidden="true">🎂</span><div class="t" onclick="A.cuForm('${e.id}')" ${KB} aria-label="Editar: ${esc(e.n)}"><div>${esc(e.n)}</div><div class="meta">${cuFecha(e.p.f)} · ${cuCuando(e.p.n)}${e.g ? ' · Regalo: ' + esc(e.g) : ''}${ok ? ' · <span class="tag">regalo comprado</span>' : ''}</div></div>${ok ? `<button class="b sm" onclick="A.cuOk('${e.id}')" aria-label="Sacar la marca de regalo comprado: ${esc(e.n)}">Deshacer</button>` : `<button class="b sm" onclick="A.cuOk('${e.id}')" aria-label="Marcar regalo comprado: ${esc(e.n)}">Regalo comprado</button>`}</div>`; }).join('') || '<p class="muted">No hay cumpleaños anotados. Tocá «Anotar» para sumar el primero.</p>'}</div>`;
+}
+function cuHoyHtml(){
+  const l = cuLista().filter(e => e.p.n <= 1 || (e.p.n <= 7 && e.c !== e.p.y));
+  if(!l.length) return '';
+  return `<div class="card" id="cuHoy"><h3>🎂 Cumpleaños</h3>${l.map(e => { const ok = e.c === e.p.y; return `<div class="item" onclick="A.go('joaco')" ${KB}><span class="mico" aria-hidden="true">🎂</span><div class="t"><div>${esc(e.n)} cumple ${cuCuando(e.p.n)}</div><div class="meta">${ok ? 'Regalo comprado: llevalo' : 'Falta comprar el regalo'}${e.g ? ' · idea: ' + esc(e.g) : ''}</div></div></div>`; }).join('')}</div>`;
 }
 /* Ideas y antojos (ítem 36): lista aparte, sin urgencia; no cuenta como pendiente. */
 function ideasHtml(){
@@ -2391,6 +2414,22 @@ const A = {
   agOk(id){ const doc = agDoc(), e = doc.ev.find(x => x.id === id); if(!e) return; const u = snapshot([['checks', 'agenda']]); e.ok = Date.now();
     put('checks', doc, e.k === 'pago' ? `pagó «${e.t}» (agenda de Joaco)` : `dejó listo «${e.t}» (agenda de Joaco)`); toast(e.k === 'pago' ? 'Pagado ✔' : 'Listo ✔', u); },
   agDel(id){ const doc = agDoc(), e = doc.ev.find(x => x.id === id); if(!e) return; const u = snapshot([['checks', 'agenda']]); doc.ev = doc.ev.filter(x => x.id !== id); A.close(); put('checks', doc, `borró de la agenda de Joaco: ${e.t}`); toast('Borrado', u); },
+  cuForm(id){ const e = id ? cuEv().find(x => x.id === id) : null; if(id && !e) return;
+    A.open(`<h3>🎂 ${e ? 'Editar cumpleaños' : 'Anotar cumpleaños'}</h3>
+      <label class="f" for="cu_n">Nombre del compañero o compañera</label><input type="text" id="cu_n" maxlength="40" value="${e ? esc(e.n) : ''}" autocomplete="off">
+      <label class="f" for="cu_d">Día</label><input type="number" id="cu_d" inputmode="numeric" min="1" max="31" value="${e ? +e.md.slice(3) : ''}">
+      <label class="f" for="cu_m">Mes</label><select id="cu_m">${MESES.map((m, i) => `<option value="${i + 1}" ${e && +e.md.slice(0, 2) === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select>
+      <label class="f" for="cu_g">Idea de regalo (opcional)</label><input type="text" id="cu_g" maxlength="60" value="${e && e.g ? esc(e.g) : ''}" placeholder="Ej: un juego de cartas" autocomplete="off">
+      <div class="btns"><button class="pri" onclick="A.cuSave('${e ? e.id : ''}')">Guardar</button>${e ? `<button onclick="A.cuDel('${e.id}')">Borrar</button>` : ''}<button onclick="A.close()">Cancelar</button></div>`); },
+  cuSave(id){ const n = $('#cu_n').value.trim().replace(/\s+/g, ' ').slice(0, 40), dd = Math.floor(+$('#cu_d').value), mo = +$('#cu_m').value; if(!n) return toast('Escribí el nombre'); if(!(dd >= 1 && dd <= 31)) return toast('Poné el día (1 a 31)');
+    if(dd > new Date(2024, mo, 0).getDate()) return toast('Ese mes no tiene ese día');
+    const doc = cuDoc(), u = snapshot([['checks', 'cumples']]), g = $('#cu_g').value.trim().replace(/\s+/g, ' ').slice(0, 60), md = `${pad(mo)}-${pad(dd)}`;
+    const o = {id:id || uid(), n, md}; if(g) o.g = g;
+    const i = doc.l.findIndex(x => x.id === o.id); if(i >= 0){ if(doc.l[i].c && doc.l[i].md === md) o.c = doc.l[i].c; doc.l[i] = o; } else doc.l.push(o);
+    A.close(); put('checks', doc, `${id ? 'editó' : 'anotó'} el cumpleaños de ${n}`); toast('Anotado ✔', u); },
+  cuOk(id){ const doc = cuDoc(), e = doc.l.find(x => x.id === id); if(!e) return; const y = cuProx(e).y, u = snapshot([['checks', 'cumples']]), ya = e.c === y;
+    if(ya) delete e.c; else e.c = y; put('checks', doc, ya ? `sacó la marca de regalo comprado para ${e.n}` : `compró el regalo para ${e.n}`); toast(ya ? 'Marca quitada' : 'Regalo comprado ✔', u); },
+  cuDel(id){ const doc = cuDoc(), e = doc.l.find(x => x.id === id); if(!e) return; const u = snapshot([['checks', 'cumples']]); doc.l = doc.l.filter(x => x.id !== id); A.close(); put('checks', doc, `borró el cumpleaños de ${e.n}`); toast('Borrado', u); },
   agLimpiar(){ const doc = agDoc(), n = doc.ev.filter(x => x.ok).length; if(!n) return; const u = snapshot([['checks', 'agenda']]); doc.ev = doc.ev.filter(x => !x.ok); put('checks', doc, 'limpió la agenda de Joaco'); toast(`Quité ${n}`, u); },
   horCopy(x, k){ $('#f_hor').value = hor().dias[k].join('\n'); },
   horSave(x){ const d = hor(), u = snapshot([['checks', 'horario']]), n = d.dias[x].length;
@@ -2687,6 +2726,7 @@ function vHoy(){
   </div>`;
 
   h += agHoyHtml();
+  h += cuHoyHtml();
   h += uniHoyHtml(now);
   h += lavaCard();
   h += `<button class="card golink" onclick="A.go('casa')"><span class="gl-i" aria-hidden="true">🏠</span><span class="gl-t"><b>Organizar la casa</b><small>Todas las tareas, Daniela, acuerdos y más</small></span><span class="chev" aria-hidden="true">›</span></button>`;
@@ -2899,6 +2939,7 @@ function vJoaco(){
 
   h += horHtml();
   h += agHtml();
+  h += cuHtml();
   h += snacksHtml();
   const sl = Object.values(S.salud), sAv = sl.filter(s => s.next ? daysTo(s.next) < 0 : (s.every && (!s.last || s.every + daysTo(s.last) <= 30))).length, sEnc = (S.areas.a_salud || {}).owner;
   h += feriadosHtml();
