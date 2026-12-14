@@ -74,7 +74,7 @@ Las marcadas 🔑 necesitan algo de Gonzalo (una cuenta, una clave, un dato). En
 - [x] 59. Ropa para mañana según el pronóstico (Open-Meteo, sin clave). — ✔ 2026-12-10 (v1.45.0) · Umbrales de abrigo generales, pendientes de revisión de Gonzalo.
 - [x] 60. Agenda escolar: actos, reuniones, salidas, pagos. — ✔ 2026-12-12 (v1.47.0) · Sin fechas precargadas: Gonzalo y Dani cargan las reales.
 - [x] 61. Cumpleaños de compañeros con recordatorio de regalo. — ✔ 2026-12-13 (v1.48.0) · Sin cumpleaños precargados; aviso desde 7 días antes (criterio a revisar por Gonzalo).
-- [ ] 62. Actividades extraescolares con quién lleva y quién busca.
+- [x] 62. Actividades extraescolares con quién lleva y quién busca. — ✔ 2026-12-14 (v1.49.0) · Sin actividades precargadas: Gonzalo y Dani cargan las reales; el aviso de disponibilidad usa las reglas de guardia/posgrado ya existentes.
 - [ ] 63. Ficha de Joaco: obra social, pediatra, alergias, contactos de emergencia.
 - [ ] 64. Vacunas según el calendario nacional argentino, con próximas dosis.
 - [ ] 65. Controles con historial (peso y talla opcionales).

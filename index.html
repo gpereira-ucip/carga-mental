@@ -780,10 +780,11 @@ const VENC = [
   {n:'Luz', i:'💡', r:1}, {n:'Gas', i:'🔥', r:1}, {n:'Internet y cable', i:'📶', r:1}
 ];
 const VREP = {0:'Una sola vez', 1:'Cada mes', 2:'Cada 2 meses', 3:'Cada 3 meses', 6:'Cada 6 meses', 12:'Cada año'};
-const VERSION = '1.48.0';
+const VERSION = '1.49.0';
 const SCHEMA = 8; // versión de la estructura de datos guardados (ver MIGRATIONS)
 /* Novedades: la primera es la versión actual. "hechas" = ítems del plan de 100 tildados hasta esa versión. */
 const NEWS = [
+  {v:'1.49.0', d:'2026-12-14', hechas:62, items:['Actividades extraescolares (ítem 62): en Joaco hay una tarjeta nueva «⚽ Actividades extraescolares» para anotar cada actividad con sus días, el horario, el lugar, quién lo lleva y quién lo busca.','Si quien lleva o busca no está disponible ese día (guardia de Gonzalo o posgrado de Dani), aparece un aviso en la actividad y en Hoy.','En Hoy aparece «⚽ Actividades de Joaco» cuando hay una hoy o mañana. No viene nada cargado: Gonzalo y Dani anotan las reales. Tus datos quedan como estaban.']},
   {v:'1.48.0', d:'2026-12-13', hechas:61, items:['Cumpleaños de compañeros (ítem 61): en Joaco hay una tarjeta nueva «🎂 Cumpleaños de compañeros» para anotar el nombre, el día y el mes, y una idea de regalo. Dice «hoy», «mañana» o «en N días» y se marca «Regalo comprado» con «Deshacer».','En Hoy aparece «🎂 Cumpleaños» desde 7 días antes si falta comprar el regalo (y hoy o mañana aunque ya esté comprado, para que no se olvide de llevarlo). Se repite solo cada año.','No viene nada cargado: Gonzalo y Dani anotan los cumpleaños reales. Tus datos quedan como estaban.']},
   {v:'1.47.0', d:'2026-12-12', hechas:60, items:['Agenda escolar (ítem 60): en Joaco hay una tarjeta nueva «🗓️ Agenda escolar» para anotar actos, reuniones, salidas y pagos del colegio, con fecha, hora, nota y, en los pagos, el monto. Cada uno dice «hoy», «mañana» o «en N días», y se marca «Listo» o «Pagado» con «Deshacer».','En Hoy aparece «🗓️ Agenda de Joaco» cuando hay algo hoy o mañana (o un pago vencido sin marcar). Tocarlo abre la agenda.','No viene nada cargado: Gonzalo y Dani anotan las fechas reales. Tus datos quedan como estaban.']},
   {v:'1.46.0', d:'2026-12-10', hechas:59, items:['Diseño renovado de punta a punta: letra más prolija, botones del mismo estilo en toda la app, tarjetas más limpias, casillas propias que se tildan con una animación suave y la barra de abajo translúcida.','Compras más simple: cada producto tiene un solo botón «⋯» con «Lo traigo yo», «No había», «Editar» y «Sacar de la lista», en lugar de tres botones por renglón.','Organizar la casa: botón para volver a Hoy y las tres partes en un solo renglón. Las acciones de cada tarea entran en una línea.','Pantalla de bienvenida nueva para cuando Dani la instale.']},
@@ -1446,6 +1447,32 @@ function cuHoyHtml(){
   const l = cuLista().filter(e => e.p.n <= 1 || (e.p.n <= 7 && e.c !== e.p.y));
   if(!l.length) return '';
   return `<div class="card" id="cuHoy"><h3>🎂 Cumpleaños</h3>${l.map(e => { const ok = e.c === e.p.y; return `<div class="item" onclick="A.go('joaco')" ${KB}><span class="mico" aria-hidden="true">🎂</span><div class="t"><div>${esc(e.n)} cumple ${cuCuando(e.p.n)}</div><div class="meta">${ok ? 'Regalo comprado: llevalo' : 'Falta comprar el regalo'}${e.g ? ' · idea: ' + esc(e.g) : ''}</div></div></div>`; }).join('')}</div>`;
+}
+/* Actividades extraescolares (ítem 62): documento opcional checks.extra {id, l:[{id,n,d:[0-6],h,f,lu,ll,bu}]}. d = días de la semana (0 = domingo); h/f = hora de comienzo y de fin; ll = quién lo lleva, bu = quién lo busca (gonzalo, dani, abuelos o vacío). Si falta o está mal formado se lee vacío; no hace falta migración. */
+const EXQ = ['gonzalo', 'dani', 'abuelos'], EXORD = [1, 2, 3, 4, 5, 6, 0];
+function exEv(){ const d = S.checks.extra, l = d && Array.isArray(d.l) ? d.l : [];
+  return l.filter(e => e && typeof e === 'object' && typeof e.id === 'string' && typeof e.n === 'string' && e.n.trim() && Array.isArray(e.d) && e.d.some(x => Number.isInteger(x) && x >= 0 && x <= 6))
+    .map(e => Object.assign({}, e, {d:EXORD.filter(x => e.d.includes(x)), h:/^\d\d:\d\d$/.test(e.h || '') ? e.h : '', f:/^\d\d:\d\d$/.test(e.f || '') ? e.f : '', ll:EXQ.includes(e.ll) ? e.ll : '', bu:EXQ.includes(e.bu) ? e.bu : ''})); }
+function exDoc(){ return {id:'extra', l:exEv().map(e => Object.assign({}, e))}; }
+function exDias(d){ return d.length === 7 ? 'Todos los días' : d.map(x => DOW[x]).join(' · '); }
+function exHora(e){ return e.h ? (e.f ? `${e.h} a ${e.f}` : e.h) : ''; }
+function exWarn(e, dow, date){ const w = weekCfg(monday(date)), out = [];
+  const pm = t => !t || t >= '13:00';
+  if(e.ll && M[e.ll] && !avail(e.ll, dow, w)[pm(e.h) ? 'pm' : 'am']) out.push(`${M[e.ll].n} no está para llevarlo`);
+  if(e.bu && M[e.bu] && !avail(e.bu, dow, w)[pm(e.f || e.h) ? 'pm' : 'am']) out.push(`${M[e.bu].n} no está para buscarlo`);
+  return out; }
+function exQuien(e){ const a = e.ll ? `lo lleva <b>${esc(M[e.ll].n)}</b>` : 'sin definir quién lo lleva', b = e.bu ? `lo busca <b>${esc(M[e.bu].n)}</b>` : 'sin definir quién lo busca'; return `${a} · ${b}`; }
+function exHtml(){
+  const l = exEv().sort((a, b) => a.n.localeCompare(b.n)), now = new Date();
+  return `<div class="card" id="extra"><div class="row"><h3>⚽ Actividades extraescolares</h3><button class="b sm" onclick="A.exForm()">Anotar</button></div>
+    <p class="muted">Cada actividad con sus días, quién lo lleva y quién lo busca. Si alguno no está ese día, te avisamos.</p>
+    ${l.map(e => { const w = [...new Set(e.d.flatMap(x => exWarn(e, x, nextDow(now, x))))]; return `<div class="item"><span class="mico" aria-hidden="true">⚽</span><div class="t" onclick="A.exForm('${e.id}')" ${KB} aria-label="Editar: ${esc(e.n)}"><div>${esc(e.n)}</div><div class="meta">${exDias(e.d)}${exHora(e) ? ' · ' + exHora(e) : ''}${e.lu ? ' · ' + esc(e.lu) : ''}</div><div class="meta">${exQuien(e)}</div>${w.length ? `<div class="meta"><span class="tag w">⚠ ${esc(w.join(' · '))}</span></div>` : ''}</div><button class="b sm" onclick="A.exForm('${e.id}')" aria-label="Editar: ${esc(e.n)}">Editar</button></div>`; }).join('') || '<p class="muted">No hay actividades anotadas. Tocá «Anotar» para sumar la primera.</p>'}</div>`;
+}
+function nextDow(from, dow){ const d = new Date(from.getFullYear(), from.getMonth(), from.getDate()); d.setDate(d.getDate() + ((dow - d.getDay() + 7) % 7)); return d; }
+function exHoyHtml(now){
+  const ds = [0, 1].map(n => { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + n); return {n, d, l:exEv().filter(e => e.d.includes(d.getDay())).sort((a, b) => (a.h || '99').localeCompare(b.h || '99') || a.n.localeCompare(b.n))}; }).filter(x => x.l.length);
+  if(!ds.length) return '';
+  return `<div class="card" id="exHoy"><h3>⚽ Actividades de Joaco</h3>${ds.flatMap(x => x.l.map(e => { const w = exWarn(e, x.d.getDay(), x.d); return `<div class="item" onclick="A.go('joaco')" ${KB}><span class="mico" aria-hidden="true">⚽</span><div class="t"><div>${x.n ? 'Mañana' : 'Hoy'}: ${esc(e.n)}${exHora(e) ? ' · ' + exHora(e) : ''}</div><div class="meta">${exQuien(e)}${e.lu ? ' · ' + esc(e.lu) : ''}</div>${w.length ? `<div class="meta"><span class="tag w">⚠ ${esc(w.join(' · '))}</span></div>` : ''}</div></div>`; })).join('')}</div>`;
 }
 /* Ideas y antojos (ítem 36): lista aparte, sin urgencia; no cuenta como pendiente. */
 function ideasHtml(){
@@ -2430,6 +2457,25 @@ const A = {
   cuOk(id){ const doc = cuDoc(), e = doc.l.find(x => x.id === id); if(!e) return; const y = cuProx(e).y, u = snapshot([['checks', 'cumples']]), ya = e.c === y;
     if(ya) delete e.c; else e.c = y; put('checks', doc, ya ? `sacó la marca de regalo comprado para ${e.n}` : `compró el regalo para ${e.n}`); toast(ya ? 'Marca quitada' : 'Regalo comprado ✔', u); },
   cuDel(id){ const doc = cuDoc(), e = doc.l.find(x => x.id === id); if(!e) return; const u = snapshot([['checks', 'cumples']]); doc.l = doc.l.filter(x => x.id !== id); A.close(); put('checks', doc, `borró el cumpleaños de ${e.n}`); toast('Borrado', u); },
+  exForm(id){ const e = id ? exEv().find(x => x.id === id) : null; if(id && !e) return; A._exD = e ? e.d.slice() : [];
+    const sel = (k, v) => `<select id="${k}"><option value="">Sin definir</option>${EXQ.map(q => `<option value="${q}" ${v === q ? 'selected' : ''}>${esc(M[q].n)}</option>`).join('')}</select>`;
+    A.open(`<h3>⚽ ${e ? 'Editar actividad' : 'Anotar actividad'}</h3>
+      <label class="f" for="ex_n">¿Qué actividad es?</label><input type="text" id="ex_n" maxlength="40" value="${e ? esc(e.n) : ''}" placeholder="Ej: Fútbol, inglés, natación" autocomplete="off">
+      <label class="f">Días</label><div class="chips" id="ex_d">${EXORD.map(x => `<button type="button" class="${A._exD.includes(x) ? 'on' : ''}" aria-pressed="${A._exD.includes(x)}" data-d="${x}" onclick="A.exDia(${x})">${DOW[x]}</button>`).join('')}</div>
+      <label class="f" for="ex_h">Hora de comienzo (opcional)</label><input type="time" id="ex_h" value="${e ? esc(e.h) : ''}">
+      <label class="f" for="ex_f">Hora de fin (opcional)</label><input type="time" id="ex_f" value="${e ? esc(e.f) : ''}">
+      <label class="f" for="ex_lu">Lugar (opcional)</label><input type="text" id="ex_lu" maxlength="60" value="${e && e.lu ? esc(e.lu) : ''}" autocomplete="off">
+      <label class="f" for="ex_ll">¿Quién lo lleva?</label>${sel('ex_ll', e ? e.ll : '')}
+      <label class="f" for="ex_bu">¿Quién lo busca?</label>${sel('ex_bu', e ? e.bu : '')}
+      <div class="btns"><button class="pri" onclick="A.exSave('${e ? e.id : ''}')">Guardar</button>${e ? `<button onclick="A.exDel('${e.id}')">Borrar</button>` : ''}<button onclick="A.close()">Cancelar</button></div>`); },
+  exDia(x){ const i = A._exD.indexOf(x); if(i >= 0) A._exD.splice(i, 1); else A._exD.push(x); document.querySelectorAll('#ex_d button').forEach(b => { const on = A._exD.includes(+b.dataset.d); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); },
+  exSave(id){ const n = $('#ex_n').value.trim().replace(/\s+/g, ' ').slice(0, 40); if(!n) return toast('Escribí qué actividad es'); if(!A._exD.length) return toast('Elegí al menos un día');
+    const doc = exDoc(), u = snapshot([['checks', 'extra']]), o = {id:id || uid(), n, d:EXORD.filter(x => A._exD.includes(x))};
+    const h = $('#ex_h').value, f = $('#ex_f').value, lu = $('#ex_lu').value.trim().replace(/\s+/g, ' ').slice(0, 60), ll = $('#ex_ll').value, bu = $('#ex_bu').value;
+    if(/^\d\d:\d\d$/.test(h)) o.h = h; if(/^\d\d:\d\d$/.test(f)) o.f = f; if(lu) o.lu = lu; if(EXQ.includes(ll)) o.ll = ll; if(EXQ.includes(bu)) o.bu = bu;
+    const i = doc.l.findIndex(x => x.id === o.id); if(i >= 0) doc.l[i] = o; else doc.l.push(o);
+    A.close(); put('checks', doc, `${id ? 'editó' : 'anotó'} la actividad de Joaco: ${n}`); toast('Anotado ✔', u); },
+  exDel(id){ const doc = exDoc(), e = doc.l.find(x => x.id === id); if(!e) return; const u = snapshot([['checks', 'extra']]); doc.l = doc.l.filter(x => x.id !== id); A.close(); put('checks', doc, `borró la actividad de Joaco: ${e.n}`); toast('Borrada', u); },
   agLimpiar(){ const doc = agDoc(), n = doc.ev.filter(x => x.ok).length; if(!n) return; const u = snapshot([['checks', 'agenda']]); doc.ev = doc.ev.filter(x => !x.ok); put('checks', doc, 'limpió la agenda de Joaco'); toast(`Quité ${n}`, u); },
   horCopy(x, k){ $('#f_hor').value = hor().dias[k].join('\n'); },
   horSave(x){ const d = hor(), u = snapshot([['checks', 'horario']]), n = d.dias[x].length;
@@ -2727,6 +2773,7 @@ function vHoy(){
 
   h += agHoyHtml();
   h += cuHoyHtml();
+  h += exHoyHtml(now);
   h += uniHoyHtml(now);
   h += lavaCard();
   h += `<button class="card golink" onclick="A.go('casa')"><span class="gl-i" aria-hidden="true">🏠</span><span class="gl-t"><b>Organizar la casa</b><small>Todas las tareas, Daniela, acuerdos y más</small></span><span class="chev" aria-hidden="true">›</span></button>`;
@@ -2940,6 +2987,7 @@ function vJoaco(){
   h += horHtml();
   h += agHtml();
   h += cuHtml();
+  h += exHtml();
   h += snacksHtml();
   const sl = Object.values(S.salud), sAv = sl.filter(s => s.next ? daysTo(s.next) < 0 : (s.every && (!s.last || s.every + daysTo(s.last) <= 30))).length, sEnc = (S.areas.a_salud || {}).owner;
   h += feriadosHtml();

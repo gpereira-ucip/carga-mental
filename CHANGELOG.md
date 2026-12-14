@@ -1,5 +1,12 @@
 # Novedades de Carga Mental
 
+## v1.49.0 — 2026-12-14
+- Ítem 62 del plan: actividades extraescolares con quién lleva y quién busca. En Joaco, tarjeta «Actividades extraescolares»: nombre, días de la semana, hora de comienzo y de fin (opcionales), lugar (opcional), quién lo lleva y quién lo busca (Gonzalo, Dani, Abuelos o sin definir). Se edita tocando, se borra con «Deshacer».
+- Aviso de disponibilidad: si quien lleva o busca no está ese día según las guardias y el posgrado ya cargados (mismas reglas de `avail`: Gonzalo lunes y viernes a la tarde y martes y viernes a la mañana; Dani lunes y miércoles a la tarde), la actividad lo marca con ⚠. Antes de las 13 h cuenta la mañana, desde las 13 h (o sin hora) la tarde.
+- En Hoy aparece «Actividades de Joaco» con lo de hoy y mañana.
+- Datos: documento opcional `checks.extra {id, l:[{id,n,d,h,f,lu,ll,bu}]}`; si falta o está mal formado se lee vacío. Sin migración (SCHEMA sigue en 8) y sin actividades precargadas: Gonzalo y Dani cargan las reales. No se inventó ningún dato. Las extraprogramáticas del colegio (lunes y martes hasta las 17:30) siguen aparte, en el horario escolar.
+- Pruebas ampliadas en tests/smoke.py (alta con validaciones, edición, deshacer, avisos de guardia y posgrado, Hoy con reloj fijo, documento roto, escape de HTML, sin crear datos al abrir, 390 px en claro y oscuro).
+
 ## v1.48.0 — 2026-12-13
 - Ítem 61 del plan: cumpleaños de compañeros con recordatorio de regalo. En Joaco, tarjeta «Cumpleaños de compañeros»: nombre, día, mes e idea de regalo opcional. Cada uno dice «hoy», «mañana» o «en N días» y se marca «Regalo comprado» (con «Deshacer»); el cumpleaños se repite solo cada año (29/2 se festeja el 28/2 en años no bisiestos) y la marca de «comprado» vale solo para el cumpleaños de ese año.
 - En Hoy aparece «Cumpleaños» desde 7 días antes si falta el regalo, y hoy o mañana aunque ya esté comprado («llevalo»).
