@@ -1,5 +1,10 @@
 # Novedades de Carga Mental
 
+## v1.50.0 — 2026-12-15
+- Ítem 63 del plan: ficha de Joaco. En Joaco, tarjeta «Ficha de Joaco»: obra social y número de afiliado, pediatra con teléfono (botón «Llamar»), alergias, notas y contactos de emergencia (nombre, relación, teléfono, «Llamar»; se editan y se borran con «Deshacer»).
+- Datos: documento opcional `checks.ficha {id, os, af, pe, pt, al, no, ct:[{id,n,r,t}]}`; si falta o está mal formado se lee vacío. Sin migración (SCHEMA sigue en 8). Sin datos precargados: no se inventó ningún dato médico; Gonzalo y Dani cargan los reales. Los teléfonos se limpian a dígitos y «+» para el enlace `tel:`.
+- Pruebas ampliadas en tests/smoke.py (vacío sin crear datos, guardado, contactos, deshacer, escape de HTML, documento roto, 390 px en claro y oscuro).
+
 ## v1.49.0 — 2026-12-14
 - Ítem 62 del plan: actividades extraescolares con quién lleva y quién busca. En Joaco, tarjeta «Actividades extraescolares»: nombre, días de la semana, hora de comienzo y de fin (opcionales), lugar (opcional), quién lo lleva y quién lo busca (Gonzalo, Dani, Abuelos o sin definir). Se edita tocando, se borra con «Deshacer».
 - Aviso de disponibilidad: si quien lleva o busca no está ese día según las guardias y el posgrado ya cargados (mismas reglas de `avail`: Gonzalo lunes y viernes a la tarde y martes y viernes a la mañana; Dani lunes y miércoles a la tarde), la actividad lo marca con ⚠. Antes de las 13 h cuenta la mañana, desde las 13 h (o sin hora) la tarde.

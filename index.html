@@ -780,10 +780,11 @@ const VENC = [
   {n:'Luz', i:'💡', r:1}, {n:'Gas', i:'🔥', r:1}, {n:'Internet y cable', i:'📶', r:1}
 ];
 const VREP = {0:'Una sola vez', 1:'Cada mes', 2:'Cada 2 meses', 3:'Cada 3 meses', 6:'Cada 6 meses', 12:'Cada año'};
-const VERSION = '1.49.0';
+const VERSION = '1.50.0';
 const SCHEMA = 8; // versión de la estructura de datos guardados (ver MIGRATIONS)
 /* Novedades: la primera es la versión actual. "hechas" = ítems del plan de 100 tildados hasta esa versión. */
 const NEWS = [
+  {v:'1.50.0', d:'2026-12-15', hechas:63, items:['Ficha de Joaco (ítem 63): en Joaco hay una tarjeta nueva «🩺 Ficha de Joaco» con la obra social y el número de afiliado, el pediatra (con botón para llamarlo), las alergias, notas y los contactos de emergencia, cada uno con su botón «Llamar».','No viene nada cargado: Gonzalo y Dani escriben los datos reales. Tus datos quedan como estaban.']},
   {v:'1.49.0', d:'2026-12-14', hechas:62, items:['Actividades extraescolares (ítem 62): en Joaco hay una tarjeta nueva «⚽ Actividades extraescolares» para anotar cada actividad con sus días, el horario, el lugar, quién lo lleva y quién lo busca.','Si quien lleva o busca no está disponible ese día (guardia de Gonzalo o posgrado de Dani), aparece un aviso en la actividad y en Hoy.','En Hoy aparece «⚽ Actividades de Joaco» cuando hay una hoy o mañana. No viene nada cargado: Gonzalo y Dani anotan las reales. Tus datos quedan como estaban.']},
   {v:'1.48.0', d:'2026-12-13', hechas:61, items:['Cumpleaños de compañeros (ítem 61): en Joaco hay una tarjeta nueva «🎂 Cumpleaños de compañeros» para anotar el nombre, el día y el mes, y una idea de regalo. Dice «hoy», «mañana» o «en N días» y se marca «Regalo comprado» con «Deshacer».','En Hoy aparece «🎂 Cumpleaños» desde 7 días antes si falta comprar el regalo (y hoy o mañana aunque ya esté comprado, para que no se olvide de llevarlo). Se repite solo cada año.','No viene nada cargado: Gonzalo y Dani anotan los cumpleaños reales. Tus datos quedan como estaban.']},
   {v:'1.47.0', d:'2026-12-12', hechas:60, items:['Agenda escolar (ítem 60): en Joaco hay una tarjeta nueva «🗓️ Agenda escolar» para anotar actos, reuniones, salidas y pagos del colegio, con fecha, hora, nota y, en los pagos, el monto. Cada uno dice «hoy», «mañana» o «en N días», y se marca «Listo» o «Pagado» con «Deshacer».','En Hoy aparece «🗓️ Agenda de Joaco» cuando hay algo hoy o mañana (o un pago vencido sin marcar). Tocarlo abre la agenda.','No viene nada cargado: Gonzalo y Dani anotan las fechas reales. Tus datos quedan como estaban.']},
@@ -1473,6 +1474,25 @@ function exHoyHtml(now){
   const ds = [0, 1].map(n => { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + n); return {n, d, l:exEv().filter(e => e.d.includes(d.getDay())).sort((a, b) => (a.h || '99').localeCompare(b.h || '99') || a.n.localeCompare(b.n))}; }).filter(x => x.l.length);
   if(!ds.length) return '';
   return `<div class="card" id="exHoy"><h3>⚽ Actividades de Joaco</h3>${ds.flatMap(x => x.l.map(e => { const w = exWarn(e, x.d.getDay(), x.d); return `<div class="item" onclick="A.go('joaco')" ${KB}><span class="mico" aria-hidden="true">⚽</span><div class="t"><div>${x.n ? 'Mañana' : 'Hoy'}: ${esc(e.n)}${exHora(e) ? ' · ' + exHora(e) : ''}</div><div class="meta">${exQuien(e)}${e.lu ? ' · ' + esc(e.lu) : ''}</div>${w.length ? `<div class="meta"><span class="tag w">⚠ ${esc(w.join(' · '))}</span></div>` : ''}</div></div>`; })).join('')}</div>`;
+}
+/* Ficha de Joaco (ítem 63): documento opcional checks.ficha {id, os, af, pe, pt, al, no, ct:[{id,n,r,t}]}. os = obra social, af = nº de afiliado, pe/pt = pediatra y su teléfono, al = alergias, no = notas, ct = contactos de emergencia (nombre, relación, teléfono). Si falta o está mal formado se lee vacío; no hace falta migración. */
+const FTX = {os:60, af:40, pe:60, pt:30, al:300, no:300};
+function fiDoc(){ const d = S.checks.ficha, o = {id:'ficha'};
+  Object.keys(FTX).forEach(k => { o[k] = d && typeof d[k] === 'string' ? d[k].trim().slice(0, FTX[k]) : ''; });
+  o.ct = d && Array.isArray(d.ct) ? d.ct.filter(c => c && typeof c === 'object' && typeof c.id === 'string' && typeof c.n === 'string' && c.n.trim())
+    .map(c => ({id:c.id, n:c.n.trim().slice(0, 40), r:typeof c.r === 'string' ? c.r.trim().slice(0, 30) : '', t:typeof c.t === 'string' ? c.t.trim().slice(0, 30) : ''})) : [];
+  return o; }
+function fiTel(t){ const x = String(t || '').replace(/[^\d+]/g, ''); return /\d{6,}/.test(x) ? x : ''; }
+function fiLlamar(t){ const x = fiTel(t); return x ? `<a class="b sm" href="tel:${x}" aria-label="Llamar al ${esc(t)}">Llamar</a>` : ''; }
+function fiHtml(){
+  const f = fiDoc(), fila = (t, v) => `<div class="item"><div class="t"><div class="meta">${t}</div><div>${v ? esc(v).replace(/\n/g, '<br>') : '<span class="muted">Sin cargar</span>'}</div></div></div>`;
+  return `<div class="card" id="ficha"><div class="row"><h3>🩺 Ficha de Joaco</h3><button class="b sm" onclick="A.fiForm()">Editar</button></div>
+    <p class="muted">Datos para tener a mano en una consulta o una urgencia. Los cargan ustedes; la app no inventa nada.</p>
+    ${fila('Obra social', f.os + (f.af ? ' · afiliado ' + f.af : ''))}
+    <div class="item"><div class="t"><div class="meta">Pediatra</div><div>${f.pe || f.pt ? esc(f.pe || '') + (f.pt ? ' · ' + esc(f.pt) : '') : '<span class="muted">Sin cargar</span>'}</div></div>${fiLlamar(f.pt)}</div>
+    ${fila('Alergias', f.al)}${f.no ? fila('Notas', f.no) : ''}
+    <div class="row"><h4>Contactos de emergencia</h4><button class="b sm" onclick="A.fiCt()">Sumar</button></div>
+    ${f.ct.map(c => `<div class="item"><div class="t" onclick="A.fiCt('${c.id}')" ${KB} aria-label="Editar contacto: ${esc(c.n)}"><div>${esc(c.n)}${c.r ? ' · ' + esc(c.r) : ''}</div><div class="meta">${c.t ? esc(c.t) : 'sin teléfono'}</div></div>${fiLlamar(c.t)}<button class="b sm" onclick="A.fiCt('${c.id}')" aria-label="Editar contacto: ${esc(c.n)}">Editar</button></div>`).join('') || '<p class="muted">No hay contactos. Sumá al menos dos personas a quienes llamar.</p>'}</div>`;
 }
 /* Ideas y antojos (ítem 36): lista aparte, sin urgencia; no cuenta como pendiente. */
 function ideasHtml(){
@@ -2476,6 +2496,24 @@ const A = {
     const i = doc.l.findIndex(x => x.id === o.id); if(i >= 0) doc.l[i] = o; else doc.l.push(o);
     A.close(); put('checks', doc, `${id ? 'editó' : 'anotó'} la actividad de Joaco: ${n}`); toast('Anotado ✔', u); },
   exDel(id){ const doc = exDoc(), e = doc.l.find(x => x.id === id); if(!e) return; const u = snapshot([['checks', 'extra']]); doc.l = doc.l.filter(x => x.id !== id); A.close(); put('checks', doc, `borró la actividad de Joaco: ${e.n}`); toast('Borrada', u); },
+  fiForm(){ const f = fiDoc(), inp = (k, l, ph, m) => `<label class="f" for="fi_${k}">${l}</label><input type="text" id="fi_${k}" maxlength="${m}" value="${esc(f[k])}" placeholder="${ph}" autocomplete="off">`;
+    A.open(`<h3>🩺 Ficha de Joaco</h3>${inp('os', 'Obra social', '', FTX.os)}${inp('af', 'Número de afiliado', '', FTX.af)}${inp('pe', 'Pediatra', '', FTX.pe)}<label class="f" for="fi_pt">Teléfono del pediatra</label><input type="tel" id="fi_pt" maxlength="30" value="${esc(f.pt)}" autocomplete="off">
+      <label class="f" for="fi_al">Alergias</label><textarea id="fi_al" maxlength="${FTX.al}" rows="3" placeholder="Si no tiene, podés escribir «Ninguna conocida»">${esc(f.al)}</textarea>
+      <label class="f" for="fi_no">Notas (opcional)</label><textarea id="fi_no" maxlength="${FTX.no}" rows="3">${esc(f.no)}</textarea>
+      <div class="btns"><button class="pri" onclick="A.fiSave()">Guardar</button><button onclick="A.close()">Cancelar</button></div>`); },
+  fiSave(){ const d = fiDoc(), u = snapshot([['checks', 'ficha']]); Object.keys(FTX).forEach(k => { d[k] = $('#fi_' + k).value.trim().replace(/[ \t]+/g, ' ').slice(0, FTX[k]); });
+    A.close(); put('checks', d, 'actualizó la ficha de Joaco'); toast('Ficha guardada ✔', u); },
+  fiCt(id){ const c = id ? fiDoc().ct.find(x => x.id === id) : null; if(id && !c) return;
+    A.open(`<h3>${c ? 'Editar contacto' : 'Sumar contacto de emergencia'}</h3>
+      <label class="f" for="fc_n">Nombre</label><input type="text" id="fc_n" maxlength="40" value="${c ? esc(c.n) : ''}" autocomplete="off">
+      <label class="f" for="fc_r">Relación (opcional)</label><input type="text" id="fc_r" maxlength="30" value="${c ? esc(c.r) : ''}" placeholder="Ej: abuela, tío" autocomplete="off">
+      <label class="f" for="fc_t">Teléfono</label><input type="tel" id="fc_t" maxlength="30" value="${c ? esc(c.t) : ''}" autocomplete="off">
+      <div class="btns"><button class="pri" onclick="A.fiCtSave('${c ? c.id : ''}')">Guardar</button>${c ? `<button onclick="A.fiCtDel('${c.id}')">Borrar</button>` : ''}<button onclick="A.close()">Cancelar</button></div>`); },
+  fiCtSave(id){ const n = $('#fc_n').value.trim().replace(/\s+/g, ' ').slice(0, 40); if(!n) return toast('Escribí el nombre');
+    const d = fiDoc(), u = snapshot([['checks', 'ficha']]), o = {id:id || uid(), n, r:$('#fc_r').value.trim().slice(0, 30), t:$('#fc_t').value.trim().slice(0, 30)};
+    const i = d.ct.findIndex(x => x.id === o.id); if(i >= 0) d.ct[i] = o; else d.ct.push(o);
+    A.close(); put('checks', d, `${id ? 'editó' : 'sumó'} el contacto de emergencia de Joaco: ${n}`); toast('Guardado ✔', u); },
+  fiCtDel(id){ const d = fiDoc(), c = d.ct.find(x => x.id === id); if(!c) return; const u = snapshot([['checks', 'ficha']]); d.ct = d.ct.filter(x => x.id !== id); A.close(); put('checks', d, `borró el contacto de Joaco: ${c.n}`); toast('Borrado', u); },
   agLimpiar(){ const doc = agDoc(), n = doc.ev.filter(x => x.ok).length; if(!n) return; const u = snapshot([['checks', 'agenda']]); doc.ev = doc.ev.filter(x => !x.ok); put('checks', doc, 'limpió la agenda de Joaco'); toast(`Quité ${n}`, u); },
   horCopy(x, k){ $('#f_hor').value = hor().dias[k].join('\n'); },
   horSave(x){ const d = hor(), u = snapshot([['checks', 'horario']]), n = d.dias[x].length;
@@ -2984,6 +3022,7 @@ function vJoaco(){
     ${mi.map(o => `<label class="item"><input type="checkbox" class="${pc('m:' + o.k).trim()}" ${done[o.k] ? 'checked' : ''} onchange="A.mochila('${o.k}')"><div class="t"><div>${esc(o.t)}</div>${done[o.k] ? `<div class="meta">${esc(M[done[o.k]]?.n)}</div>` : ''}</div></label>`).join('')}
     <div class="sub">${mi.some(o => o.ex) ? `Incluye lo del horario de ${md.hoy ? 'hoy' : 'del ' + DOWL[md.x]}. ` : ''}Se reinicia cada día.</div></div>`;
 
+  h += fiHtml();
   h += horHtml();
   h += agHtml();
   h += cuHtml();
