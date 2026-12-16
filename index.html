@@ -780,10 +780,11 @@ const VENC = [
   {n:'Luz', i:'💡', r:1}, {n:'Gas', i:'🔥', r:1}, {n:'Internet y cable', i:'📶', r:1}
 ];
 const VREP = {0:'Una sola vez', 1:'Cada mes', 2:'Cada 2 meses', 3:'Cada 3 meses', 6:'Cada 6 meses', 12:'Cada año'};
-const VERSION = '1.50.0';
+const VERSION = '1.51.0';
 const SCHEMA = 8; // versión de la estructura de datos guardados (ver MIGRATIONS)
 /* Novedades: la primera es la versión actual. "hechas" = ítems del plan de 100 tildados hasta esa versión. */
 const NEWS = [
+  {v:'1.51.0', d:'2026-12-16', hechas:64, items:['Vacunas de Joaco (ítem 64): en Joaco hay una tarjeta nueva «💉 Vacunas» con el Calendario Nacional de Vacunación 2026 del Ministerio de Salud, de recién nacido a los 11 años. Cargás la fecha de nacimiento y la app calcula cuándo le toca cada dosis y cuáles son las próximas.','Tocás una dosis para marcarla como aplicada (con la fecha, si la sabés) o la sacás; cada edad tiene «Marcar todas» con «Deshacer». Las dosis solo para zonas de riesgo se muestran aparte.','No viene nada marcado ni cargado: lo que ya se dio, lo marcan ustedes mirando el carnet. Es una guía, no reemplaza al pediatra: pendiente de revisión de Gonzalo.']},
   {v:'1.50.0', d:'2026-12-15', hechas:63, items:['Ficha de Joaco (ítem 63): en Joaco hay una tarjeta nueva «🩺 Ficha de Joaco» con la obra social y el número de afiliado, el pediatra (con botón para llamarlo), las alergias, notas y los contactos de emergencia, cada uno con su botón «Llamar».','No viene nada cargado: Gonzalo y Dani escriben los datos reales. Tus datos quedan como estaban.']},
   {v:'1.49.0', d:'2026-12-14', hechas:62, items:['Actividades extraescolares (ítem 62): en Joaco hay una tarjeta nueva «⚽ Actividades extraescolares» para anotar cada actividad con sus días, el horario, el lugar, quién lo lleva y quién lo busca.','Si quien lleva o busca no está disponible ese día (guardia de Gonzalo o posgrado de Dani), aparece un aviso en la actividad y en Hoy.','En Hoy aparece «⚽ Actividades de Joaco» cuando hay una hoy o mañana. No viene nada cargado: Gonzalo y Dani anotan las reales. Tus datos quedan como estaban.']},
   {v:'1.48.0', d:'2026-12-13', hechas:61, items:['Cumpleaños de compañeros (ítem 61): en Joaco hay una tarjeta nueva «🎂 Cumpleaños de compañeros» para anotar el nombre, el día y el mes, y una idea de regalo. Dice «hoy», «mañana» o «en N días» y se marca «Regalo comprado» con «Deshacer».','En Hoy aparece «🎂 Cumpleaños» desde 7 días antes si falta comprar el regalo (y hoy o mañana aunque ya esté comprado, para que no se olvide de llevarlo). Se repite solo cada año.','No viene nada cargado: Gonzalo y Dani anotan los cumpleaños reales. Tus datos quedan como estaban.']},
@@ -1494,6 +1495,72 @@ function fiHtml(){
     <div class="row"><h4>Contactos de emergencia</h4><button class="b sm" onclick="A.fiCt()">Sumar</button></div>
     ${f.ct.map(c => `<div class="item"><div class="t" onclick="A.fiCt('${c.id}')" ${KB} aria-label="Editar contacto: ${esc(c.n)}"><div>${esc(c.n)}${c.r ? ' · ' + esc(c.r) : ''}</div><div class="meta">${c.t ? esc(c.t) : 'sin teléfono'}</div></div>${fiLlamar(c.t)}<button class="b sm" onclick="A.fiCt('${c.id}')" aria-label="Editar contacto: ${esc(c.n)}">Editar</button></div>`).join('') || '<p class="muted">No hay contactos. Sumá al menos dos personas a quienes llamar.</p>'}</div>`;
 }
+/* Vacunas (ítem 64): documento opcional checks.vacunas {id, nac:'AAAA-MM-DD', ap:{clave:'AAAA-MM-DD'|'1'}}. Calendario Nacional de Vacunación 2026 (Ministerio de Salud de la Nación, afiche del 10/03/2026, argentina.gob.ar/salud/vacunas) y Res. 339/2026 (triple viral). m = meses de edad; y = año en que cumple esa edad; z = solo zona de riesgo. Si falta o está mal formado se lee vacío; sin migración. Pendiente de revisión de Gonzalo. */
+const VAG = [['rn','Recién nacido'],['m2','2 meses'],['m3','3 meses'],['m4','4 meses'],['m5','5 meses'],['m6','6 meses'],['m12','12 meses'],['m15','15 a 18 meses'],['a5','5 años'],['a11','11 años'],['an','Todos los años']];
+const VAC = [
+  {k:'bcg', g:'rn', v:'BCG', d:'Dosis única', m:0, n:'Antes de salir de la maternidad.'},
+  {k:'hb0', g:'rn', v:'Hepatitis B', d:'Dosis neonatal', m:0, n:'En las primeras 12 horas de vida.'},
+  {k:'nc1', g:'m2', v:'Neumococo conjugada', d:'1.ª dosis', m:2}, {k:'qu1', g:'m2', v:'Quíntuple (pentavalente)', d:'1.ª dosis', m:2},
+  {k:'ip1', g:'m2', v:'IPV (polio)', d:'1.ª dosis', m:2}, {k:'ro1', g:'m2', v:'Rotavirus', d:'1.ª dosis', m:2},
+  {k:'me1', g:'m3', v:'Meningococo ACYW', d:'1.ª dosis', m:3},
+  {k:'nc2', g:'m4', v:'Neumococo conjugada', d:'2.ª dosis', m:4}, {k:'qu2', g:'m4', v:'Quíntuple (pentavalente)', d:'2.ª dosis', m:4},
+  {k:'ip2', g:'m4', v:'IPV (polio)', d:'2.ª dosis', m:4}, {k:'ro2', g:'m4', v:'Rotavirus', d:'2.ª dosis', m:4},
+  {k:'me2', g:'m5', v:'Meningococo ACYW', d:'2.ª dosis', m:5},
+  {k:'qu3', g:'m6', v:'Quíntuple (pentavalente)', d:'3.ª dosis', m:6}, {k:'ip3', g:'m6', v:'IPV (polio)', d:'3.ª dosis', m:6},
+  {k:'nc3', g:'m12', v:'Neumococo conjugada', d:'Refuerzo', m:12}, {k:'ha1', g:'m12', v:'Hepatitis A', d:'Dosis única', m:12}, {k:'tv1', g:'m12', v:'Triple viral', d:'1.ª dosis', m:12},
+  {k:'qur', g:'m15', v:'Quíntuple (pentavalente)', d:'1.º refuerzo', m:15, n:'Entre los 15 y los 18 meses.'}, {k:'mer', g:'m15', v:'Meningococo ACYW', d:'Refuerzo', m:15},
+  {k:'va1', g:'m15', v:'Varicela', d:'1.ª dosis', m:15},
+  {k:'tv2', g:'m15', v:'Triple viral', d:'2.ª dosis', m:15, n:'Entre los 15 y los 18 meses (Res. 339/2026). Quienes nacieron hasta el 30/6/2024 se la dan a los 5 años.'},
+  {k:'fa1', g:'m15', v:'Fiebre amarilla', d:'1.ª dosis', m:18, z:1, n:'A los 18 meses. Solo para residentes en zonas de riesgo.'},
+  {k:'ip5', g:'a5', v:'IPV (polio)', d:'Refuerzo', y:5, n:'El calendario 2026 lo indica para los nacidos en 2021.'},
+  {k:'va2', g:'a5', v:'Varicela', d:'2.ª dosis', y:5}, {k:'tbc', g:'a5', v:'Triple bacteriana celular (DTP)', d:'2.º refuerzo', y:5},
+  {k:'me11', g:'a11', v:'Meningococo ACYW', d:'Dosis única', y:11}, {k:'vph', g:'a11', v:'VPH (papiloma humano)', d:'Dosis única', y:11, n:'Varones y mujeres.'},
+  {k:'tba', g:'a11', v:'Triple bacteriana acelular (dTpa)', d:'Refuerzo', y:11},
+  {k:'hb', g:'a11', v:'Hepatitis B', d:'Revisar el esquema', y:11, n:'Si no tiene el esquema completo, hay que iniciarlo o completarlo.'},
+  {k:'tvr', g:'a11', v:'Triple viral', d:'Revisar el esquema', y:11, n:'Si no tiene dos dosis de triple viral (o una de triple viral y una de doble viral) después del año de vida, hay que completar.'},
+  {k:'fa11', g:'a11', v:'Fiebre amarilla', d:'Refuerzo', y:11, z:1, n:'Solo residentes en zonas de riesgo que recibieron la 1.ª dosis antes de los 2 años.'}
+];
+function vaItems(){ const y = new Date().getFullYear(); return VAC.concat([{k:'gri' + y, g:'an', v:'Antigripal ' + y, d:'Dosis anual', an:1, n:'Se aplica todos los años desde los 6 meses. Marcá la de este año cuando se la den.'}]); }
+function vaOkF(v){ return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(parseDk(v).getTime()) && dk(parseDk(v)) === v; }
+function vaDoc(){ const d = S.checks.vacunas, o = {id:'vacunas', nac:'', ap:{}};
+  if(d && vaOkF(d.nac)) o.nac = d.nac;
+  if(d && d.ap && typeof d.ap === 'object' && !Array.isArray(d.ap)) Object.keys(d.ap).forEach(k => { const v = d.ap[k]; if(/^[a-z0-9]{2,12}$/.test(k) && (v === '1' || vaOkF(v))) o.ap[k] = v; });
+  return o; }
+function vaF(dt){ return `${dt.getDate()}/${dt.getMonth() + 1}/${dt.getFullYear()}`; }
+function vaWhen(x, nac){ if(!nac || x.an) return null; const [Y, M, D] = nac.split('-').map(Number);
+  const y = x.k === 'tv2' && nac < '2024-07-01' ? 5 : x.y;
+  if(y) return {from:new Date(Y + y, 0, 1), yr:Y + y};
+  const t = new Date(Y, M - 1 + (x.m || 0), 1); t.setDate(Math.min(D, new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate())); return {from:t, yr:0}; }
+function vaRel(from, today){ const n = Math.round((from - today) / 86400000); return n < 31 ? `en ${n} ${n === 1 ? 'día' : 'días'}` : `en ${Math.round(n / 30.4)} meses`; }
+function vaList(d, today){ return vaItems().map(x => { const ap = d.ap[x.k], w = vaWhen(x, d.nac); let s, t;
+  if(ap){ s = 'ok'; t = ap.length > 1 ? 'Aplicada el ' + vaF(parseDk(ap)) : 'Aplicada'; }
+  else if(x.an){ s = 'an'; t = 'Sin marcar este año'; }
+  else if(x.z){ s = 'zona'; t = 'Solo si vive en zona de riesgo'; }
+  else if(!w){ s = 'sd'; t = ''; }
+  else if(w.from > today){ s = 'prox'; t = w.yr ? `Le toca en ${w.yr}` : `Desde el ${vaF(w.from)} (${vaRel(w.from, today)})`; }
+  else if(w.yr && w.yr === today.getFullYear()){ s = 'ahora'; t = 'Le toca este año'; }
+  else { s = 'falta'; t = 'Sin marcar · fijate en el carnet'; }
+  return {x, s, t, from:w ? w.from : null}; }); }
+function vaHtml(){
+  const d = vaDoc(), n0 = new Date(), today = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate()), L = vaList(d, today);
+  const ahora = L.filter(r => r.s === 'ahora'), prox = L.filter(r => r.s === 'prox').sort((a, b) => a.from - b.from), falta = L.filter(r => r.s === 'falta');
+  const sig = prox.length ? prox.filter(r => +r.from === +prox[0].from) : [], nom = a => [...new Set(a.map(r => r.x.v))].join(', ');
+  const resumen = !d.nac ? '<p class="muted">Cargá la fecha de nacimiento y la app calcula cuándo le toca cada dosis.</p>'
+    : `${ahora.length ? `<div class="item"><div class="t"><div>Le toca este año</div><div class="meta">${esc(nom(ahora))}</div></div></div>` : ''}
+    ${sig.length ? `<div class="item"><div class="t"><div>Próxima${sig.length > 1 ? 's' : ''} dosis</div><div class="meta">${esc(nom(sig))} · ${sig[0].t.replace(/^Desde el /, 'desde el ')}</div></div></div>` : ''}
+    ${!ahora.length && !sig.length ? '<p class="muted">No hay dosis próximas en el calendario hasta los 11 años.</p>' : ''}
+    ${falta.length ? `<p class="muted">${falta.length} ${falta.length === 1 ? 'dosis sin marcar' : 'dosis sin marcar'}: si ya se las dieron, marcalas mirando el carnet de vacunación.</p>` : ''}`;
+  const grupos = VAG.map(([g, nm]) => { const r = L.filter(q => q.x.g === g); if(!r.length) return '';
+    const hechas = r.filter(q => q.s === 'ok').length, pend = r.filter(q => q.s !== 'ok' && q.s !== 'zona' && q.s !== 'an').length;
+    const abierto = vaOp[g] !== undefined ? vaOp[g] : r.some(q => q.s === 'ahora' || (sig.length && sig.includes(q)));
+    return `<details ${abierto ? 'open' : ''} ontoggle="A.vaOpen('${g}', this.open)"><summary>${nm} <span class="muted">· ${hechas}/${r.length}</span></summary>
+      ${pend > 1 ? `<div class="btns"><button class="b sm" onclick="A.vaGrupo('${g}')" aria-label="Marcar como aplicadas todas las de ${esc(nm)}">Marcar todas como aplicadas</button></div>` : ''}
+      ${r.map(q => `<div class="item"><div class="t" onclick="A.vaForm('${q.x.k}')" ${KB} aria-label="${esc(q.x.v)}, ${esc(q.x.d)}: ${q.s === 'ok' ? 'aplicada' : 'sin marcar'}"><div>${q.s === 'ok' ? '✔ ' : ''}${esc(q.x.v)} · ${esc(q.x.d)}</div><div class="meta">${esc(q.t)}${q.x.n ? (q.t ? ' · ' : '') + esc(q.x.n) : ''}</div></div><button class="b sm" onclick="A.vaForm('${q.x.k}')" aria-label="${q.s === 'ok' ? 'Editar' : 'Marcar'}: ${esc(q.x.v)}, ${esc(q.x.d)}">${q.s === 'ok' ? 'Editar' : 'Marcar'}</button></div>`).join('')}</details>`; }).join('');
+  return `<div class="card" id="vacunas"><div class="row"><h3>💉 Vacunas</h3><button class="b sm" onclick="A.vaNac()">${d.nac ? 'Nació el ' + vaF(parseDk(d.nac)) : 'Fecha de nacimiento'}</button></div>
+    <p class="muted">Calendario Nacional de Vacunación 2026 del Ministerio de Salud. Es una guía, no reemplaza al pediatra ni al carnet.</p>
+    ${resumen}${grupos}<p class="muted">Fuente: <a href="https://www.argentina.gob.ar/salud/vacunas" target="_blank" rel="noopener">argentina.gob.ar/salud/vacunas</a></p></div>`;
+}
+let vaOp = {};
 /* Ideas y antojos (ítem 36): lista aparte, sin urgencia; no cuenta como pendiente. */
 function ideasHtml(){
   const l = Object.values(S.ideas || {}).filter(x => x && x.text).sort((a, b) => (b.at || 0) - (a.at || 0));
@@ -2514,6 +2581,19 @@ const A = {
     const i = d.ct.findIndex(x => x.id === o.id); if(i >= 0) d.ct[i] = o; else d.ct.push(o);
     A.close(); put('checks', d, `${id ? 'editó' : 'sumó'} el contacto de emergencia de Joaco: ${n}`); toast('Guardado ✔', u); },
   fiCtDel(id){ const d = fiDoc(), c = d.ct.find(x => x.id === id); if(!c) return; const u = snapshot([['checks', 'ficha']]); d.ct = d.ct.filter(x => x.id !== id); A.close(); put('checks', d, `borró el contacto de Joaco: ${c.n}`); toast('Borrado', u); },
+  vaOpen(g, o){ vaOp[g] = o; },
+  vaNac(){ const d = vaDoc(); A.open(`<h3>🎂 Fecha de nacimiento de Joaco</h3><p class="muted">Con la fecha, la app calcula qué dosis le tocan y cuándo.</p><label class="f" for="va_n">Fecha de nacimiento</label><input type="date" id="va_n" value="${esc(d.nac)}" max="${dk()}">
+      <div class="btns"><button class="pri" onclick="A.vaNacSave()">Guardar</button><button onclick="A.close()">Cancelar</button></div>`); },
+  vaNacSave(){ const v = $('#va_n').value; if(!vaOkF(v) || v > dk() || v < '2000-01-01') return toast('Elegí una fecha válida');
+    const d = vaDoc(), u = snapshot([['checks', 'vacunas']]); d.nac = v; A.close(); put('checks', d, 'cargó la fecha de nacimiento de Joaco'); toast('Guardado ✔', u); },
+  vaForm(k){ const x = vaItems().find(q => q.k === k); if(!x) return; const ap = vaDoc().ap[k];
+    A.open(`<h3>💉 ${esc(x.v)}</h3><p class="muted">${esc(x.d)}${x.n ? ' · ' + esc(x.n) : ''}</p><label class="f" for="va_f">Fecha en que se la dieron (opcional)</label><input type="date" id="va_f" value="${ap && ap.length > 1 ? esc(ap) : ''}" max="${dk()}">
+      <div class="btns"><button class="pri" onclick="A.vaSave('${k}')">${ap ? 'Guardar' : 'Marcar como aplicada'}</button>${ap ? `<button onclick="A.vaQuitar('${k}')">Quitar la marca</button>` : ''}<button onclick="A.close()">Cancelar</button></div>`); },
+  vaSave(k){ const x = vaItems().find(q => q.k === k); if(!x) return; const f = $('#va_f').value; if(f && (!vaOkF(f) || f > dk())) return toast('Elegí una fecha válida');
+    const d = vaDoc(), u = snapshot([['checks', 'vacunas']]); d.ap[k] = f || '1'; A.close(); put('checks', d, `marcó como aplicada la vacuna de Joaco: ${x.v} (${x.d})`); toast('Marcada ✔', u); },
+  vaQuitar(k){ const x = vaItems().find(q => q.k === k), d = vaDoc(); if(!x || !d.ap[k]) return; const u = snapshot([['checks', 'vacunas']]); delete d.ap[k]; A.close(); put('checks', d, `sacó la marca de la vacuna de Joaco: ${x.v} (${x.d})`); toast('Marca quitada', u); },
+  vaGrupo(g){ const d = vaDoc(), l = vaItems().filter(x => x.g === g && !x.z && !x.an && !d.ap[x.k]); if(!l.length) return; const u = snapshot([['checks', 'vacunas']]);
+    l.forEach(x => { d.ap[x.k] = '1'; }); put('checks', d, `marcó ${l.length} vacunas de Joaco como aplicadas`); toast(`Marqué ${l.length} ✔`, u); },
   agLimpiar(){ const doc = agDoc(), n = doc.ev.filter(x => x.ok).length; if(!n) return; const u = snapshot([['checks', 'agenda']]); doc.ev = doc.ev.filter(x => !x.ok); put('checks', doc, 'limpió la agenda de Joaco'); toast(`Quité ${n}`, u); },
   horCopy(x, k){ $('#f_hor').value = hor().dias[k].join('\n'); },
   horSave(x){ const d = hor(), u = snapshot([['checks', 'horario']]), n = d.dias[x].length;
@@ -3023,6 +3103,7 @@ function vJoaco(){
     <div class="sub">${mi.some(o => o.ex) ? `Incluye lo del horario de ${md.hoy ? 'hoy' : 'del ' + DOWL[md.x]}. ` : ''}Se reinicia cada día.</div></div>`;
 
   h += fiHtml();
+  h += vaHtml();
   h += horHtml();
   h += agHtml();
   h += cuHtml();
