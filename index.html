@@ -780,10 +780,11 @@ const VENC = [
   {n:'Luz', i:'💡', r:1}, {n:'Gas', i:'🔥', r:1}, {n:'Internet y cable', i:'📶', r:1}
 ];
 const VREP = {0:'Una sola vez', 1:'Cada mes', 2:'Cada 2 meses', 3:'Cada 3 meses', 6:'Cada 6 meses', 12:'Cada año'};
-const VERSION = '1.51.0';
+const VERSION = '1.52.0';
 const SCHEMA = 8; // versión de la estructura de datos guardados (ver MIGRATIONS)
 /* Novedades: la primera es la versión actual. "hechas" = ítems del plan de 100 tildados hasta esa versión. */
 const NEWS = [
+  {v:'1.52.0', d:'2026-12-17', hechas:65, items:['Controles de Joaco (ítem 65): en Joaco hay una tarjeta nueva «📏 Controles» para anotar cada control con su fecha y, si quieren, el peso y la talla, más una nota (por ejemplo, qué dijo el pediatra).','Muestra el historial de lo más nuevo a lo más viejo y cuánto cambió el peso y la talla respecto del control anterior. Se edita tocando y se borra con «Deshacer».','No viene nada cargado y la app no interpreta los valores ni da percentiles: es solo un registro para llevar a la consulta.']},
   {v:'1.51.0', d:'2026-12-16', hechas:64, items:['Vacunas de Joaco (ítem 64): en Joaco hay una tarjeta nueva «💉 Vacunas» con el Calendario Nacional de Vacunación 2026 del Ministerio de Salud, de recién nacido a los 11 años. Cargás la fecha de nacimiento y la app calcula cuándo le toca cada dosis y cuáles son las próximas.','Tocás una dosis para marcarla como aplicada (con la fecha, si la sabés) o la sacás; cada edad tiene «Marcar todas» con «Deshacer». Las dosis solo para zonas de riesgo se muestran aparte.','No viene nada marcado ni cargado: lo que ya se dio, lo marcan ustedes mirando el carnet. Es una guía, no reemplaza al pediatra: pendiente de revisión de Gonzalo.']},
   {v:'1.50.0', d:'2026-12-15', hechas:63, items:['Ficha de Joaco (ítem 63): en Joaco hay una tarjeta nueva «🩺 Ficha de Joaco» con la obra social y el número de afiliado, el pediatra (con botón para llamarlo), las alergias, notas y los contactos de emergencia, cada uno con su botón «Llamar».','No viene nada cargado: Gonzalo y Dani escriben los datos reales. Tus datos quedan como estaban.']},
   {v:'1.49.0', d:'2026-12-14', hechas:62, items:['Actividades extraescolares (ítem 62): en Joaco hay una tarjeta nueva «⚽ Actividades extraescolares» para anotar cada actividad con sus días, el horario, el lugar, quién lo lleva y quién lo busca.','Si quien lleva o busca no está disponible ese día (guardia de Gonzalo o posgrado de Dani), aparece un aviso en la actividad y en Hoy.','En Hoy aparece «⚽ Actividades de Joaco» cuando hay una hoy o mañana. No viene nada cargado: Gonzalo y Dani anotan las reales. Tus datos quedan como estaban.']},
@@ -1494,6 +1495,25 @@ function fiHtml(){
     ${fila('Alergias', f.al)}${f.no ? fila('Notas', f.no) : ''}
     <div class="row"><h4>Contactos de emergencia</h4><button class="b sm" onclick="A.fiCt()">Sumar</button></div>
     ${f.ct.map(c => `<div class="item"><div class="t" onclick="A.fiCt('${c.id}')" ${KB} aria-label="Editar contacto: ${esc(c.n)}"><div>${esc(c.n)}${c.r ? ' · ' + esc(c.r) : ''}</div><div class="meta">${c.t ? esc(c.t) : 'sin teléfono'}</div></div>${fiLlamar(c.t)}<button class="b sm" onclick="A.fiCt('${c.id}')" aria-label="Editar contacto: ${esc(c.n)}">Editar</button></div>`).join('') || '<p class="muted">No hay contactos. Sumá al menos dos personas a quienes llamar.</p>'}</div>`;
+}
+/* Controles de Joaco (ítem 65): documento opcional checks.controles {id, l:[{id, f:'AAAA-MM-DD', p:kg|null, t:cm|null, no}]}. Peso y talla son opcionales. Si falta o está mal formado se lee vacío; sin migración. La app no interpreta los valores (sin percentiles). */
+function coNum(v, mn, mx){ const n = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() ? parseFloat(v.replace(',', '.')) : NaN); return isFinite(n) && n >= mn && n <= mx ? Math.round(n * 10) / 10 : null; }
+function coDoc(){ const d = S.checks.controles, o = {id:'controles', l:[]};
+  if(d && Array.isArray(d.l)) o.l = d.l.filter(c => c && typeof c === 'object' && typeof c.id === 'string' && vaOkF(c.f))
+    .map(c => ({id:c.id, f:c.f, p:coNum(c.p, 0.5, 300), t:coNum(c.t, 20, 250), no:typeof c.no === 'string' ? c.no.trim().slice(0, 200) : ''}))
+    .sort((a, b) => b.f.localeCompare(a.f) || a.id.localeCompare(b.id));
+  return o; }
+function coFmt(n){ return String(n).replace('.', ','); }
+function coDif(a, b, u){ if(a == null || b == null) return ''; const d = Math.round((a - b) * 10) / 10; return d === 0 ? ` (igual que antes)` : ` (${d > 0 ? '+' : '−'}${coFmt(Math.abs(d))} ${u})`; }
+function coHtml(){
+  const l = coDoc().l;
+  const fila = (c, i) => { const prev = l.slice(i + 1).find(x => x.p != null), prevT = l.slice(i + 1).find(x => x.t != null);
+    return `<div class="item" onclick="A.coForm('${c.id}')" ${KB} aria-label="Editar control del ${esc(vaF(parseDk(c.f)))}"><div class="t"><div>${esc(vaF(parseDk(c.f)))}</div>
+    <div class="meta">${c.p != null ? 'Peso ' + coFmt(c.p) + ' kg' + (prev ? coDif(c.p, prev.p, 'kg') : '') : ''}${c.p != null && c.t != null ? ' · ' : ''}${c.t != null ? 'Talla ' + coFmt(c.t) + ' cm' + (prevT ? coDif(c.t, prevT.t, 'cm') : '') : ''}${c.p == null && c.t == null ? 'Sin peso ni talla' : ''}</div>
+    ${c.no ? `<div class="meta">${esc(c.no)}</div>` : ''}</div><button class="b sm" onclick="event.stopPropagation(); A.coForm('${c.id}')" aria-label="Editar control del ${esc(vaF(parseDk(c.f)))}">Editar</button></div>`; };
+  return `<div class="card" id="controles"><div class="row"><h3>📏 Controles</h3><button class="b sm" onclick="A.coForm()">Sumar</button></div>
+    <p class="muted">Anotá cada control con la fecha y, si querés, el peso y la talla. Es un registro para llevar a la consulta: la app no interpreta los valores.</p>
+    ${l.map(fila).join('') || '<p class="muted">Todavía no hay controles anotados.</p>'}</div>`;
 }
 /* Vacunas (ítem 64): documento opcional checks.vacunas {id, nac:'AAAA-MM-DD', ap:{clave:'AAAA-MM-DD'|'1'}}. Calendario Nacional de Vacunación 2026 (Ministerio de Salud de la Nación, afiche del 10/03/2026, argentina.gob.ar/salud/vacunas) y Res. 339/2026 (triple viral). m = meses de edad; y = año en que cumple esa edad; z = solo zona de riesgo. Si falta o está mal formado se lee vacío; sin migración. Pendiente de revisión de Gonzalo. */
 const VAG = [['rn','Recién nacido'],['m2','2 meses'],['m3','3 meses'],['m4','4 meses'],['m5','5 meses'],['m6','6 meses'],['m12','12 meses'],['m15','15 a 18 meses'],['a5','5 años'],['a11','11 años'],['an','Todos los años']];
@@ -2581,6 +2601,19 @@ const A = {
     const i = d.ct.findIndex(x => x.id === o.id); if(i >= 0) d.ct[i] = o; else d.ct.push(o);
     A.close(); put('checks', d, `${id ? 'editó' : 'sumó'} el contacto de emergencia de Joaco: ${n}`); toast('Guardado ✔', u); },
   fiCtDel(id){ const d = fiDoc(), c = d.ct.find(x => x.id === id); if(!c) return; const u = snapshot([['checks', 'ficha']]); d.ct = d.ct.filter(x => x.id !== id); A.close(); put('checks', d, `borró el contacto de Joaco: ${c.n}`); toast('Borrado', u); },
+  coForm(id){ const c = id ? coDoc().l.find(x => x.id === id) : null; if(id && !c) return;
+    A.open(`<h3>📏 ${c ? 'Editar control' : 'Sumar control'}</h3><label class="f" for="co_f">Fecha del control</label><input type="date" id="co_f" value="${c ? esc(c.f) : dk()}" max="${dk()}">
+      <label class="f" for="co_p">Peso en kg (opcional)</label><input type="text" inputmode="decimal" id="co_p" maxlength="6" value="${c && c.p != null ? coFmt(c.p) : ''}" placeholder="Ej: 32,5" autocomplete="off">
+      <label class="f" for="co_t">Talla en cm (opcional)</label><input type="text" inputmode="decimal" id="co_t" maxlength="6" value="${c && c.t != null ? coFmt(c.t) : ''}" placeholder="Ej: 140" autocomplete="off">
+      <label class="f" for="co_n">Nota (opcional)</label><textarea id="co_n" maxlength="200" rows="2">${c ? esc(c.no) : ''}</textarea>
+      <div class="btns"><button class="pri" onclick="A.coSave('${c ? c.id : ''}')">Guardar</button>${c ? `<button onclick="A.coDel('${c.id}')">Borrar</button>` : ''}<button onclick="A.close()">Cancelar</button></div>`); },
+  coSave(id){ const f = $('#co_f').value; if(!vaOkF(f) || f > dk() || f < '2000-01-01') return toast('Elegí una fecha válida');
+    const pv = $('#co_p').value.trim(), tv = $('#co_t').value.trim(), p = coNum(pv, 0.5, 300), t = coNum(tv, 20, 250);
+    if(pv && p == null) return toast('El peso no parece válido (en kg)'); if(tv && t == null) return toast('La talla no parece válida (en cm)');
+    const d = coDoc(), u = snapshot([['checks', 'controles']]), o = {id:id || uid(), f, p, t, no:$('#co_n').value.trim().replace(/\s+/g, ' ').slice(0, 200)};
+    const i = d.l.findIndex(x => x.id === o.id); if(i >= 0) d.l[i] = o; else d.l.push(o);
+    A.close(); put('checks', d, `${id ? 'editó' : 'anotó'} un control de Joaco`); toast('Control guardado ✔', u); },
+  coDel(id){ const d = coDoc(), c = d.l.find(x => x.id === id); if(!c) return; const u = snapshot([['checks', 'controles']]); d.l = d.l.filter(x => x.id !== id); A.close(); put('checks', d, 'borró un control de Joaco'); toast('Borrado', u); },
   vaOpen(g, o){ vaOp[g] = o; },
   vaNac(){ const d = vaDoc(); A.open(`<h3>🎂 Fecha de nacimiento de Joaco</h3><p class="muted">Con la fecha, la app calcula qué dosis le tocan y cuándo.</p><label class="f" for="va_n">Fecha de nacimiento</label><input type="date" id="va_n" value="${esc(d.nac)}" max="${dk()}">
       <div class="btns"><button class="pri" onclick="A.vaNacSave()">Guardar</button><button onclick="A.close()">Cancelar</button></div>`); },
@@ -3104,6 +3137,7 @@ function vJoaco(){
 
   h += fiHtml();
   h += vaHtml();
+  h += coHtml();
   h += horHtml();
   h += agHtml();
   h += cuHtml();

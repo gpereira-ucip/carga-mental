@@ -1,5 +1,11 @@
 # Novedades de Carga Mental
 
+## v1.52.0 — 2026-12-17
+- Ítem 65 del plan: controles con historial. En Joaco, tarjeta «📏 Controles»: cada control lleva fecha, peso (kg) y talla (cm) opcionales y una nota. Se lista del más nuevo al más viejo con la diferencia de peso y talla respecto del control anterior que tenga ese dato; se edita tocando y se borra con «Deshacer». Valores aceptados: peso 0,5–300 kg, talla 20–250 cm, fecha no futura.
+- La app no interpreta los valores ni calcula percentiles ni da curvas de crecimiento (eso exigiría tablas oficiales, que no se copiaron): es solo un registro para llevar a la consulta.
+- Datos: documento opcional `checks.controles {id, l:[{id,f,p,t,no}]}`; si falta o está mal formado se lee vacío. Sin migración (SCHEMA sigue en 8). Sin datos precargados.
+- Pruebas ampliadas en tests/smoke.py (vacío sin crear datos, alta, diferencias, validaciones, edición, borrar con «Deshacer», documento roto, saneado, escape de HTML, 390 px en claro y oscuro).
+
 ## v1.51.0 — 2026-12-16
 - Ítem 64 del plan: vacunas de Joaco. En Joaco, tarjeta «💉 Vacunas» con el Calendario Nacional de Vacunación 2026, de recién nacido a 11 años, agrupado por edad. Con la fecha de nacimiento (que carga Gonzalo o Dani) calcula cuándo le toca cada dosis, qué le toca este año y cuáles son las próximas; las edades en meses se cuentan desde el nacimiento y las de 5 y 11 años valen para el año en que cumple esa edad. Cada dosis se marca como aplicada (con fecha opcional) o se quita; cada edad tiene «Marcar todas» con «Deshacer». Fiebre amarilla (solo zonas de riesgo) se muestra aparte y no cuenta como pendiente; el antigripal es anual.
 - Fuente oficial: Ministerio de Salud de la Nación, afiche «Calendario Nacional de Vacunación 2026» (PDF del 10/03/2026, enlazado desde https://www.argentina.gob.ar/salud/vacunas) y Resolución 339/2026 (Boletín Oficial 26/02/2026, https://www.argentina.gob.ar/normativa/nacional/norma-423397): triple viral 1.ª dosis a los 12 meses y 2.ª entre los 15 y 18 meses; los nacidos en 2021, 2022, 2023 y hasta el 30/6/2024 se la dan a los 5 años. Edades y dosis copiadas del afiche; el 11 años sale de la fila «Nacidos en 2015» (el calendario 2026 la aplica en el año en que cumplen 11).
