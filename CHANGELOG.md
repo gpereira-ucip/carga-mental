@@ -1,5 +1,10 @@
 # Novedades de Carga Mental
 
+## v1.53.0 — 2026-12-18
+- Ítem 66 del plan: contactos útiles. En Joaco, tarjeta «📇 Contactos útiles»: nombre, tipo (escuela, abuelos, pediatra y salud, familias amigas, otros), teléfono y nota opcional, con botón «Llamar». Se agrupan por tipo y por nombre; se editan tocando y se borran con «Deshacer».
+- Datos: documento opcional `checks.contactos {id, l:[{id,n,k,t,no}]}`; si falta o está mal formado se lee vacío; un tipo desconocido se lee como «otro». Sin migración (SCHEMA sigue en 8). Sin datos precargados: no se inventó ningún teléfono.
+- Pruebas ampliadas en tests/smoke.py (vacío sin crear datos, validación, alta, escape de HTML, enlace tel:, grupos, edición, borrar con «Deshacer», documento roto, saneado, 390 px en claro y oscuro).
+
 ## v1.52.0 — 2026-12-17
 - Ítem 65 del plan: controles con historial. En Joaco, tarjeta «📏 Controles»: cada control lleva fecha, peso (kg) y talla (cm) opcionales y una nota. Se lista del más nuevo al más viejo con la diferencia de peso y talla respecto del control anterior que tenga ese dato; se edita tocando y se borra con «Deshacer». Valores aceptados: peso 0,5–300 kg, talla 20–250 cm, fecha no futura.
 - La app no interpreta los valores ni calcula percentiles ni da curvas de crecimiento (eso exigiría tablas oficiales, que no se copiaron): es solo un registro para llevar a la consulta.

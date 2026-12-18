@@ -780,10 +780,11 @@ const VENC = [
   {n:'Luz', i:'💡', r:1}, {n:'Gas', i:'🔥', r:1}, {n:'Internet y cable', i:'📶', r:1}
 ];
 const VREP = {0:'Una sola vez', 1:'Cada mes', 2:'Cada 2 meses', 3:'Cada 3 meses', 6:'Cada 6 meses', 12:'Cada año'};
-const VERSION = '1.52.0';
+const VERSION = '1.53.0';
 const SCHEMA = 8; // versión de la estructura de datos guardados (ver MIGRATIONS)
 /* Novedades: la primera es la versión actual. "hechas" = ítems del plan de 100 tildados hasta esa versión. */
 const NEWS = [
+  {v:'1.53.0', d:'2026-12-18', hechas:66, items:['Contactos útiles (ítem 66): en Joaco hay una tarjeta nueva «📇 Contactos útiles» para tener a mano la escuela, los abuelos, el pediatra, las familias amigas y otros. Cada contacto lleva nombre, teléfono, una nota y un botón «Llamar».','Se agrupan por tipo, se editan tocándolos y se borran con «Deshacer». No viene nada cargado: Gonzalo y Dani escriben los reales. Tus datos quedan como estaban.']},
   {v:'1.52.0', d:'2026-12-17', hechas:65, items:['Controles de Joaco (ítem 65): en Joaco hay una tarjeta nueva «📏 Controles» para anotar cada control con su fecha y, si quieren, el peso y la talla, más una nota (por ejemplo, qué dijo el pediatra).','Muestra el historial de lo más nuevo a lo más viejo y cuánto cambió el peso y la talla respecto del control anterior. Se edita tocando y se borra con «Deshacer».','No viene nada cargado y la app no interpreta los valores ni da percentiles: es solo un registro para llevar a la consulta.']},
   {v:'1.51.0', d:'2026-12-16', hechas:64, items:['Vacunas de Joaco (ítem 64): en Joaco hay una tarjeta nueva «💉 Vacunas» con el Calendario Nacional de Vacunación 2026 del Ministerio de Salud, de recién nacido a los 11 años. Cargás la fecha de nacimiento y la app calcula cuándo le toca cada dosis y cuáles son las próximas.','Tocás una dosis para marcarla como aplicada (con la fecha, si la sabés) o la sacás; cada edad tiene «Marcar todas» con «Deshacer». Las dosis solo para zonas de riesgo se muestran aparte.','No viene nada marcado ni cargado: lo que ya se dio, lo marcan ustedes mirando el carnet. Es una guía, no reemplaza al pediatra: pendiente de revisión de Gonzalo.']},
   {v:'1.50.0', d:'2026-12-15', hechas:63, items:['Ficha de Joaco (ítem 63): en Joaco hay una tarjeta nueva «🩺 Ficha de Joaco» con la obra social y el número de afiliado, el pediatra (con botón para llamarlo), las alergias, notas y los contactos de emergencia, cada uno con su botón «Llamar».','No viene nada cargado: Gonzalo y Dani escriben los datos reales. Tus datos quedan como estaban.']},
@@ -1495,6 +1496,20 @@ function fiHtml(){
     ${fila('Alergias', f.al)}${f.no ? fila('Notas', f.no) : ''}
     <div class="row"><h4>Contactos de emergencia</h4><button class="b sm" onclick="A.fiCt()">Sumar</button></div>
     ${f.ct.map(c => `<div class="item"><div class="t" onclick="A.fiCt('${c.id}')" ${KB} aria-label="Editar contacto: ${esc(c.n)}"><div>${esc(c.n)}${c.r ? ' · ' + esc(c.r) : ''}</div><div class="meta">${c.t ? esc(c.t) : 'sin teléfono'}</div></div>${fiLlamar(c.t)}<button class="b sm" onclick="A.fiCt('${c.id}')" aria-label="Editar contacto: ${esc(c.n)}">Editar</button></div>`).join('') || '<p class="muted">No hay contactos. Sumá al menos dos personas a quienes llamar.</p>'}</div>`;
+}
+/* Contactos útiles (ítem 66): documento opcional checks.contactos {id, l:[{id, n, k, t, no}]}. k = tipo (escuela, abuelos, pediatra, familia, otro), t = teléfono, no = nota. Si falta o está mal formado se lee vacío; sin migración. */
+const CTK = [['escuela','Escuela','🏫'],['abuelos','Abuelos','👵'],['pediatra','Pediatra y salud','🩺'],['familia','Familias amigas','👫'],['otro','Otros','📌']];
+function ctDoc(){ const d = S.checks.contactos, o = {id:'contactos'};
+  o.l = d && Array.isArray(d.l) ? d.l.filter(c => c && typeof c === 'object' && typeof c.id === 'string' && typeof c.n === 'string' && c.n.trim())
+    .map(c => ({id:c.id, n:c.n.trim().slice(0, 40), k:CTK.some(x => x[0] === c.k) ? c.k : 'otro', t:typeof c.t === 'string' ? c.t.trim().slice(0, 30) : '', no:typeof c.no === 'string' ? c.no.trim().slice(0, 120) : ''})) : [];
+  return o; }
+function ctHtml(){
+  const l = ctDoc().l;
+  const fila = c => `<div class="item"><div class="t" onclick="A.ctForm('${c.id}')" ${KB} aria-label="Editar contacto: ${esc(c.n)}"><div>${esc(c.n)}</div><div class="meta">${c.t ? esc(c.t) : 'sin teléfono'}</div>${c.no ? `<div class="meta">${esc(c.no)}</div>` : ''}</div>${fiLlamar(c.t)}<button class="b sm" onclick="A.ctForm('${c.id}')" aria-label="Editar contacto: ${esc(c.n)}">Editar</button></div>`;
+  const grupos = CTK.map(k => { const g = l.filter(c => c.k === k[0]).sort((a, b) => a.n.localeCompare(b.n, 'es')); return g.length ? `<h4>${k[2]} ${k[1]}</h4>${g.map(fila).join('')}` : ''; }).join('');
+  return `<div class="card" id="contactos"><div class="row"><h3>📇 Contactos útiles</h3><button class="b sm" onclick="A.ctForm()">Sumar</button></div>
+    <p class="muted">Teléfonos que conviene tener a mano: escuela, abuelos, pediatra y familias amigas. Los cargan ustedes.</p>
+    ${grupos || '<p class="muted">Todavía no hay contactos anotados.</p>'}</div>`;
 }
 /* Controles de Joaco (ítem 65): documento opcional checks.controles {id, l:[{id, f:'AAAA-MM-DD', p:kg|null, t:cm|null, no}]}. Peso y talla son opcionales. Si falta o está mal formado se lee vacío; sin migración. La app no interpreta los valores (sin percentiles). */
 function coNum(v, mn, mx){ const n = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() ? parseFloat(v.replace(',', '.')) : NaN); return isFinite(n) && n >= mn && n <= mx ? Math.round(n * 10) / 10 : null; }
@@ -2601,6 +2616,18 @@ const A = {
     const i = d.ct.findIndex(x => x.id === o.id); if(i >= 0) d.ct[i] = o; else d.ct.push(o);
     A.close(); put('checks', d, `${id ? 'editó' : 'sumó'} el contacto de emergencia de Joaco: ${n}`); toast('Guardado ✔', u); },
   fiCtDel(id){ const d = fiDoc(), c = d.ct.find(x => x.id === id); if(!c) return; const u = snapshot([['checks', 'ficha']]); d.ct = d.ct.filter(x => x.id !== id); A.close(); put('checks', d, `borró el contacto de Joaco: ${c.n}`); toast('Borrado', u); },
+  ctForm(id){ const c = id ? ctDoc().l.find(x => x.id === id) : null; if(id && !c) return;
+    A.open(`<h3>📇 ${c ? 'Editar contacto' : 'Sumar contacto'}</h3>
+      <label class="f" for="ct_n">Nombre</label><input type="text" id="ct_n" maxlength="40" value="${c ? esc(c.n) : ''}" placeholder="Ej: Secretaría del colegio" autocomplete="off">
+      <label class="f" for="ct_k">Tipo</label><select id="ct_k">${CTK.map(k => `<option value="${k[0]}" ${c && c.k === k[0] ? 'selected' : ''}>${k[1]}</option>`).join('')}</select>
+      <label class="f" for="ct_t">Teléfono</label><input type="tel" id="ct_t" maxlength="30" value="${c ? esc(c.t) : ''}" autocomplete="off">
+      <label class="f" for="ct_no">Nota (opcional)</label><input type="text" id="ct_no" maxlength="120" value="${c ? esc(c.no) : ''}" placeholder="Ej: atienden de 8 a 16" autocomplete="off">
+      <div class="btns"><button class="pri" onclick="A.ctSave('${c ? c.id : ''}')">Guardar</button>${c ? `<button onclick="A.ctDel('${c.id}')">Borrar</button>` : ''}<button onclick="A.close()">Cancelar</button></div>`); },
+  ctSave(id){ const n = $('#ct_n').value.trim().replace(/\s+/g, ' ').slice(0, 40); if(!n) return toast('Escribí el nombre');
+    const d = ctDoc(), u = snapshot([['checks', 'contactos']]), k = $('#ct_k').value, o = {id:id || uid(), n, k:CTK.some(x => x[0] === k) ? k : 'otro', t:$('#ct_t').value.trim().slice(0, 30), no:$('#ct_no').value.trim().replace(/\s+/g, ' ').slice(0, 120)};
+    const i = d.l.findIndex(x => x.id === o.id); if(i >= 0) d.l[i] = o; else d.l.push(o);
+    A.close(); put('checks', d, `${id ? 'editó' : 'sumó'} el contacto: ${n}`); toast('Guardado ✔', u); },
+  ctDel(id){ const d = ctDoc(), c = d.l.find(x => x.id === id); if(!c) return; const u = snapshot([['checks', 'contactos']]); d.l = d.l.filter(x => x.id !== id); A.close(); put('checks', d, `borró el contacto: ${c.n}`); toast('Borrado', u); },
   coForm(id){ const c = id ? coDoc().l.find(x => x.id === id) : null; if(id && !c) return;
     A.open(`<h3>📏 ${c ? 'Editar control' : 'Sumar control'}</h3><label class="f" for="co_f">Fecha del control</label><input type="date" id="co_f" value="${c ? esc(c.f) : dk()}" max="${dk()}">
       <label class="f" for="co_p">Peso en kg (opcional)</label><input type="text" inputmode="decimal" id="co_p" maxlength="6" value="${c && c.p != null ? coFmt(c.p) : ''}" placeholder="Ej: 32,5" autocomplete="off">
@@ -3138,6 +3165,7 @@ function vJoaco(){
   h += fiHtml();
   h += vaHtml();
   h += coHtml();
+  h += ctHtml();
   h += horHtml();
   h += agHtml();
   h += cuHtml();

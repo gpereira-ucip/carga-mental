@@ -78,7 +78,7 @@ Las marcadas 🔑 necesitan algo de Gonzalo (una cuenta, una clave, un dato). En
 - [x] 63. Ficha de Joaco: obra social, pediatra, alergias, contactos de emergencia. — ✔ 2026-12-15 (v1.50.0) · Sin datos precargados: Gonzalo y Dani cargan los reales.
 - [x] 64. Vacunas según el calendario nacional argentino, con próximas dosis. — ✔ 2026-12-16 (v1.51.0) · Fuente: afiche oficial 2026 del Ministerio de Salud y Res. 339/2026; sin datos precargados; detalle pendiente de revisión de Gonzalo (ver CHANGELOG).
 - [x] 65. Controles con historial (peso y talla opcionales). — ✔ 2026-12-17 (v1.52.0) · Sin datos precargados; la app no calcula percentiles (requeriría tablas oficiales de la OMS/Sociedad Argentina de Pediatría, a revisar por Gonzalo si las quiere).
-- [ ] 66. Contactos útiles: escuela, abuelos, pediatra, familias amigas.
+- [x] 66. Contactos útiles: escuela, abuelos, pediatra, familias amigas. — ✔ 2026-12-18 (v1.53.0) · Sin contactos precargados: Gonzalo y Dani cargan los reales.
 - [ ] 67. Comunicados y deberes con "firmado" y "entregado".
 - [ ] 68. Vista simple para los abuelos (lunes a la tarde).
 
