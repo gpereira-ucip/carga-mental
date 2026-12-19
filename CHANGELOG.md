@@ -1,5 +1,12 @@
 # Novedades de Carga Mental
 
+## v1.54.0 — 2026-12-19
+- Ítem 67 del plan: comunicados y deberes. En Joaco, tarjeta «📨 Comunicados y deberes»: cada uno es un comunicado o un deber, con título, fecha de entrega y nota opcionales, y dos botones: «Firmado» y «Entregado» (se pueden destildar; todo con «Deshacer»). Lo pendiente se ordena por fecha de entrega, con «vencido» si ya pasó; al marcar «Entregado» sale de la lista y queda contado como «N ya entregados», con «Quitar los entregados» para limpiar. Se edita tocando el título y se borra con «Deshacer».
+- En Hoy aparece «Comunicados y deberes» cuando falta entregar algo con fecha de hoy, de mañana o vencido, diciendo si falta firmar o solo entregar.
+- Datos: documento opcional `checks.avisos {id, l:[{id,k,t,f,n,fi,en}]}` (k = com|deb, f = fecha, fi/en = marcas de tiempo de firmado y entregado); si falta o está mal formado se lee vacío. Sin migración (SCHEMA sigue en 8). Sin datos precargados.
+- Criterio mío, a revisar por Gonzalo: un ítem se considera terminado al entregarlo (la firma es un paso previo opcional, porque un deber puede no necesitarla).
+- Pruebas ampliadas en tests/smoke.py (vacío sin crear datos, validación, alta de comunicado y deber, orden, firmar/entregar con «Deshacer», Hoy, edición, borrar, quitar entregados, documento roto, saneado, escape de HTML, 390 px en claro y oscuro). Las pruebas viejas que fijaban la versión vista pasaron a 1.54.0.
+
 ## v1.53.0 — 2026-12-18
 - Ítem 66 del plan: contactos útiles. En Joaco, tarjeta «📇 Contactos útiles»: nombre, tipo (escuela, abuelos, pediatra y salud, familias amigas, otros), teléfono y nota opcional, con botón «Llamar». Se agrupan por tipo y por nombre; se editan tocando y se borran con «Deshacer».
 - Datos: documento opcional `checks.contactos {id, l:[{id,n,k,t,no}]}`; si falta o está mal formado se lee vacío; un tipo desconocido se lee como «otro». Sin migración (SCHEMA sigue en 8). Sin datos precargados: no se inventó ningún teléfono.
