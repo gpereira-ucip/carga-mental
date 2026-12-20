@@ -1,5 +1,12 @@
 # Novedades de Carga Mental
 
+## v1.55.0 — 2026-12-20
+- Ítem 68 del plan: vista simple para los abuelos. Nuevo perfil «Abuelos» (en la bienvenida y en Ajustes, «¿Quién usa este teléfono?»). Con ese perfil la app muestra solo dos pestañas, «Joaco» y «Mensajes», sin botón «+»: la pantalla Joaco es de lectura y de letra grande, con (1) quién lleva y quién busca a Joaco el próximo día de clase (hoy, mañana o el día que sea), con la hora de salida del colegio y un recuadro destacado si los buscan los abuelos; (2) las actividades extraescolares de ese día; (3) cuándo es la próxima vez que lo buscan ellos; (4) tres botones que mandan un mensaje al chat («Ya lo busqué a Joaco», «Estamos llegando», «Llegamos tarde»); (5) teléfonos con botón «Llamar» (Gonzalo y Dani si cargaron los teléfonos en Ajustes, pediatra, contactos de emergencia y contactos útiles); (6) alergias y obra social de la ficha.
+- Todo se lee de lo que ya cargaron Gonzalo y Dani (horario, extraescolares, ficha, contactos); el perfil de abuelos no guarda datos propios ni edita nada. Sin migración (SCHEMA sigue en 8) y sin datos precargados. Si los documentos están rotos o faltan se lee vacío.
+- Hasta que vuelvan las clases (vacaciones de verano) la pantalla dice «Por ahora Joaco no tiene clases».
+- Criterios míos, a revisar por Gonzalo: los abuelos ven los teléfonos de Gonzalo y Dani solo si están cargados en ese mismo celular (se guardan por dispositivo); los botones de aviso son esos tres textos fijos.
+- Pruebas ampliadas en tests/smoke.py (lunes con abuelos, jueves, vacaciones, vacío sin crear datos, escape de HTML, enlaces tel:, mensajes, atajos del chat, documentos rotos, bienvenida con 4 perfiles, 390 px en claro y oscuro).
+
 ## v1.54.0 — 2026-12-19
 - Ítem 67 del plan: comunicados y deberes. En Joaco, tarjeta «📨 Comunicados y deberes»: cada uno es un comunicado o un deber, con título, fecha de entrega y nota opcionales, y dos botones: «Firmado» y «Entregado» (se pueden destildar; todo con «Deshacer»). Lo pendiente se ordena por fecha de entrega, con «vencido» si ya pasó; al marcar «Entregado» sale de la lista y queda contado como «N ya entregados», con «Quitar los entregados» para limpiar. Se edita tocando el título y se borra con «Deshacer».
 - En Hoy aparece «Comunicados y deberes» cuando falta entregar algo con fecha de hoy, de mañana o vencido, diciendo si falta firmar o solo entregar.

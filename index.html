@@ -746,6 +746,18 @@ button.b.who-in .av{width:36px;height:36px;font-size:14px}
 .tdot{margin:-8px -10px}
 .hero .hhelp{color:#ffe3e8;opacity:1;font-weight:500}
 @media (prefers-reduced-motion:reduce){.hero .heroart *{animation:none!important}}
+/* Vista para los abuelos (v1.55.0) */
+.abu .h2row h2{font-size:26px}
+.abu .card{padding:18px}
+.abu .abu-big{font-size:22px;font-weight:650;line-height:1.3;margin:6px 0}
+.abu .abu-sub{font-size:18px;line-height:1.4;margin:4px 0;color:var(--ink)}
+.abu .abu-si{border:2px solid var(--pri);background:var(--pri2)}
+.abu .abu-btns{display:grid;gap:10px;margin-top:10px}
+.abu .abu-btns .b{min-height:60px;font-size:19px;width:100%}
+.abu .abu-tel{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.abu .abu-tel .t{flex:1;font-size:19px;font-weight:600}
+.abu .abu-tel .b{min-height:56px;min-width:100px;font-size:18px;display:inline-flex;align-items:center;justify-content:center}
+.abu a.abu-ll{text-decoration:none;font-weight:600;border-radius:12px;background:var(--pri);color:var(--pri-on);padding:0 18px}
 </style>
 </head>
 <body>
@@ -780,10 +792,11 @@ const VENC = [
   {n:'Luz', i:'💡', r:1}, {n:'Gas', i:'🔥', r:1}, {n:'Internet y cable', i:'📶', r:1}
 ];
 const VREP = {0:'Una sola vez', 1:'Cada mes', 2:'Cada 2 meses', 3:'Cada 3 meses', 6:'Cada 6 meses', 12:'Cada año'};
-const VERSION = '1.54.0';
+const VERSION = '1.55.0';
 const SCHEMA = 8; // versión de la estructura de datos guardados (ver MIGRATIONS)
 /* Novedades: la primera es la versión actual. "hechas" = ítems del plan de 100 tildados hasta esa versión. */
 const NEWS = [
+  {v:'1.55.0', d:'2026-12-20', hechas:68, items:['Vista simple para los abuelos (ítem 68): en Ajustes (o en la bienvenida) hay una opción nueva, «Abuelos». Con ese perfil la app muestra una sola pantalla con letra grande: quién lleva y quién busca a Joaco, a qué hora sale, si lo buscan ellos, las actividades del día, tres botones para avisarles a Gonzalo y Dani («Ya lo busqué», «Estoy llegando», «Llego tarde») y los teléfonos con «Llamar».','Todo se lee de lo que ya cargaron Gonzalo y Dani; los abuelos no cambian nada, solo avisan y llaman. Los datos quedan como estaban.']},
   {v:'1.54.0', d:'2026-12-19', hechas:67, items:['Comunicados y deberes (ítem 67): en Joaco hay una tarjeta nueva «📨 Comunicados y deberes». Anotás el comunicado o el deber del colegio (con fecha de entrega y una nota, si querés) y le vas marcando «Firmado» y «Entregado». Lo que falta firmar o entregar queda arriba, y cuando se acerca la fecha aparece en Hoy.','Todo se puede deshacer y se edita tocando el título. No viene nada cargado: Gonzalo y Dani anotan los reales. Tus datos quedan como estaban.']},
   {v:'1.53.0', d:'2026-12-18', hechas:66, items:['Contactos útiles (ítem 66): en Joaco hay una tarjeta nueva «📇 Contactos útiles» para tener a mano la escuela, los abuelos, el pediatra, las familias amigas y otros. Cada contacto lleva nombre, teléfono, una nota y un botón «Llamar».','Se agrupan por tipo, se editan tocándolos y se borran con «Deshacer». No viene nada cargado: Gonzalo y Dani escriben los reales. Tus datos quedan como estaban.']},
   {v:'1.52.0', d:'2026-12-17', hechas:65, items:['Controles de Joaco (ítem 65): en Joaco hay una tarjeta nueva «📏 Controles» para anotar cada control con su fecha y, si quieren, el peso y la talla, más una nota (por ejemplo, qué dijo el pediatra).','Muestra el historial de lo más nuevo a lo más viejo y cuánto cambió el peso y la talla respecto del control anterior. Se edita tocando y se borra con «Deshacer».','No viene nada cargado y la app no interpreta los valores ni da percentiles: es solo un registro para llevar a la consulta.']},
@@ -2016,7 +2029,7 @@ const A = {
       </div>`);
   },
 
-  setMe(p){ const first = !me; me = p; localStorage.setItem(LS.me, p); if(p === 'daniela') tab = 'daniela'; A.close(); render(); if(first) setTimeout(maybeNews, 300); },
+  setMe(p){ const first = !me; me = p; localStorage.setItem(LS.me, p); if(p === 'daniela') tab = 'daniela'; if(p === 'abuelos') tab = 'abuelos'; A.close(); render(); if(first) setTimeout(maybeNews, 300); },
 
   // Novedades y progreso
   news(){
@@ -2810,6 +2823,7 @@ const A = {
         <button class="b opt del" onclick="A.close(); A.unlist('${id}')">✕ Sacar de la lista</button>
       </div><div class="btns"><button onclick="A.close()">Cancelar</button></div>`);
   },
+  abuSend(t){ A.send(t); toast('Listo, les avisé 💬'); },
   send(txt){
     const el = $('#chatin'); const text = (txt || el?.value || '').trim(); if(!text) return;
     if(el) el.value = '';
@@ -2823,7 +2837,7 @@ const A = {
     const perm = 'Notification' in window ? Notification.permission : 'no';
     A.open(`<h3>${hic('ajustes')} Ajustes</h3>
       <label class="f">¿Quién usa este teléfono?</label>
-      <div class="who-pick">${['gonzalo','dani','daniela'].map(p => `<button class="${me===p?'on':''}" aria-pressed="${me===p}" onclick="A.setMe('${p}')">${AV(p)}${M[p].n}</button>`).join('')}</div>
+      <div class="who-pick">${['gonzalo','dani','daniela','abuelos'].map(p => `<button class="${me===p?'on':''}" aria-pressed="${me===p}" onclick="A.setMe('${p}')">${AV(p)}${M[p].n}</button>`).join('')}</div>
       <p class="muted">${Object.keys(M).map(k => `<b>${M[k].n}</b>: ${M[k].r}`).join(' · ')}</p>
 
       <h3 class="sec">${hic('tema')} Apariencia</h3>
@@ -3229,9 +3243,46 @@ function vJoaco(){
   return h;
 }
 
+
+/* Vista simple para los abuelos (ítem 68): perfil «abuelos», una sola pantalla de lectura con letra grande. No guarda datos propios: lee horario, actividades, ficha y contactos, y manda mensajes al chat. */
+function abuDia(now){
+  for(let n = 0; n < 15; n++){ const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + n), j = joacoDay(d); if(j && !j.fer) return {n, d, j}; }
+  return null;
+}
+function abuProx(now){
+  for(let n = 0; n < 15; n++){ const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + n), j = joacoDay(d); if(j && !j.fer && j.busca === 'abuelos') return {n, d}; }
+  return null;
+}
+const abuCuando = x => x.n === 0 ? 'hoy' : x.n === 1 ? 'mañana' : `el ${DOWL[x.d.getDay()]} ${x.d.getDate()}/${x.d.getMonth() + 1}`;
+function vAbuelos(){
+  const now = new Date(), x = abuDia(now), ft = fiDoc(), ct = ctDoc().l.slice().sort((a, b) => a.n.localeCompare(b.n, 'es'));
+  let h = `<div class="abu"><div class="row h2row"><h2>${hic('joaco')} Hola, abuelos</h2></div>`;
+  if(!x) h += `<div class="card"><p class="abu-big">Por ahora Joaco no tiene clases 🏖️</p><p class="abu-sub">Cuando vuelvan, acá van a ver quién lo lleva y quién lo busca.</p></div>`;
+  else {
+    const dow = x.d.getDay(), j = x.j, nos = j.busca === 'abuelos';
+    h += `<div class="card ${nos ? 'abu-si' : ''}"><p class="abu-sub">Joaco, ${abuCuando(x)}</p>
+      <p class="abu-big">${nos ? `Lo buscan ustedes 💜 a las ${escSale(dow)}` : `Lo busca ${esc(pm(j.busca).n)} a las ${escSale(dow)}`}</p>
+      <p class="abu-sub">Lo lleva ${esc(pm(j.lleva).n)} a las ${ESCUELA.entra}.</p>
+      ${j.warn.length ? `<div class="warnbox">⚠ ${j.warn.map(esc).join(' · ')}</div>` : ''}</div>`;
+    const ex = exEv().filter(e => e.d.includes(dow)).sort((a, b) => (a.h || '99').localeCompare(b.h || '99') || a.n.localeCompare(b.n));
+    if(ex.length) h += `<div class="card"><p class="abu-sub">⚽ Actividades de ${abuCuando(x)}</p>${ex.map(e => `<p class="abu-big">${esc(e.n)}${exHora(e) ? ' · ' + exHora(e) : ''}</p><p class="abu-sub">${exQuien(e)}</p>`).join('')}</div>`;
+    const pr = abuProx(now);
+    if(pr && !(nos && x.n === 0) && pr.n !== x.n) h += `<div class="card"><p class="abu-sub">La próxima vez que lo buscan ustedes: <b>${abuCuando(pr)}</b>.</p></div>`;
+  }
+  h += `<div class="card"><p class="abu-sub">Avisarles a Gonzalo y Dani</p><div class="abu-btns">${['Ya lo busqué a Joaco', 'Estamos llegando', 'Llegamos tarde'].map(m => `<button class="b" onclick="A.abuSend('${m}')">${m}</button>`).join('')}</div></div>`;
+  const tel = [];
+  ['gonzalo', 'dani'].forEach(p => { const v = String(tels()[p] || '').replace(/\D/g, ''); if(v.length >= 8) tel.push([M[p].n, '+' + v]); });
+  if(ft.pe && fiTel(ft.pt)) tel.push([`Pediatra: ${ft.pe}`, fiTel(ft.pt)]);
+  ft.ct.forEach(c => { if(fiTel(c.t)) tel.push([c.n + (c.r ? ' (' + c.r + ')' : ''), fiTel(c.t)]); });
+  ct.forEach(c => { if(fiTel(c.t)) tel.push([c.n, fiTel(c.t)]); });
+  const vistos = new Set(), uni = tel.filter(([n, t]) => { const k = n + '|' + t; if(vistos.has(k)) return false; vistos.add(k); return true; });
+  h += `<div class="card"><p class="abu-sub">📞 Teléfonos</p>${uni.length ? uni.map(([n, t]) => `<div class="abu-tel"><div class="t">${esc(n)}</div><a class="abu-ll b" href="tel:${t}" aria-label="Llamar a ${esc(n)}">Llamar</a></div>`).join('') : '<p class="abu-sub">Todavía no hay teléfonos cargados. Gonzalo y Dani los cargan desde Joaco.</p>'}</div>`;
+  if(ft.al || ft.os) h += `<div class="card"><p class="abu-sub">🩺 Por si hace falta</p>${ft.al ? `<p class="abu-sub"><b>Alergias:</b> ${esc(ft.al).replace(/\n/g, '<br>')}</p>` : ''}${ft.os ? `<p class="abu-sub"><b>Obra social:</b> ${esc(ft.os)}${ft.af ? ' · afiliado ' + esc(ft.af) : ''}</p>` : ''}</div>`;
+  return h + '</div>';
+}
 function vChat(){
   const ms = Object.values(S.msgs).sort((a,b) => a.at - b.at).slice(-80);
-  const quick = me === 'daniela' ? ['Falta producto de limpieza','Ya terminé por hoy','¿Qué cocino?'] : ['Hoy lo busco yo a Joaco','¿Falta algo del súper?','Llego tarde','Ya hice el pedido'];
+  const quick = me === 'daniela' ? ['Falta producto de limpieza','Ya terminé por hoy','¿Qué cocino?'] : me === 'abuelos' ? ['Ya lo busqué a Joaco','Estamos llegando','Llegamos tarde'] : ['Hoy lo busco yo a Joaco','¿Falta algo del súper?','Llego tarde','Ya hice el pedido'];
   return `<div class="row h2row"><h2>${hic('chat')} Mensajes</h2>${ms.length ? `<button class="b sm ghost" onclick="A.msgClear()">Borrar…</button>` : ''}</div>${ms.length ? '<p class="sub">Tocá un mensaje para copiarlo o borrarlo.</p>' : ''}<div class="msgs">${ms.length ? ms.map(m => `<div class="msg ${m.by === me ? 'me' : ''}" onclick="A.msgMenu('${m.id}')" ${KB} aria-label="Mensaje de ${esc(pm(m.by).n)}: ${esc(m.text)}. Tocá para copiar o borrar"><div class="meta">${AV(m.by)}${esc(pm(m.by).n)} · ${ago(m.at)}</div>${esc(m.text)}</div>`).join('') : empty('chat', 'Todavía no hay mensajes', 'Escribí algo o tocá una de las frases rápidas de abajo.')}</div>
     <div class="chips" style="margin:10px 0 70px">${quick.map(q => `<button onclick="A.send('${q}')">${q}</button>`).join('')}</div>
     <div class="composer"><input type="text" id="chatin" aria-label="Mensaje" placeholder="Escribí un mensaje…" onkeydown="if(event.key==='Enter')A.send()"><button class="pri b" onclick="A.send()">Enviar</button></div>`;
@@ -3242,6 +3293,7 @@ function render(){
   if(!render._rot || render._rot !== dk()){ render._rot = dk(); rotSync(); limSync(); }
   const tabs = me === 'daniela'
     ? [['daniela','escoba','Indicaciones'],['chat','chat','Mensajes']]
+    : me === 'abuelos' ? [['abuelos','joaco','Joaco'],['chat','chat','Mensajes']]
     : [['hoy','hoy','Hoy'],['compras','compras','Compras'],['comidas','comidas','Comidas'],['joaco','joaco','Joaco'],['chat','chat','Mensajes']];
   /* v1.44.0 (pedido de Gonzalo): «Casa» sale de la barra; lo del día está en Hoy y la organización se abre desde Hoy («Organizar la casa») */
   if(!tabs.some(t => t[0] === tab) && !(tab === 'casa' && me !== 'daniela')) tab = tabs[0][0];
@@ -3252,11 +3304,11 @@ function render(){
     return `<button class="${tab === k ? 'on' : ''}" aria-current="${tab === k ? 'page' : 'false'}" data-tab="${k}" onclick="A.go('${k}')"><span class="nic">${ic(i)}${n ? `<span class="badge" aria-hidden="true">${n > 9 ? '9+' : n}</span>` : ''}</span>${l}${n ? `<span class="vh">, ${n} pendiente${n > 1 ? 's' : ''}</span>` : ''}</button>`; }).join('');
   nav.style.setProperty('--n', tabs.length); nav.style.setProperty('--i', Math.max(0, tabs.findIndex(t => t[0] === (tab === 'casa' ? 'hoy' : tab))));
   const FAB = {hoy:['Sumar algo', () => A.fab()], compras:['Anotar un producto', () => A.itemForm(null, storeFilter !== 'todos' ? storeFilter : 'super')], casa:['Nueva tarea', () => A.taskForm()], comidas:['Anotar algo para tener', () => { const el = document.getElementById('in_tener'); if(el){ el.scrollIntoView({block:'center'}); el.focus(); } }], joaco:['Nuevo control de salud', () => A.saludForm()]};
-  const fa = me && me !== 'daniela' ? FAB[tab] : null, fb = $('#fab'); fb.hidden = !fa;
+  const fa = me && me !== 'daniela' && me !== 'abuelos' ? FAB[tab] : null, fb = $('#fab'); fb.hidden = !fa;
   if(fa){ fb.innerHTML = ic('mas'); fb.setAttribute('aria-label', fa[0]); fb.title = fa[0]; fb.onclick = fa[1]; }
   $('#who').innerHTML = me ? `${AV(me)}${esc(pm(me).n)}${ic('ajustes')}` : ic('ajustes'); $('#who').classList.toggle('solo', !me);
   const typing = document.activeElement && ['chatin','in_tarea','in_comida','buscar'].includes(document.activeElement.id) ? {id:document.activeElement.id, v:document.activeElement.value} : null;
-  $('#main').innerHTML = ({hoy:vHoy, compras:vCompras, casa:vCasa, comidas:vComidas, joaco:vJoaco, chat:vChat, daniela:() => vDaniela(false)})[tab]();
+  $('#main').innerHTML = ({hoy:vHoy, compras:vCompras, casa:vCasa, comidas:vComidas, joaco:vJoaco, chat:vChat, abuelos:vAbuelos, daniela:() => vDaniela(false)})[tab]();
   if(typing){ const el = document.getElementById(typing.id); if(el){ if(typing.id !== 'buscar') el.value = typing.v; el.focus(); } }
   renderSync();
 }
@@ -3308,11 +3360,11 @@ function swipeSheet(){
   render();
   swipeSheet();
   addEventListener('keydown', e => { if(e.key === 'Escape' && !$('#modal').classList.contains('hidden')) A.close(); });
-  if(go === 'anotar' && me && me !== 'daniela') setTimeout(() => A.itemForm(null, storeFilter !== 'todos' ? storeFilter : 'super'), 200);
+  if(go === 'anotar' && me && me !== 'daniela' && me !== 'abuelos') setTimeout(() => A.itemForm(null, storeFilter !== 'todos' ? storeFilter : 'super'), 200);
   else setTimeout(maybeNews, 1600);
   setTimeout(() => { const sp = $('#splash'); sp.classList.add('out'); setTimeout(() => sp.remove(), 600); }, 1400);
   if(!me) A.open(`<div class="welcome"><img src="logo-camion.png" alt=""></div><h3>Te damos la bienvenida</h3><p class="muted">Carga Mental reparte lo de la casa entre todos: compras, tareas, comidas y lo de Joaco. Cada uno ve lo suyo y nadie carga solo.</p><p class="wq">¿Quién usa este teléfono?</p>
-    ${[['gonzalo', 'Papá'], ['dani', 'Mamá'], ['daniela', 'Ayuda en la casa']].map(([p, r]) => `<button class="b who-in" onclick="A.setMe('${p}')">${AV(p)}<span><b>${M[p].n}</b><small>${r}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}`);
+    ${[['gonzalo', 'Papá'], ['dani', 'Mamá'], ['daniela', 'Ayuda en la casa'], ['abuelos', 'Abuelos']].map(([p, r]) => `<button class="b who-in" onclick="A.setMe('${p}')">${AV(p)}<span><b>${M[p].n}</b><small>${r}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}`);
   connect();
   addEventListener('online', renderSync); addEventListener('offline', renderSync);
   setInterval(() => { if(!document.querySelector('#modal:not(.hidden)') && !(document.activeElement && document.activeElement.tagName === 'INPUT')) render(); }, 60000);
