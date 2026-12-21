@@ -1,5 +1,12 @@
 # Novedades de Carga Mental
 
+## v1.56.0 — 2026-12-21
+- Ítem 69 del plan: calendario semanal de todos. En Hoy, tarjeta «📅 La semana» con los siete días (lunes a domingo): guardias, pádel, tenis, oficina o home office y posgrado (salen de las mismas reglas de siempre), quién lleva y quién busca a Joaco, sus extraescolares y los feriados; el día de hoy queda marcado y hay flechas para otras semanas (hasta 8 atrás y 26 adelante) y «Volver a esta semana». Los avisos de disponibilidad de Joaco (⚠) se ven por día.
+- Gimnasio y ejercicio de Dani: botón «Anotar» en la misma tarjeta para sumar actividades de Gonzalo o de Dani con días y hora opcional; se editan tocando y se borran con «Deshacer».
+- Datos: documento opcional `checks.semana {id, l:[{id,p,n,d,h}]}`; si falta o está mal formado se lee vacío. Sin migración (SCHEMA sigue en 8). Sin datos precargados.
+- Falta (ítem 70, siguiente): cargar guardias extra o cambios puntuales de un día desde el calendario. Hoy el calendario refleja la guardia de noche del martes y los días de oficina ya configurados por semana.
+- Pruebas ampliadas en tests/smoke.py (siete días, rótulo, hoy, semana siguiente, alta con validaciones, escape de HTML, edición, borrar con «Deshacer», documento roto, saneado, 390 px en claro y oscuro).
+
 ## v1.55.0 — 2026-12-20
 - Ítem 68 del plan: vista simple para los abuelos. Nuevo perfil «Abuelos» (en la bienvenida y en Ajustes, «¿Quién usa este teléfono?»). Con ese perfil la app muestra solo dos pestañas, «Joaco» y «Mensajes», sin botón «+»: la pantalla Joaco es de lectura y de letra grande, con (1) quién lleva y quién busca a Joaco el próximo día de clase (hoy, mañana o el día que sea), con la hora de salida del colegio y un recuadro destacado si los buscan los abuelos; (2) las actividades extraescolares de ese día; (3) cuándo es la próxima vez que lo buscan ellos; (4) tres botones que mandan un mensaje al chat («Ya lo busqué a Joaco», «Estamos llegando», «Llegamos tarde»); (5) teléfonos con botón «Llamar» (Gonzalo y Dani si cargaron los teléfonos en Ajustes, pediatra, contactos de emergencia y contactos útiles); (6) alergias y obra social de la ficha.
 - Todo se lee de lo que ya cargaron Gonzalo y Dani (horario, extraescolares, ficha, contactos); el perfil de abuelos no guarda datos propios ni edita nada. Sin migración (SCHEMA sigue en 8) y sin datos precargados. Si los documentos están rotos o faltan se lee vacío.

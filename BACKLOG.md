@@ -83,7 +83,7 @@ Las marcadas 🔑 necesitan algo de Gonzalo (una cuenta, una clave, un dato). En
 - [x] 68. Vista simple para los abuelos (lunes a la tarde). — ✔ 2026-12-20 (v1.55.0) · Perfil «Abuelos» de solo lectura; los teléfonos de Gonzalo y Dani aparecen si están cargados en ese celular (criterio a revisar por Gonzalo).
 
 ## Coordinación y pareja
-- [ ] 69. Calendario semanal de todos: guardias, posgrado, pádel, tenis, gimnasio y ejercicio de Dani.
+- [x] 69. Calendario semanal de todos: guardias, posgrado, pádel, tenis, gimnasio y ejercicio de Dani. — ✔ 2026-12-21 (v1.56.0) · Tarjeta «La semana» en Hoy; gimnasio y ejercicio se cargan a mano (sin datos precargados).
 - [ ] 70. Guardias extra o cambios puntuales desde el calendario.
 - [ ] 71. Días de oficina de Dani elegibles rápido desde Hoy.
 - [ ] 72. Exportar el calendario a Google Calendar (.ics).

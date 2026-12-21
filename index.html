@@ -25,6 +25,8 @@
 .uni-f legend{font-weight:600;padding:0 4px}
 .uni-c{display:flex;gap:8px;align-items:flex-end}.uni-c label{flex:1}
 .uni-c input[type=color]{width:44px;height:40px;padding:2px;border-radius:10px;flex:none}
+#swlab{text-transform:none}
+.swd{padding:8px 0;border-top:1px solid var(--line)}.swd.hoy{background:var(--card);border-radius:12px;padding:8px 10px;box-shadow:inset 0 0 0 1.5px #24476b}.swh{margin:2px 0 4px}
 </style>
 <script>try{var t=localStorage.getItem("cm_theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;if(localStorage.getItem("cm_big")==="1")document.documentElement.dataset.big="1";}catch(e){}</script>
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -792,10 +794,11 @@ const VENC = [
   {n:'Luz', i:'💡', r:1}, {n:'Gas', i:'🔥', r:1}, {n:'Internet y cable', i:'📶', r:1}
 ];
 const VREP = {0:'Una sola vez', 1:'Cada mes', 2:'Cada 2 meses', 3:'Cada 3 meses', 6:'Cada 6 meses', 12:'Cada año'};
-const VERSION = '1.55.0';
+const VERSION = '1.56.0';
 const SCHEMA = 8; // versión de la estructura de datos guardados (ver MIGRATIONS)
 /* Novedades: la primera es la versión actual. "hechas" = ítems del plan de 100 tildados hasta esa versión. */
 const NEWS = [
+  {v:'1.56.0', d:'2026-12-21', hechas:69, items:['Calendario de la semana (ítem 69): en Hoy hay una tarjeta nueva «📅 La semana» con los siete días, de lunes a domingo: guardias, pádel, tenis, oficina o home office y posgrado de cada uno, quién lleva y quién busca a Joaco, sus actividades extraescolares y los feriados. Con las flechas pasás a otras semanas.','Con «Anotar» sumás gimnasio, ejercicio u otra actividad de Gonzalo o de Dani, con sus días y hora; aparece en el calendario todas las semanas. Se edita tocándola y se borra con «Deshacer». No viene nada cargado y tus datos quedan como estaban.']},
   {v:'1.55.0', d:'2026-12-20', hechas:68, items:['Vista simple para los abuelos (ítem 68): en Ajustes (o en la bienvenida) hay una opción nueva, «Abuelos». Con ese perfil la app muestra una sola pantalla con letra grande: quién lleva y quién busca a Joaco, a qué hora sale, si lo buscan ellos, las actividades del día, tres botones para avisarles a Gonzalo y Dani («Ya lo busqué», «Estoy llegando», «Llego tarde») y los teléfonos con «Llamar».','Todo se lee de lo que ya cargaron Gonzalo y Dani; los abuelos no cambian nada, solo avisan y llaman. Los datos quedan como estaban.']},
   {v:'1.54.0', d:'2026-12-19', hechas:67, items:['Comunicados y deberes (ítem 67): en Joaco hay una tarjeta nueva «📨 Comunicados y deberes». Anotás el comunicado o el deber del colegio (con fecha de entrega y una nota, si querés) y le vas marcando «Firmado» y «Entregado». Lo que falta firmar o entregar queda arriba, y cuando se acerca la fecha aparece en Hoy.','Todo se puede deshacer y se edita tocando el título. No viene nada cargado: Gonzalo y Dani anotan los reales. Tus datos quedan como estaban.']},
   {v:'1.53.0', d:'2026-12-18', hechas:66, items:['Contactos útiles (ítem 66): en Joaco hay una tarjeta nueva «📇 Contactos útiles» para tener a mano la escuela, los abuelos, el pediatra, las familias amigas y otros. Cada contacto lleva nombre, teléfono, una nota y un botón «Llamar».','Se agrupan por tipo, se editan tocándolos y se borran con «Deshacer». No viene nada cargado: Gonzalo y Dani escriben los reales. Tus datos quedan como estaban.']},
@@ -1491,6 +1494,34 @@ function exHoyHtml(now){
   const ds = [0, 1].map(n => { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + n); return {n, d, l:exEv().filter(e => e.d.includes(d.getDay())).sort((a, b) => (a.h || '99').localeCompare(b.h || '99') || a.n.localeCompare(b.n))}; }).filter(x => x.l.length);
   if(!ds.length) return '';
   return `<div class="card" id="exHoy"><h3>⚽ Actividades de Joaco</h3>${ds.flatMap(x => x.l.map(e => { const w = exWarn(e, x.d.getDay(), x.d); return `<div class="item" onclick="A.go('joaco')" ${KB}><span class="mico" aria-hidden="true">⚽</span><div class="t"><div>${x.n ? 'Mañana' : 'Hoy'}: ${esc(e.n)}${exHora(e) ? ' · ' + exHora(e) : ''}</div><div class="meta">${exQuien(e)}${e.lu ? ' · ' + esc(e.lu) : ''}</div>${w.length ? `<div class="meta"><span class="tag w">⚠ ${esc(w.join(' · '))}</span></div>` : ''}</div></div>`; })).join('')}</div>`;
+}
+/* Calendario de la semana (ítem 69): documento opcional checks.semana {id, l:[{id,p,n,d:[0-6],h}]}. p = gonzalo o dani; n = actividad (gimnasio, ejercicio…); d = días de la semana (0 = domingo); h = hora opcional. Si falta o está mal formado se lee vacío; no hace falta migración. */
+const SWP = ['gonzalo', 'dani'];
+function swEv(){ const d = S.checks.semana, l = d && Array.isArray(d.l) ? d.l : [];
+  return l.filter(e => e && typeof e === 'object' && typeof e.id === 'string' && typeof e.n === 'string' && e.n.trim() && SWP.includes(e.p) && Array.isArray(e.d) && e.d.some(x => Number.isInteger(x) && x >= 0 && x <= 6))
+    .map(e => Object.assign({}, e, {n:e.n.trim().slice(0, 40), d:EXORD.filter(x => e.d.includes(x)), h:/^\d\d:\d\d$/.test(e.h || '') ? e.h : ''})); }
+function swDoc(){ return {id:'semana', l:swEv().map(e => Object.assign({}, e))}; }
+let wkOff = 0;
+function swHtml(now){
+  const base = monday(new Date(now.getFullYear(), now.getMonth(), now.getDate() + wkOff * 7)), hoy = dk(now), ev = swEv();
+  const days = [0, 1, 2, 3, 4, 5, 6].map(i => new Date(base.getFullYear(), base.getMonth(), base.getDate() + i)), a = days[0], z = days[6];
+  const lab = a.getMonth() === z.getMonth() ? `${a.getDate()} al ${z.getDate()} de ${MESES[a.getMonth()]}` : `${a.getDate()} de ${MESES[a.getMonth()]} al ${z.getDate()} de ${MESES[z.getMonth()]}`;
+  const sorted2 = l => l.sort((x, y) => (x.h || '99').localeCompare(y.h || '99') || x.n.localeCompare(y.n));
+  const body = days.map(d => { const dw = d.getDay(), f = feriado(d), es = dk(d) === hoy, j = joacoDay(d), w = weekCfg(monday(d));
+    const lines = p => status(p, d).split(' · ').filter(x => x && !/^Feriado:/.test(x)).concat(sorted2(ev.filter(e => e.p === p && e.d.includes(dw))).map(e => `${e.n}${e.h ? ' ' + e.h : ''}`));
+    const ex = sorted2(exEv().filter(e => e.d.includes(dw)).map(e => ({n:e.n, h:e.h}))).map(e => `⚽ ${e.n}${e.h ? ' ' + e.h : ''}`);
+    const jt = j && j.fer ? (/^Vacaciones/.test(j.fer[0]) ? 'De vacaciones' : 'Sin clases') : j ? `Lo lleva ${M[j.lleva].n} · lo busca ${M[j.busca].n}` : 'Sin clases (fin de semana)';
+    return `<div class="swd${es ? ' hoy' : ''}"><div class="swh"><b>${DOWL[dw][0].toUpperCase() + DOWL[dw].slice(1)} ${d.getDate()}</b>${es ? ' <span class="tag w">hoy</span>' : ''}${f ? ` <span class="tag">${esc(f[0])}</span>` : ''}</div>
+      <div class="item"><span>${P('gonzalo')}</span><div class="t meta">${esc(lines('gonzalo').join(' · '))}</div></div>
+      <div class="item"><span>${P('dani')}</span><div class="t meta">${esc(lines('dani').join(' · '))}</div></div>
+      <div class="item"><span>${P('joaco')}</span><div class="t meta">${esc([jt].concat(ex).join(' · '))}</div></div>${j && j.warn && j.warn.length ? `<div class="meta"><span class="tag w">⚠ ${esc(j.warn.join(' · '))}</span></div>` : ''}</div>`; }).join('');
+  const mias = ev.sort((x, y) => x.p.localeCompare(y.p) || x.n.localeCompare(y.n));
+  return `<div class="card" id="semana"><div class="row"><h3>${hic('calendario')} La semana</h3><div class="legend"><button class="b sm" onclick="A.wk(-1)" aria-label="Semana anterior">◀</button><button class="b sm" onclick="A.wk(1)" aria-label="Semana siguiente">▶</button></div></div>
+    <div class="calm" id="swlab">${wkOff === 0 ? 'Esta semana' : wkOff === 1 ? 'La semana que viene' : wkOff === -1 ? 'La semana pasada' : 'Semana'} · ${lab}</div>
+    ${wkOff ? '<div class="btns"><button class="b sm ghost" onclick="A.wk(0)">Volver a esta semana</button></div>' : ''}
+    ${body}
+    <div class="row"><h3>Gimnasio, ejercicio y más</h3><button class="b sm" onclick="A.swForm()">Anotar</button></div>
+    ${mias.map(e => `<div class="item"><span>${P(e.p)}</span><div class="t" onclick="A.swForm('${e.id}')" ${KB} aria-label="Editar: ${esc(e.n)}"><div>${esc(e.n)}</div><div class="meta">${exDias(e.d)}${e.h ? ' · ' + e.h : ''}</div></div><button class="b sm" onclick="A.swForm('${e.id}')" aria-label="Editar: ${esc(e.n)}">Editar</button></div>`).join('') || '<p class="muted">Todavía no hay nada anotado. Sumá el gimnasio, el ejercicio de Dani o lo que quieran ver en el calendario.</p>'}</div>`;
 }
 /* Ficha de Joaco (ítem 63): documento opcional checks.ficha {id, os, af, pe, pt, al, no, ct:[{id,n,r,t}]}. os = obra social, af = nº de afiliado, pe/pt = pediatra y su teléfono, al = alergias, no = notas, ct = contactos de emergencia (nombre, relación, teléfono). Si falta o está mal formado se lee vacío; no hace falta migración. */
 const FTX = {os:60, af:40, pe:60, pt:30, al:300, no:300};
@@ -2634,6 +2665,21 @@ const A = {
     const i = doc.l.findIndex(x => x.id === o.id); if(i >= 0) doc.l[i] = o; else doc.l.push(o);
     A.close(); put('checks', doc, `${id ? 'editó' : 'anotó'} la actividad de Joaco: ${n}`); toast('Anotado ✔', u); },
   exDel(id){ const doc = exDoc(), e = doc.l.find(x => x.id === id); if(!e) return; const u = snapshot([['checks', 'extra']]); doc.l = doc.l.filter(x => x.id !== id); A.close(); put('checks', doc, `borró la actividad de Joaco: ${e.n}`); toast('Borrada', u); },
+  wk(n){ wkOff = n === 0 ? 0 : Math.max(-8, Math.min(26, wkOff + n)); render(); },
+  swForm(id){ const e = id ? swEv().find(x => x.id === id) : null; if(id && !e) return; A._swD = e ? e.d.slice() : [];
+    A.open(`<h3>📅 ${e ? 'Editar actividad' : 'Anotar actividad'}</h3>
+      <label class="f" for="sw_n">¿Qué actividad es?</label><input type="text" id="sw_n" maxlength="40" value="${e ? esc(e.n) : ''}" placeholder="Ej: Gimnasio, correr, yoga" autocomplete="off">
+      <label class="f" for="sw_p">¿De quién es?</label><select id="sw_p">${SWP.map(q => `<option value="${q}" ${(e ? e.p : me) === q ? 'selected' : ''}>${esc(M[q].n)}</option>`).join('')}</select>
+      <label class="f">Días</label><div class="chips" id="sw_d">${EXORD.map(x => `<button type="button" class="${A._swD.includes(x) ? 'on' : ''}" aria-pressed="${A._swD.includes(x)}" data-d="${x}" onclick="A.swDia(${x})">${DOW[x]}</button>`).join('')}</div>
+      <label class="f" for="sw_h">Hora (opcional)</label><input type="time" id="sw_h" value="${e ? esc(e.h) : ''}">
+      <div class="btns"><button class="pri" onclick="A.swSave('${e ? e.id : ''}')">Guardar</button>${e ? `<button onclick="A.swDel('${e.id}')">Borrar</button>` : ''}<button onclick="A.close()">Cancelar</button></div>`); },
+  swDia(x){ const i = A._swD.indexOf(x); if(i >= 0) A._swD.splice(i, 1); else A._swD.push(x); document.querySelectorAll('#sw_d button').forEach(b => { const on = A._swD.includes(+b.dataset.d); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); },
+  swSave(id){ const n = $('#sw_n').value.trim().replace(/\s+/g, ' ').slice(0, 40); if(!n) return toast('Escribí qué actividad es'); if(!A._swD.length) return toast('Elegí al menos un día');
+    const doc = swDoc(), u = snapshot([['checks', 'semana']]), pp = $('#sw_p').value, o = {id:id || uid(), p:SWP.includes(pp) ? pp : 'gonzalo', n, d:EXORD.filter(x => A._swD.includes(x))}, h = $('#sw_h').value;
+    if(/^\d\d:\d\d$/.test(h)) o.h = h;
+    const i = doc.l.findIndex(x => x.id === o.id); if(i >= 0) doc.l[i] = o; else doc.l.push(o);
+    A.close(); put('checks', doc, `${id ? 'editó' : 'anotó'} en el calendario: ${n}`); toast('Anotado ✔', u); },
+  swDel(id){ const doc = swDoc(), e = doc.l.find(x => x.id === id); if(!e) return; const u = snapshot([['checks', 'semana']]); doc.l = doc.l.filter(x => x.id !== id); A.close(); put('checks', doc, `borró del calendario: ${e.n}`); toast('Borrado', u); },
   fiForm(){ const f = fiDoc(), inp = (k, l, ph, m) => `<label class="f" for="fi_${k}">${l}</label><input type="text" id="fi_${k}" maxlength="${m}" value="${esc(f[k])}" placeholder="${ph}" autocomplete="off">`;
     A.open(`<h3>🩺 Ficha de Joaco</h3>${inp('os', 'Obra social', '', FTX.os)}${inp('af', 'Número de afiliado', '', FTX.af)}${inp('pe', 'Pediatra', '', FTX.pe)}<label class="f" for="fi_pt">Teléfono del pediatra</label><input type="tel" id="fi_pt" maxlength="30" value="${esc(f.pt)}" autocomplete="off">
       <label class="f" for="fi_al">Alergias</label><textarea id="fi_al" maxlength="${FTX.al}" rows="3" placeholder="Si no tiene, podés escribir «Ninguna conocida»">${esc(f.al)}</textarea>
@@ -3005,6 +3051,7 @@ function vHoy(){
     ${S.checks.daniela?.next === dk() ? `<div class="item"><span>${P('daniela')}</span><div class="t meta">Viene hoy ${esc(S.checks.daniela.hours)}</div></div>` : ''}
   </div>`;
 
+  h += swHtml(now);
   h += agHoyHtml();
   h += avHoyHtml();
   h += cuHoyHtml();

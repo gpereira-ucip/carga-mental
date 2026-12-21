@@ -836,7 +836,7 @@ with sync_playwright() as p:
         ctx.close()
 
     # ---------- 10. v1.7.0: aviso anticipado («se acaba en 2 días») ----------
-    init17 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.55.0');"
+    init17 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.56.0');"
               " if(!localStorage.getItem('cm_data')){ const d = %s; d._v = 7; d.tpls = {}; d.ideas = {}; d.checks.m6 = {id:'m6'}; d.checks.m7 = {id:'m7'}; d.tasks.t_ropajoaco = {id:'t_ropajoaco', kind:'cycle', name:'Ropa de Joaco', icon:'🎽', owner:'ambos', steps:['Uniforme','Educación física','En la mochila'], cur:{}, lastDone:null, ord:8, grp:'diaria'}; Object.values(d.tasks || {}).forEach(t => { if(!t.grp) t.grp = t.kind === 'cycle' ? 'diaria' : (t.id === 't_orden' ? 'orden' : 'otra'); }); Object.values(d.items).forEach(i => i.auto = true);"
               " localStorage.setItem('cm_pre', JSON.stringify(d)); localStorage.setItem('cm_data', JSON.stringify(d)); }") % json.dumps(V15)
     for scheme in ['light', 'dark']:
@@ -974,7 +974,7 @@ with sync_playwright() as p:
         ctx.close()
 
     # ---- v1.12.0: plantillas de pedido (migración al esquema 4) ----
-    init18 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.55.0');"
+    init18 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.56.0');"
               " if(!localStorage.getItem('cm_data')){ const d = %s; d._v = 3; Object.values(d.items).forEach(i => i.auto = true);"
               " localStorage.setItem('cm_pre', JSON.stringify(d)); localStorage.setItem('cm_data', JSON.stringify(d)); }") % json.dumps(V15)
     for scheme in ['light', 'dark']:
@@ -1322,7 +1322,7 @@ with sync_playwright() as p:
     V5['tasks']['t_orden'] = {'id':'t_orden','kind':'rec','name':'Orden general (cocina y living)','icon':'🧺','owner':'ambos','every':1,'last':1762000000000,'ord':3}
     V5['areas']['a_salud'] = {'id':'a_salud','name':'Turnos médicos y odontología de Joaco','owner':'gonzalo'}
     V5['areas']['a_orden'] = {'id':'a_orden','name':'Orden general','owner':'ambos'}
-    init20 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.55.0');"
+    init20 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.56.0');"
               " if(!sessionStorage.getItem('s20')){ sessionStorage.setItem('s20','1'); localStorage.setItem('cm_data', %s); }") % json.dumps(json.dumps(V5))
     for scheme in ['light', 'dark']:
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init20)
@@ -1459,7 +1459,7 @@ with sync_playwright() as p:
 
     # ---- v1.24.0: ropa de Joaco aparte (ítem 43), migración al esquema 7 ----
     V6 = json.loads(json.dumps(con_m6(V15))); V6['tasks'].pop('t_ropajoaco', None); V6['checks'].pop('m7', None); V6['_v'] = 6; V6['tpls'] = {}; V6['ideas'] = {}
-    init24 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.55.0');"
+    init24 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.56.0');"
               " if(!sessionStorage.getItem('s24')){ sessionStorage.setItem('s24','1'); localStorage.setItem('cm_data', %s); }") % json.dumps(json.dumps(V6))
     for scheme in ['light', 'dark']:
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init24)
@@ -1491,7 +1491,7 @@ with sync_playwright() as p:
 
     # ---- v1.25.0: ropa de la semana de Joaco (sin migración) ----
     V7 = json.loads(json.dumps(con_m6(V15))); V7['_v'] = 7; V7['tpls'] = {}; V7['ideas'] = {}
-    init25 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.55.0');"
+    init25 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.56.0');"
               " if(!sessionStorage.getItem('s25')){ sessionStorage.setItem('s25','1'); localStorage.setItem('cm_data', %s); }") % json.dumps(json.dumps(V7))
     for scheme in ['light', 'dark']:
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init25)
@@ -1515,7 +1515,7 @@ with sync_playwright() as p:
         ctx.close()
 
     # ---- v1.26.0: tareas en días fijos (ítem 44, sin migración) ----
-    init26 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.55.0');"
+    init26 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.56.0');"
               " if(!sessionStorage.getItem('s26')){ sessionStorage.setItem('s26','1'); localStorage.setItem('cm_data', %s); }") % json.dumps(json.dumps(V7))
     for scheme in ['light', 'dark']:
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init26)
@@ -1573,7 +1573,7 @@ with sync_playwright() as p:
         ctx.close()
 
     # ---- v1.27.0: tareas de una sola vez con fecha límite (ítem 45, sin migración) ----
-    init27 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.55.0');"
+    init27 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.56.0');"
               " if(!sessionStorage.getItem('s27')){ sessionStorage.setItem('s27','1'); localStorage.setItem('cm_data', %s); }") % json.dumps(json.dumps(V7))
     for scheme in ['light', 'dark']:
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init27)
@@ -1606,7 +1606,7 @@ with sync_playwright() as p:
         pg.evaluate(f"A.onceDone('{rid}')"); pg.wait_for_timeout(250)
         check(S(pg)['tasks'][rid]['done'] and S(pg)['tasks'][rid]['doneBy'] == 'gonzalo', 'v1.27.0: no marcó hecha')
         pg.evaluate("A.go('hoy'); render()"); check(pg.locator('main .item.todo:not(.done):has-text("Renovar el seguro")').count() == 0 and pg.locator('main .item.todo.done:has-text("Renovar el seguro")').count() == 1, 'v1.27.0: una tarea hecha sigue pendiente en Hoy (o no quedó tildada)')
-        pg.click('#toast >> text=Deshacer') if pg.locator('#toast >> text=Deshacer').count() else None; pg.wait_for_timeout(250)
+        pg.click('#toast button') if pg.locator('#toast >> text=Deshacer').count() else None; pg.wait_for_timeout(250)
         check(not S(pg)['tasks'][rid]['done'], 'v1.27.0: Deshacer no revirtió')
         pg.evaluate(f"A.onceDone('{rid}')"); pg.evaluate("A.go('casa'); render()"); pg.wait_for_timeout(250)
         check('Hechas (1)' in pg.locator('body').inner_text(), 'v1.27.0: falta el desplegable «Hechas»')
@@ -1705,7 +1705,7 @@ with sync_playwright() as p:
         check('pospuesta hasta' in pg.locator('body').inner_text(), 'v1.30.0: Casa no muestra «pospuesta hasta»')
         pg.screenshot(path=f'/tmp/cm-v1300-casa-{scheme}.png', full_page=True); width_ok(pg, 'v1.30.0 casa')
         # deshacer, quitar y vencimiento de la postergación
-        pg.click('#toast >> text=Deshacer') if pg.locator('#toast >> text=Deshacer').count() else None; pg.wait_for_timeout(250)
+        pg.click('#toast button') if pg.locator('#toast >> text=Deshacer').count() else None; pg.wait_for_timeout(250)
         check('snooze' not in S(pg)['tasks'][RT], 'v1.30.0: Deshacer no quitó la postergación')
         pg.evaluate(f"A.snooze('{RT}', '{iso(1)}')"); pg.wait_for_timeout(200)
         check(pg.evaluate(f"recDue(S.tasks['{RT}'])") is False and pg.evaluate("(() => { const R = Date; const t = new R(); t.setDate(t.getDate() + 2); globalThis.Date = class extends R { constructor(...a){ if(a.length) super(...a); else super(t.getTime()); } static now(){ return t.getTime(); } }; const r = recDue(S.tasks['" + RT + "']); globalThis.Date = R; return r; })()") is True, 'v1.30.0: no vuelve sola al llegar la fecha')
@@ -1879,7 +1879,7 @@ with sync_playwright() as p:
         nm2 = len(S(pg)['msgs'])
         pg.evaluate(f"A.askForm('{RT}')"); pg.wait_for_timeout(200); pg.evaluate(f"A.askSend('{RT}')"); pg.wait_for_timeout(250)
         check(S(pg)['tasks'][RT]['ask']['msg'] == '', 'v1.34.0: sin mensajito debería quedar vacío')
-        pg.click('#toast >> text=Deshacer'); pg.wait_for_timeout(300)
+        pg.click('#toast button'); pg.wait_for_timeout(300)
         D = S(pg); check('ask' not in D['tasks'][RT] and D['tasks'][RT]['owner'] == V7['tasks'][RT]['owner'] and len(D['msgs']) == nm2, 'v1.34.0: deshacer no restauró tarea y mensaje')
         # tarea con turnos: se deja de alternar; tarea de una vez
         pg.evaluate(f"S.tasks['{RT}'].rot = {{a:'gonzalo', b:'dani', ref:dk(mondayOf())}}; render(); A.askSend('{RT}')") if False else None
@@ -1905,7 +1905,7 @@ with sync_playwright() as p:
         pg.evaluate("A.limAuto()"); pg.wait_for_timeout(250)
         r = pg.evaluate("limMes().r"); T = S(pg)['tasks']['t_riego']
         check(T.get('seas') is True and T['every'] == r, 'v1.35.0: no ajustó el riego a la estación')
-        pg.click('#toast >> text=Deshacer'); pg.wait_for_timeout(300)
+        pg.click('#toast button'); pg.wait_for_timeout(300)
         T = S(pg)['tasks']['t_riego']; check('seas' not in T and T['every'] == 3, 'v1.35.0: deshacer no restauró el riego')
         pg.evaluate("A.limAuto()"); pg.wait_for_timeout(200)
         # cambio de mes con fecha simulada: julio => cada 7 días
@@ -1939,7 +1939,7 @@ with sync_playwright() as p:
         check(pg.locator('#mant .item').count() == 4 and pg.locator('#mant >> text=Sumar las').count() == 0, 'v1.36.0: no se ven las 4 tareas o sigue el botón')
         pg.screenshot(path=f'/tmp/cm-mant-{scheme}.png', full_page=False)
         check(pg.evaluate("document.documentElement.scrollWidth") == 390, f'v1.36.0: scroll horizontal en {scheme}')
-        pg.click('#toast >> text=Deshacer'); pg.wait_for_timeout(300)
+        pg.click('#toast button'); pg.wait_for_timeout(300)
         check(not any(k.startswith('t_mant_') for k in S(pg)['tasks']), 'v1.36.0: deshacer no quitó las tareas')
         pg.evaluate("A.mantAdd()"); pg.wait_for_timeout(250)
         pg.evaluate("A.recDone('t_mant_filtro')"); pg.wait_for_timeout(250)
@@ -1977,7 +1977,7 @@ with sync_playwright() as p:
         V = [t for t in S(pg)['tasks'].values() if t.get('kind') == 'venc']
         check(len(V) == 1 and V[0]['name'] == 'Cuota del colegio' and V[0]['rep'] == 1 and V[0]['lead'] == 3 and V[0]['icon'] == '🎒', f'v1.37.0: alta mal guardada {V}')
         vid = V[0]['id']
-        pg.click('#toast >> text=Deshacer'); pg.wait_for_timeout(300)
+        pg.click('#toast button'); pg.wait_for_timeout(300)
         check(not [t for t in S(pg)['tasks'].values() if t.get('kind') == 'venc'], 'v1.37.0: deshacer el alta no la quitó')
         pg.evaluate("put('tasks', {id:'t_v1', kind:'venc', name:'Seguro del auto', icon:'🚗', owner:'ambos', rep:1, lead:7, due:addMonths(dk(), 0, 0), dd:parseDk(dk()).getDate(), done:null, ord:99, grp:'venc'}, null); put('tasks', {id:'t_v2', kind:'venc', name:'Patente', icon:'🗓️', owner:'dani', rep:0, lead:3, due:dk(new Date(Date.now() + 20*86400000)), done:null, ord:99, grp:'venc'}, null); render()"); pg.wait_for_timeout(250)
         check(pg.locator('#venc .item').count() == 2, 'v1.37.0: no se ven los 2 vencimientos')
@@ -1985,12 +1985,12 @@ with sync_playwright() as p:
         hoyt = pg.evaluate("todoList().map(x => x.html).join('|')"); check('Seguro del auto' in hoyt and 'vence hoy' in hoyt and 'Patente' not in hoyt, f'v1.37.0: Hoy {hoyt[:200]}')
         pg.evaluate("A.vencDone('t_v1')"); pg.wait_for_timeout(250)
         T = S(pg)['tasks']['t_v1']; check(T['due'] == pg.evaluate("addMonths(dk(), 1, 0)") and not T['done'], f"v1.37.0: no pasó al mes siguiente {T['due']}")
-        pg.click('#toast >> text=Deshacer'); pg.wait_for_timeout(300)
+        pg.click('#toast button'); pg.wait_for_timeout(300)
         check(S(pg)['tasks']['t_v1']['due'] == pg.evaluate("dk()"), 'v1.37.0: deshacer no devolvió la fecha')
         pg.evaluate("A.vencDone('t_v2')"); pg.wait_for_timeout(250)
         check(S(pg)['tasks']['t_v2']['done'], 'v1.37.0: la de una sola vez no quedó hecha')
         check(pg.evaluate("addMonths('2027-01-31', 1, 31)") == '2027-02-28' and pg.evaluate("addMonths('2027-02-28', 1, 31)") == '2027-03-31' and pg.evaluate("addMonths('2026-12-15', 2, 15)") == '2027-02-15', 'v1.37.0: addMonths')
-        pg.evaluate("A.vencDel('t_v2')"); pg.wait_for_timeout(250); pg.click('#toast >> text=Deshacer'); pg.wait_for_timeout(250)
+        pg.evaluate("A.vencDel('t_v2')"); pg.wait_for_timeout(250); pg.click('#toast button'); pg.wait_for_timeout(250)
         check('t_v2' in S(pg)['tasks'], 'v1.37.0: deshacer borrar falló')
         d0 = json.loads(json.dumps(S(pg))); [d0['tasks'].pop(k) for k in ['t_v1', 't_v2']]; d0['log'] = V7['log']
         check(d0 == M8(V7), 'v1.37.0: tocó otros datos')
@@ -2012,7 +2012,7 @@ with sync_playwright() as p:
         pg.locator('#noche input[type=checkbox]').nth(0).click(); pg.wait_for_timeout(300)
         N = S(pg)['checks']['noche']; check(N['date'] == pg.evaluate("dk()") and N['done'] == {'0': 'gonzalo'} and 'list' not in N, f'v1.38.0: tilde mal guardado {N}')
         check(pg.locator('#noche >> text=1/7 hechos hoy').count() == 1, 'v1.38.0: no muestra 1/7')
-        pg.click('#toast >> text=Deshacer') if pg.locator('#toast >> text=Deshacer').count() else None
+        pg.click('#toast button') if pg.locator('#toast >> text=Deshacer').count() else None
         pg.evaluate("A.nocheTick(0)"); pg.wait_for_timeout(250)
         check(S(pg)['checks']['noche']['done'] == {}, 'v1.38.0: destildar no limpió')
         # Hoy: a las 20 h aparece, a las 10 h no
@@ -2024,7 +2024,7 @@ with sync_playwright() as p:
         N = S(pg)['checks']['noche']; check(N['list'] == ['Cargar el celular', 'Apagar luces'], f'v1.38.0: edición mal guardada {N}')
         pg.evaluate("render()"); pg.wait_for_timeout(200)
         pg.screenshot(path=f'/tmp/cm-noche-{scheme}.png', full_page=False)
-        pg.click('#toast >> text=Deshacer'); pg.wait_for_timeout(300)
+        pg.click('#toast button'); pg.wait_for_timeout(300)
         check('list' not in S(pg)['checks']['noche'], 'v1.38.0: deshacer la edición no volvió a las sugeridas')
         pg.evaluate("A.nocheEdit()"); pg.wait_for_timeout(250); pg.evaluate("document.getElementById('f_noche').value = 'Uno\\nDos'"); pg.click('#sheet >> text=Guardar'); pg.wait_for_timeout(300)
         pg.evaluate("A.nocheTick(0)"); pg.wait_for_timeout(200); pg.evaluate("A.nocheTick(1)"); pg.wait_for_timeout(300)
@@ -2071,7 +2071,7 @@ with sync_playwright() as p:
         pg.evaluate(f"A.whoDid('t_orden', {i})"); pg.wait_for_timeout(250)
         pg.click('#sheet .who-pick >> text=Daniela'); pg.wait_for_timeout(300)
         t = S(pg)['tasks']['t_orden']; check(t['hist'][-1]['by'] == 'daniela' and t['hist'][-1].get('for') == 'ambos' and t['lastBy'] == 'daniela', f'v1.39.0: no cambió quién la hizo {t["hist"]}')
-        pg.click('#toast >> text=Deshacer'); pg.wait_for_timeout(300)
+        pg.click('#toast button'); pg.wait_for_timeout(300)
         check(S(pg)['tasks']['t_orden']['hist'][-1]['by'] == 'gonzalo', 'v1.39.0: deshacer quién la hizo')
         pg.evaluate(f"A.whoDid('t_orden', {i}); A.unDone('t_orden', {i})"); pg.wait_for_timeout(300)
         t = S(pg)['tasks']['t_orden']; check(len(t['hist']) == i and not t.get('last'), f'v1.39.0: desmarcar no la dejó pendiente {t}')
@@ -2086,7 +2086,7 @@ with sync_playwright() as p:
         pg.locator('main .msg:has-text("Dos")').click(); pg.wait_for_timeout(250)
         pg.click('#sheet >> text=Borrar este mensaje'); pg.wait_for_timeout(300)
         check(len(S(pg)['msgs']) == 2 and pg.locator('main .msg:has-text("Dos")').count() == 0, 'v1.39.0: no borró el mensaje')
-        pg.click('#toast >> text=Deshacer'); pg.wait_for_timeout(300)
+        pg.click('#toast button'); pg.wait_for_timeout(300)
         check(len(S(pg)['msgs']) == 3, 'v1.39.0: deshacer no devolvió el mensaje')
         pg.screenshot(path=f'/tmp/cm-v1390-chat-{scheme}.png')
         pg.click('main >> text=Borrar…'); pg.wait_for_timeout(250)
@@ -2094,7 +2094,7 @@ with sync_playwright() as p:
         for x in pg.evaluate(AUDIT): errs.append(f'a11y v1.39 borrar {scheme}: {x}')
         pg.click('#sheet >> text=Todos los mensajes'); pg.wait_for_timeout(300)
         check(len(S(pg)['msgs']) == 0 and pg.locator('main .empty').count() == 1, 'v1.39.0: no borró todos')
-        pg.click('#toast >> text=Deshacer'); pg.wait_for_timeout(300)
+        pg.click('#toast button'); pg.wait_for_timeout(300)
         check(len(S(pg)['msgs']) == 3, 'v1.39.0: deshacer no devolvió todos')
         for x in pg.evaluate(AUDIT): errs.append(f'a11y v1.39 chat {scheme}: {x}')
         pg.evaluate("A.go('hoy')"); pg.wait_for_timeout(300)
@@ -2128,7 +2128,7 @@ with sync_playwright() as p:
         for x in pg.evaluate(AUDIT): errs.append(f'a11y v1.40 daniela {scheme}: {x}')
         # deshacer sumar
         pg.evaluate("A.delIndic(Object.values(S.indic).find(n => n.text === 'Tarta de verduras').id)"); pg.wait_for_timeout(200)
-        pg.evaluate("A.sumarFijas()"); pg.wait_for_timeout(200); pg.click('#toast >> text=Deshacer'); pg.wait_for_timeout(300)
+        pg.evaluate("A.sumarFijas()"); pg.wait_for_timeout(200); pg.click('#toast button'); pg.wait_for_timeout(300)
         check(not any(n['text'] == 'Tarta de verduras' for n in S(pg)['indic'].values()), 'v1.40.0: deshacer sumar no quitó')
         pg.evaluate("A.sumarFijas()"); pg.wait_for_timeout(300)
         # marcar la comida hecha -> registro
@@ -2136,7 +2136,7 @@ with sync_playwright() as p:
         pg.evaluate(f"A.toggleIndic('{iid}')"); pg.wait_for_timeout(300)
         lg = S(pg)['checks']['dcook']['log']; check(len(lg) == 1 and lg[0]['text'] == 'Tarta de verduras' and lg[0]['iid'] == iid, f'v1.40.0: no anotó lo cocinado {lg}')
         check('Tarta de verduras' in pg.locator('#dCocino').inner_text(), 'v1.40.0: el registro no se ve')
-        pg.click('#toast >> text=Deshacer'); pg.wait_for_timeout(300)
+        pg.click('#toast button'); pg.wait_for_timeout(300)
         check(len(S(pg)['checks'].get('dcook', {}).get('log', [])) == 0, 'v1.40.0: deshacer dejó el registro')
         pg.evaluate(f"A.toggleIndic('{iid}'); A.toggleIndic('{iid}')"); pg.wait_for_timeout(300)
         check(len(S(pg)['checks']['dcook']['log']) == 0, 'v1.40.0: desmarcar no quitó del registro')
@@ -2145,7 +2145,7 @@ with sync_playwright() as p:
         check([x['text'] for x in S(pg)['checks']['dcook']['log']] == ['Milanesas con puré'], 'v1.40.0: no anotó a mano')
         pg.click('#dCocino button[aria-label^="Borrar del registro"]'); pg.wait_for_timeout(300)
         check(len(S(pg)['checks']['dcook']['log']) == 0, 'v1.40.0: no borró del registro')
-        pg.click('#toast >> text=Deshacer'); pg.wait_for_timeout(300)
+        pg.click('#toast button'); pg.wait_for_timeout(300)
         check(len(S(pg)['checks']['dcook']['log']) == 1, 'v1.40.0: deshacer no devolvió el registro')
         # 📌 desde una indicación
         pg.evaluate("A.addIndic && 0"); pg.fill('#in_tarea', 'Limpiar vidrios'); pg.press('#in_tarea', 'Enter'); pg.wait_for_timeout(300)
@@ -2182,7 +2182,7 @@ with sync_playwright() as p:
         pg.fill('#f_hor', 'Matemática\nLengua\n matemática \nLengua\nInglés'); pg.click('#sheet >> text=Guardar'); pg.wait_for_timeout(300)
         check(S(pg)['checks']['horario']['dias']['1'] == ['Matemática', 'Lengua', 'matemática', 'Inglés'], f"v1.42.0: no guardó {S(pg)['checks']['horario']}")
         check('Matemática' in pg.locator('#horario').inner_text(), 'v1.42.0: no muestra las materias')
-        pg.click('#toast >> text=Deshacer'); pg.wait_for_timeout(300)
+        pg.click('#toast button'); pg.wait_for_timeout(300)
         check('horario' not in S(pg)['checks'] or not S(pg)['checks']['horario']['dias'].get('1'), 'v1.42.0: deshacer no quitó')
         # copiar de otro día
         pg.evaluate("S.checks.horario = {id:'horario', dias:{1:['Ciencias','Plástica']}}; render()"); pg.wait_for_timeout(200)
@@ -2253,7 +2253,7 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={'width':390,'height':844}); pg = ctx.new_page()
     pg.on('pageerror', lambda e: errs.append(f'v1.45.0 JS: {e}')); pg.on('console', lambda m: errs.append(f'v1.45.0 consola: {m.text}') if m.type == 'error' else None)
     pg.goto(URL); pg.wait_for_timeout(500)
-    pg.evaluate("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.55.0')"); pg.reload(); pg.wait_for_timeout(500)
+    pg.evaluate("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.56.0')"); pg.reload(); pg.wait_for_timeout(500)
     def wx(tm):
         return pg.evaluate("(tm)=>{localStorage.setItem('cm_wx', JSON.stringify({at:Date.now(),day:dk(new Date()),t:20,c:1,max:25,min:15,p:0,tm:tm})); return wxAdvice().tip}", tm)
     check('campera de abrigo' in wx({'max':14,'min':7,'p':10}), 'v1.45.0: frío no pide campera')
@@ -2302,7 +2302,7 @@ with sync_playwright() as p:
         pg.click('#sheet button[data-k="pago"]'); pg.fill('#ag_t', 'Cuota de diciembre'); pg.fill('#ag_d', '2026-12-13'); pg.fill('#ag_m', '45000'); pg.click('#sheet >> text=Guardar'); pg.wait_for_timeout(300)
         ev = S(pg)['checks']['agenda']['ev']; check(len(ev) == 1 and ev[0]['k'] == 'pago' and ev[0]['m'] == 45000, f'v1.47.0: no guardó {ev}')
         check('mañana' in pg.locator('#agenda').inner_text(), 'v1.47.0: no dice mañana')
-        pg.click('#toast >> text=Deshacer'); pg.wait_for_timeout(300)
+        pg.click('#toast button'); pg.wait_for_timeout(300)
         check('agenda' not in S(pg)['checks'] or not S(pg)['checks']['agenda']['ev'], 'v1.47.0: deshacer no quitó')
         pg.evaluate("S.checks.agenda = {id:'agenda', ev:[{id:'a1',k:'acto',t:'Acto de fin de año',d:'2026-12-12',h:'09:30'},{id:'a2',k:'pago',t:'Cuota',d:'2026-12-10',m:1000},{id:'a3',k:'sal',t:'Salida al museo',d:'2026-12-20'},{id:'x',k:'zzz',t:'roto',d:'2026-12-01'},null]}; render()"); pg.wait_for_timeout(300)
         check(pg.locator('#agenda .item').count() == 3, f"v1.47.0: items {pg.locator('#agenda .item').count()}")
@@ -2335,7 +2335,7 @@ with sync_playwright() as p:
         pg.fill('#cu_n', 'Mateo'); pg.fill('#cu_d', '15'); pg.select_option('#cu_m', '12'); pg.fill('#cu_g', 'juego de cartas'); pg.click('#sheet >> text=Guardar'); pg.wait_for_timeout(300)
         l = S(pg)['checks']['cumples']['l']; check(len(l) == 1 and l[0]['md'] == '12-15' and l[0]['g'] == 'juego de cartas', f'v1.48.0: no guardó {l}')
         check('en 2 días' in pg.locator('#cumples').inner_text(), 'v1.48.0: no dice en 2 días')
-        pg.click('#toast >> text=Deshacer'); pg.wait_for_timeout(300)
+        pg.click('#toast button'); pg.wait_for_timeout(300)
         check('cumples' not in S(pg)['checks'] or not S(pg)['checks']['cumples']['l'], 'v1.48.0: deshacer no quitó')
         pg.evaluate("S.checks.cumples = {id:'cumples', l:[{id:'c1',n:'Mateo',md:'12-15',g:'cartas'},{id:'c2',n:'Lola',md:'12-13'},{id:'c3',n:'Tomás',md:'12-12'},{id:'c4',n:'Feb',md:'02-29'},{id:'x',n:'roto',md:'13-40'},null]}; render()"); pg.wait_for_timeout(300)
         check(pg.locator('#cumples .item').count() == 4, f"v1.48.0: items {pg.locator('#cumples .item').count()}")
@@ -2380,7 +2380,7 @@ with sync_playwright() as p:
         check('Lun · Mié' in tx and '18:00 a 19:00' in tx and 'Club' in tx and 'lo lleva Gonzalo' in tx and 'lo busca Dani' in tx, f'v1.49.0: texto {tx}')
         check('no está para llevarlo' in tx and 'Gonzalo no está para llevarlo' in tx, 'v1.49.0: falta aviso de guardia (lunes a la tarde Gonzalo no está)')
         check('Dani no está para buscarlo' in tx, 'v1.49.0: falta aviso de posgrado de Dani')
-        pg.click('#toast >> text=Deshacer'); pg.wait_for_timeout(300)
+        pg.click('#toast button'); pg.wait_for_timeout(300)
         check('extra' not in S(pg)['checks'] or not S(pg)['checks']['extra']['l'], 'v1.49.0: deshacer no quitó')
         pg.evaluate("S.checks.extra = {id:'extra', l:[{id:'e1',n:'Inglés',d:[2],h:'17:00',ll:'abuelos',bu:'gonzalo'},{id:'e2',n:'Natación',d:[1,2,3,4,5,6,0],ll:'zzz',bu:''},{id:'e3',n:'Fútbol',d:[1],h:'18:00',lu:'Club <b>x</b>',ll:'gonzalo',bu:'dani'},{id:'x',n:'',d:[1]},{id:'y',n:'roto',d:[]},{id:'z',n:'roto2',d:'1'},null]}; render()"); pg.wait_for_timeout(300)
         check(pg.locator('#extra .item').count() == 3, f"v1.49.0: items {pg.locator('#extra .item').count()}")
@@ -2426,7 +2426,7 @@ with sync_playwright() as p:
         pg.click('#ficha .item >> nth=3'); pg.wait_for_timeout(300)
         pg.click('#sheet >> text=Borrar'); pg.wait_for_timeout(300)
         check(not S(pg)['checks']['ficha']['ct'], 'v1.50.0: no borró')
-        pg.click('text=Deshacer'); pg.wait_for_timeout(300)
+        pg.click('#toast button'); pg.wait_for_timeout(300)
         check(len(S(pg)['checks']['ficha']['ct']) == 1, 'v1.50.0: deshacer no restauró')
         pg.evaluate("S.checks.ficha = {id:'ficha', os:5, ct:'x'}; render(); A.go('joaco')"); pg.wait_for_timeout(300)
         check(pg.locator('#ficha').count() == 1, 'v1.50.0: documento roto')
@@ -2465,7 +2465,7 @@ with sync_playwright() as p:
         pg.evaluate("document.querySelectorAll('#vacunas details').forEach(d => d.open = true)"); pg.wait_for_timeout(200)
         pg.click('#vacunas details:has-text("2 meses") >> text=Marcar todas'); pg.wait_for_timeout(300)
         check(len(S(pg)['checks']['vacunas']['ap']) == 4, f"v1.51.0: marcar grupo {S(pg)['checks']['vacunas']['ap']}")
-        pg.click('text=Deshacer'); pg.wait_for_timeout(300)
+        pg.click('#toast button'); pg.wait_for_timeout(300)
         check(len(S(pg)['checks']['vacunas']['ap']) == 0, 'v1.51.0: deshacer no restauró')
         check(pg.locator('#vacunas details:has-text("Fiebre amarilla")').count() >= 1 and 'zona de riesgo' in pg.locator('#vacunas').inner_text(), 'v1.51.0: zona de riesgo')
         pg.evaluate("document.querySelectorAll('#vacunas details').forEach(d => d.open = false)"); pg.wait_for_timeout(200)
@@ -2508,7 +2508,7 @@ with sync_playwright() as p:
         pg.click('#controles .item >> nth=0'); pg.wait_for_timeout(300)
         pg.click('#sheet >> text=Borrar'); pg.wait_for_timeout(300)
         check(len(S(pg)['checks']['controles']['l']) == 1, 'v1.52.0: no borró')
-        pg.click('text=Deshacer'); pg.wait_for_timeout(300)
+        pg.click('#toast button'); pg.wait_for_timeout(300)
         check(len(S(pg)['checks']['controles']['l']) == 2, 'v1.52.0: deshacer')
         pg.screenshot(path=f'/tmp/cm-v1520-controles-{scheme}.png', full_page=True); width_ok(pg, 'v1.52.0 joaco')
         for x in pg.evaluate(AUDIT): errs.append(f'a11y v1.52 {scheme}: {x}')
@@ -2540,7 +2540,7 @@ with sync_playwright() as p:
         check('4444-0000' in pg.locator('#contactos').inner_text(), 'v1.53.0: edición')
         pg.click('#contactos .item .t >> nth=0'); pg.wait_for_timeout(300); pg.click('#sheet >> text=Borrar'); pg.wait_for_timeout(300)
         check(len(S(pg)['checks']['contactos']['l']) == 1, 'v1.53.0: no borró')
-        pg.click('text=Deshacer'); pg.wait_for_timeout(300)
+        pg.click('#toast button'); pg.wait_for_timeout(300)
         check(len(S(pg)['checks']['contactos']['l']) == 2, 'v1.53.0: deshacer')
         pg.screenshot(path=f'/tmp/cm-v1530-contactos-{scheme}.png', full_page=True); width_ok(pg, 'v1.53.0 joaco')
         for x in pg.evaluate(AUDIT): errs.append(f'a11y v1.53 {scheme}: {x}')
@@ -2571,7 +2571,7 @@ with sync_playwright() as p:
         tx = pg.locator('#avisos').inner_text(); check(tx.index('Salida') < tx.index('Ficha'), 'v1.54.0: orden por fecha')
         pg.click('#avisos .item >> nth=0 >> text=Firmado'); pg.wait_for_timeout(300)
         check(S(pg)['checks']['avisos']['l'][0]['fi'] > 0 and 'Firmado ✔' in pg.locator('#avisos').inner_text(), 'v1.54.0: firmar')
-        pg.click('text=Deshacer'); pg.wait_for_timeout(300)
+        pg.click('#toast button'); pg.wait_for_timeout(300)
         check(S(pg)['checks']['avisos']['l'][0]['fi'] == 0, 'v1.54.0: deshacer firma')
         pg.click('#avisos .item >> nth=0 >> text=Firmado'); pg.wait_for_timeout(300)
         pg.click('#avisos .item >> nth=0 >> text=Entregado'); pg.wait_for_timeout(300)
@@ -2586,7 +2586,7 @@ with sync_playwright() as p:
         check('Ficha de lectura 2' in pg.locator('#avisos').inner_text(), 'v1.54.0: edición')
         pg.click('#avisos .item .t >> nth=0'); pg.wait_for_timeout(300); pg.click('#sheet >> text=Borrar'); pg.wait_for_timeout(300)
         check(len(S(pg)['checks']['avisos']['l']) == 1, 'v1.54.0: no borró')
-        pg.click('text=Deshacer'); pg.wait_for_timeout(300)
+        pg.click('#toast button'); pg.wait_for_timeout(300)
         check(len(S(pg)['checks']['avisos']['l']) == 2, 'v1.54.0: deshacer borrado')
         pg.click('#avisos >> text=Quitar los entregados'); pg.wait_for_timeout(300)
         check(len(S(pg)['checks']['avisos']['l']) == 1, 'v1.54.0: quitar entregados')
@@ -2640,6 +2640,40 @@ with sync_playwright() as p:
     pg.click('.who-in >> text=Abuelos'); pg.wait_for_timeout(500)
     check(pg.locator('.abu').count() == 1, 'v1.55.0: elegir Abuelos')
     ctx.close()
+    # ---- v1.56.0: calendario de la semana (ítem 69) ----
+    for scheme in ['light', 'dark']:
+        ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme)
+        ctx.add_init_script("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_noinst','1');")
+        pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(f'[v1.56 {scheme}] JS: {e}'))
+        pg.on('console', lambda m: m.type == 'error' and errs.append(f'[v1.56 {scheme}] consola: {m.text}'))
+        pg.clock.set_fixed_time('2026-11-30T10:00:00')  # lunes
+        pg.goto(URL); pg.wait_for_timeout(300); pg.evaluate("localStorage.setItem('cm_seen', VERSION)"); pg.reload(); pg.wait_for_timeout(1800)
+        check(pg.locator('#semana .swd').count() == 7, 'v1.56.0: siete días')
+        tx = pg.locator('#semana').inner_text()
+        check('Esta semana' in tx and '30 de noviembre al 6 de diciembre' in tx, f'v1.56.0: rótulo {tx[:90]!r}')
+        check('Guardia desde las 16 h' in tx and 'Pádel a la tarde' in tx and 'Tenis a la mañana' in tx and 'Posgrado a la tarde' in tx and 'Lo lleva' in tx, 'v1.56.0: guardias, pádel, tenis, posgrado, Joaco')
+        check('semana' not in S(pg)['checks'], 'v1.56.0: abrir creó datos')
+        check(pg.locator('#semana .swd.hoy').count() == 1 and 'Lunes 30' in pg.locator('#semana .swd.hoy').inner_text(), 'v1.56.0: hoy marcado')
+        pg.click('#semana button[aria-label="Semana siguiente"]'); pg.wait_for_timeout(300)
+        tx = pg.locator('#semana').inner_text(); check('La semana que viene' in tx and 'Inmaculada' in tx and pg.locator('#semana .swd.hoy').count() == 0, f'v1.56.0: semana que viene {tx[:120]!r}')
+        pg.click('#semana >> text=Volver a esta semana'); pg.wait_for_timeout(300); check('Esta semana' in pg.locator('#semana').inner_text(), 'v1.56.0: volver')
+        pg.click('#semana >> text=Anotar'); pg.wait_for_timeout(300)
+        pg.click('#sheetbox >> text=Guardar'); pg.wait_for_timeout(200); check('semana' not in S(pg)['checks'], 'v1.56.0: guardó sin nombre')
+        pg.fill('#sw_n', 'Gimnasio <i>x</i>'); pg.click('#sheetbox >> text=Guardar'); pg.wait_for_timeout(200); check('semana' not in S(pg)['checks'], 'v1.56.0: guardó sin días')
+        pg.click('#sw_d button[data-d="3"]'); pg.fill('#sw_h', '07:30'); pg.click('#sheetbox >> text=Guardar'); pg.wait_for_timeout(400)
+        l = S(pg)['checks'].get('semana', {}).get('l', []); check(len(l) == 1 and l[0]['p'] == 'gonzalo' and l[0]['d'] == [3] and l[0]['h'] == '07:30', f'v1.56.0: alta {l}')
+        tx = pg.locator('#semana').inner_text(); check('Gimnasio <i>x</i> 07:30' in tx and pg.evaluate("document.querySelectorAll('#semana i').length") == 0, 'v1.56.0: actividad en el miércoles y HTML escapado')
+        pg.click('#semana .item .t[aria-label^="Editar"]'); pg.wait_for_timeout(300); pg.select_option('#sw_p', 'dani'); pg.click('#sheetbox >> text=Guardar'); pg.wait_for_timeout(400)
+        check(S(pg)['checks']['semana']['l'][0]['p'] == 'dani', 'v1.56.0: edición')
+        pg.screenshot(path=f'/tmp/cm-v1560-semana-{scheme}.png', full_page=True); width_ok(pg, 'v1.56.0 semana')
+        for x in pg.evaluate(AUDIT): errs.append(f'a11y v1.56 {scheme}: {x}')
+        pg.click('#semana .item .t[aria-label^="Editar"]'); pg.wait_for_timeout(300); pg.click('#sheetbox >> text=Borrar'); pg.wait_for_timeout(400)
+        check(S(pg)['checks']['semana']['l'] == [], 'v1.56.0: borrar'); pg.click('#toast button'); pg.wait_for_timeout(400)
+        check(len(S(pg)['checks']['semana']['l']) == 1, 'v1.56.0: deshacer')
+        pg.evaluate("S.checks.semana = {id:'semana', l:'x'}; render()"); pg.wait_for_timeout(200); check(pg.locator('#semana .swd').count() == 7, 'v1.56.0: documento roto (l no es lista)')
+        pg.evaluate("S.checks.semana = {id:'semana', l:[null, {id:'a', n:'', p:'dani', d:[1]}, {id:'b', n:'Ok', p:'otro', d:[1]}, {id:'c', n:'Yoga', p:'dani', d:[9]}]}; render()"); pg.wait_for_timeout(200)
+        check('Yoga' not in pg.locator('#semana').inner_text() and pg.locator('#semana .swd').count() == 7, 'v1.56.0: saneado')
+        ctx.close()
     b.close()
 srv.shutdown()
 
