@@ -1,5 +1,12 @@
 # Novedades de Carga Mental
 
+## v1.57.0 — 2026-12-22
+- Ítem 70 del plan: guardias extra y cambios puntuales desde el calendario. En «📅 La semana», botón «Cambiar» en cada día: guardia extra de Gonzalo (de noche, de día o 24 h), «no hace la guardia habitual» (lunes, jueves o martes de noche), alguien no está (mañana, tarde o todo el día) o una nota. Vale solo para esa fecha; se quita con «Quitar» y «Deshacer».
+- Se refleja en el calendario y en Hoy, en los avisos de quién lleva y quién busca a Joaco y de las extraescolares, y en las tareas «si Gonzalo está de guardia, la hace Dani».
+- Criterios míos, a revisar por Gonzalo: la guardia extra de noche ocupa la tarde de ese día y la mañana siguiente; la de 24 h, todo el día y la mañana siguiente; la de día, solo ese día. Cualquier guardia extra activa la cobertura de tareas por Dani (la del jueves de noche habitual sigue sin contar). La app no reasigna sola quién lleva o busca a Joaco: avisa con ⚠.
+- Datos: documento opcional `checks.cambios {id, l:[{id,f,p,k,h,n}]}`; si falta o está mal formado se lee vacío. Sin migración (SCHEMA sigue en 8). Sin datos precargados.
+- Pruebas ampliadas en tests/smoke.py (vacío sin crear datos, guardia extra, sin guardia, no está, nota, validación, avisos de Joaco, cobertura de tareas, quitar y «Deshacer», escape de HTML, documento roto, 390 px en claro y oscuro).
+
 ## v1.56.0 — 2026-12-21
 - Ítem 69 del plan: calendario semanal de todos. En Hoy, tarjeta «📅 La semana» con los siete días (lunes a domingo): guardias, pádel, tenis, oficina o home office y posgrado (salen de las mismas reglas de siempre), quién lleva y quién busca a Joaco, sus extraescolares y los feriados; el día de hoy queda marcado y hay flechas para otras semanas (hasta 8 atrás y 26 adelante) y «Volver a esta semana». Los avisos de disponibilidad de Joaco (⚠) se ven por día.
 - Gimnasio y ejercicio de Dani: botón «Anotar» en la misma tarjeta para sumar actividades de Gonzalo o de Dani con días y hora opcional; se editan tocando y se borran con «Deshacer».
