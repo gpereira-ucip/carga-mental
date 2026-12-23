@@ -85,7 +85,7 @@ Las marcadas 🔑 necesitan algo de Gonzalo (una cuenta, una clave, un dato). En
 ## Coordinación y pareja
 - [x] 69. Calendario semanal de todos: guardias, posgrado, pádel, tenis, gimnasio y ejercicio de Dani. — ✔ 2026-12-21 (v1.56.0) · Tarjeta «La semana» en Hoy; gimnasio y ejercicio se cargan a mano (sin datos precargados).
 - [x] 70. Guardias extra o cambios puntuales desde el calendario. — ✔ 2026-12-22 (v1.57.0) · Regla usada: una guardia extra (de cualquier turno) pasa a Dani las tareas marcadas para cubrir; a revisar por Gonzalo.
-- [ ] 71. Días de oficina de Dani elegibles rápido desde Hoy.
+- [x] 71. Días de oficina de Dani elegibles rápido desde Hoy. — ✔ 2026-12-23 (v1.58.0)
 - [ ] 72. Exportar el calendario a Google Calendar (.ics).
 - [ ] 73. Resumen de la mañana: qué le toca hoy a cada uno.
 - [ ] 74. Resumen del domingo: lo hecho, lo pendiente y lo que viene.

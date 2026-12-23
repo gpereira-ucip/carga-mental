@@ -149,6 +149,12 @@ button.pri,.btns button.pri{background:var(--pri);border-color:var(--pri);color:
 button.sm{padding:5px 10px;font-size:var(--fs-xs);min-height:32px}
 button.b.on{background:var(--pri);border-color:var(--pri);color:var(--pri-on)}
 button.dani-on{background:#db2777;border-color:#db2777;color:#fff}
+button.b.sm.dani-on,.ofi .ofi-dias button.b.sm.dani-on{background:#db2777;border-color:#db2777;color:#fff}
+.ofi-dias{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0}
+.ofi .ofi-dias button.b.sm{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:4px 0;line-height:1.15}
+.ofi .ofi-dias button small{font-size:.72rem;font-weight:500}
+.ofi .ofi-dias button.hoy{outline:2px solid currentColor;outline-offset:1px}
+.ofi .ofi-dias button:disabled{opacity:.6}
 .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--s2)}
 .dsel{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0}
 .dsel button{border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:var(--r2);font:inherit;font-size:var(--fs-sm);min-height:44px;padding:0}
@@ -794,10 +800,11 @@ const VENC = [
   {n:'Luz', i:'💡', r:1}, {n:'Gas', i:'🔥', r:1}, {n:'Internet y cable', i:'📶', r:1}
 ];
 const VREP = {0:'Una sola vez', 1:'Cada mes', 2:'Cada 2 meses', 3:'Cada 3 meses', 6:'Cada 6 meses', 12:'Cada año'};
-const VERSION = '1.57.0';
+const VERSION = '1.58.0';
 const SCHEMA = 8; // versión de la estructura de datos guardados (ver MIGRATIONS)
 /* Novedades: la primera es la versión actual. "hechas" = ítems del plan de 100 tildados hasta esa versión. */
 const NEWS = [
+  {v:'1.58.0', d:'2026-12-23', hechas:71, items:['Días de oficina de Dani desde Hoy (ítem 71): hay una tarjeta nueva «💼 Oficina de Dani» con los cinco días de la semana. Tocás un día y pasa de home office a oficina (o al revés), con «Deshacer». Con «La semana que viene» podés dejarla lista de antemano. Los fines de semana ya muestra la semana que arranca el lunes.']},
   {v:'1.57.0', d:'2026-12-22', hechas:70, items:['Cambios puntuales (ítem 70): en «📅 La semana», cada día tiene un botón «Cambiar». Sirve para una guardia extra de Gonzalo, para avisar que no hace la guardia habitual, para decir que alguien no está (viaje, trámite) o para dejar una nota.','Vale solo para ese día. El calendario, Hoy, la semana de Joaco y los avisos de quién lo lleva y lo busca lo tienen en cuenta, y las tareas marcadas «la hace Dani si hay guardia» también. Se quita con «Quitar» y tiene «Deshacer».']},
   {v:'1.56.0', d:'2026-12-21', hechas:69, items:['Calendario de la semana (ítem 69): en Hoy hay una tarjeta nueva «📅 La semana» con los siete días, de lunes a domingo: guardias, pádel, tenis, oficina o home office y posgrado de cada uno, quién lleva y quién busca a Joaco, sus actividades extraescolares y los feriados. Con las flechas pasás a otras semanas.','Con «Anotar» sumás gimnasio, ejercicio u otra actividad de Gonzalo o de Dani, con sus días y hora; aparece en el calendario todas las semanas. Se edita tocándola y se borra con «Deshacer». No viene nada cargado y tus datos quedan como estaban.']},
   {v:'1.55.0', d:'2026-12-20', hechas:68, items:['Vista simple para los abuelos (ítem 68): en Ajustes (o en la bienvenida) hay una opción nueva, «Abuelos». Con ese perfil la app muestra una sola pantalla con letra grande: quién lleva y quién busca a Joaco, a qué hora sale, si lo buscan ellos, las actividades del día, tres botones para avisarles a Gonzalo y Dani («Ya lo busqué», «Estoy llegando», «Llego tarde») y los teléfonos con «Llamar».','Todo se lee de lo que ya cargaron Gonzalo y Dani; los abuelos no cambian nada, solo avisan y llaman. Los datos quedan como estaban.']},
@@ -2611,7 +2618,8 @@ const A = {
     put('weeks', w, `${field === 'lleva' ? 'lleva' : 'busca'} a Joaco el ${DOWL[dow]} ${date.getDate()}: ${M[nx].n}`);
   },
   tueNight(monStr){ const w = weekCfg(parseDk(monStr)); w.tueNight = !w.tueNight; put('weeks', w, w.tueNight ? 'marcó guardia el martes de noche' : 'sacó la guardia del martes'); },
-  office(monStr, dow){ const w = weekCfg(parseDk(monStr)); w.office = w.office || []; const i = w.office.indexOf(dow); if(i >= 0) w.office.splice(i,1); else w.office.push(dow); put('weeks', w, `Dani: ${DOWL[dow]} ${i >= 0 ? 'home office' : 'oficina'}`); },
+  office(monStr, dow){ const u = snapshot([['weeks', 'w-' + monStr]]); const w = weekCfg(parseDk(monStr)); w.office = w.office || []; const i = w.office.indexOf(dow); if(i >= 0) w.office.splice(i,1); else w.office.push(dow); put('weeks', w, `Dani: ${DOWL[dow]} ${i >= 0 ? 'home office' : 'oficina'}`); toast(`Dani: ${DOWL[dow]}, ${i >= 0 ? 'home office' : 'oficina'}`, u); },
+  ofiWk(n){ ofiOff = n ? 1 : 0; render(); },
   setBase(dow, field){ const b = S.weeks.base; const o = ['gonzalo','dani','abuelos']; b.days[dow][field] = o[(o.indexOf(b.days[dow][field])+1) % o.length]; put('weeks', b, `cambió la semana tipo (${DOWL[dow]})`); },
   mochila(k){ const c = S.checks.mochila; const u = snapshot([['checks', 'mochila']]); if(c.date !== dk()){ c.date = dk(); c.done = {}; } if(c.done[k]) delete c.done[k]; else { c.done[k] = me; buzz(); pop('m:' + k); } const all = mochItems().every(o => c.done[o.k]); put('checks', c, all ? 'dejó lista la mochila de Joaco 🎒' : null); if(all && c.done[k]){ confetti(); toast('¡Mochila lista! 🎒', u); } },
   uniDay(x){ const u = uni(), u0 = snapshot([['checks', 'uniforme']]); u.dias[x] = u.dias[x] === 'gim' ? 'calle' : 'gim'; put('checks', u, `cambió la ropa de Joaco del ${DOWL[x]}: ${u.tipos[u.dias[x]].n.toLowerCase()}`); toast(`${DOWL[x][0].toUpperCase() + DOWL[x].slice(1)}: ${u.tipos[u.dias[x]].n.toLowerCase()}`, u0); },
@@ -3062,6 +3070,22 @@ function uniHoyHtml(now){
   if(man.getDay() < 1 || man.getDay() > 5 || feriado(man) || !uniClases(man)) return '';
   const t = uniTipo(man); if(!t) return '';
   return `<div class="card uni-hoy" onclick="A.go('joaco')" ${KB}><div class="uni-mini">${uniSvg(t)}</div><div><h3>Ropa de mañana: ${esc(t.n.toLowerCase())}</h3><p class="muted">${esc([t.arriba, t.abajo, t.pies].filter(Boolean).join(' · '))}</p>${wxAdviceHtml()}</div></div>`; }
+/* Oficina de Dani desde Hoy (ítem 71): usa el mismo weeks[w-lunes].office que la pestaña Joaco; no crea datos hasta que se toca un día. */
+let ofiOff = 0;
+function ofiHtml(now){
+  if(me !== 'gonzalo' && me !== 'dani') return '';
+  const finde = now.getDay() === 0 || now.getDay() === 6, mon = monday(now);
+  mon.setDate(mon.getDate() + ((finde ? 1 : 0) + ofiOff) * 7);
+  const w = weekCfg(mon), of = Array.isArray(w.office) ? w.office : [], monStr = dk(mon), hoy = dk(now);
+  let n = 0;
+  const dias = [1, 2, 3, 4, 5].map(x => { const d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + x - 1), f = feriado(d), on = !f && of.includes(x);
+    if(on) n++;
+    return `<button class="b sm${on ? ' dani-on' : ''}${dk(d) === hoy ? ' hoy' : ''}" ${f ? 'disabled' : ''} aria-pressed="${on}" aria-label="${DOWL[x]} ${d.getDate()}: ${f ? 'feriado' : on ? 'oficina' : 'home office'}" onclick="A.office('${monStr}',${x})"><b>${DOW[x]} ${d.getDate()}</b><small>${f ? 'Feriado' : on ? 'Oficina' : 'Casa'}</small></button>`; }).join('');
+  const lab = finde ? ['La semana que viene', 'La otra'] : ['Esta semana', 'La que viene'];
+  return `<div class="card ofi" id="oficina"><div class="row"><h3>💼 Oficina de Dani</h3><span class="prog">${n === 1 ? '1 día' : n + ' días'}</span></div>
+    <div class="legend ofi-wk">${lab.map((t, i) => `<button class="b sm${ofiOff === i ? ' on' : ' ghost'}" aria-pressed="${ofiOff === i}" onclick="A.ofiWk(${i})">${t}</button>`).join('')}</div>
+    <div class="ofi-dias">${dias}</div><p class="sub">Tocá un día para cambiar entre oficina y home office.</p></div>`;
+}
 function vHoy(){
   const now = new Date(), j = joacoDay(now);
   /* v1.44.0: saludo según la hora, mano con color de piel (no amarillo) y fecha completa */
@@ -3116,6 +3140,7 @@ function vHoy(){
     ${S.checks.daniela?.next === dk() ? `<div class="item"><span>${P('daniela')}</span><div class="t meta">Viene hoy ${esc(S.checks.daniela.hours)}</div></div>` : ''}
   </div>`;
 
+  h += ofiHtml(now);
   h += swHtml(now);
   h += agHoyHtml();
   h += avHoyHtml();
