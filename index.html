@@ -800,10 +800,11 @@ const VENC = [
   {n:'Luz', i:'💡', r:1}, {n:'Gas', i:'🔥', r:1}, {n:'Internet y cable', i:'📶', r:1}
 ];
 const VREP = {0:'Una sola vez', 1:'Cada mes', 2:'Cada 2 meses', 3:'Cada 3 meses', 6:'Cada 6 meses', 12:'Cada año'};
-const VERSION = '1.58.0';
+const VERSION = '1.59.0';
 const SCHEMA = 8; // versión de la estructura de datos guardados (ver MIGRATIONS)
 /* Novedades: la primera es la versión actual. "hechas" = ítems del plan de 100 tildados hasta esa versión. */
 const NEWS = [
+  {v:'1.59.0', d:'2026-12-24', hechas:72, items:['Pasar el calendario a Google Calendar (ítem 72): en «📅 La semana» está el botón «📤 Pasar a Google Calendar». Elegís de quién (todos, Gonzalo, Dani o Joaco) y cuántas semanas, y se descarga un archivo .ics. Se importa desde una computadora, porque la app de Google Calendar del celular no deja: en la misma hoja están los pasos.']},
   {v:'1.58.0', d:'2026-12-23', hechas:71, items:['Días de oficina de Dani desde Hoy (ítem 71): hay una tarjeta nueva «💼 Oficina de Dani» con los cinco días de la semana. Tocás un día y pasa de home office a oficina (o al revés), con «Deshacer». Con «La semana que viene» podés dejarla lista de antemano. Los fines de semana ya muestra la semana que arranca el lunes.']},
   {v:'1.57.0', d:'2026-12-22', hechas:70, items:['Cambios puntuales (ítem 70): en «📅 La semana», cada día tiene un botón «Cambiar». Sirve para una guardia extra de Gonzalo, para avisar que no hace la guardia habitual, para decir que alguien no está (viaje, trámite) o para dejar una nota.','Vale solo para ese día. El calendario, Hoy, la semana de Joaco y los avisos de quién lo lleva y lo busca lo tienen en cuenta, y las tareas marcadas «la hace Dani si hay guardia» también. Se quita con «Quitar» y tiene «Deshacer».']},
   {v:'1.56.0', d:'2026-12-21', hechas:69, items:['Calendario de la semana (ítem 69): en Hoy hay una tarjeta nueva «📅 La semana» con los siete días, de lunes a domingo: guardias, pádel, tenis, oficina o home office y posgrado de cada uno, quién lleva y quién busca a Joaco, sus actividades extraescolares y los feriados. Con las flechas pasás a otras semanas.','Con «Anotar» sumás gimnasio, ejercicio u otra actividad de Gonzalo o de Dani, con sus días y hora; aparece en el calendario todas las semanas. Se edita tocándola y se borra con «Deshacer». No viene nada cargado y tus datos quedan como estaban.']},
@@ -1528,8 +1529,62 @@ function swHtml(now){
     <div class="calm" id="swlab">${wkOff === 0 ? 'Esta semana' : wkOff === 1 ? 'La semana que viene' : wkOff === -1 ? 'La semana pasada' : 'Semana'} · ${lab}</div>
     ${wkOff ? '<div class="btns"><button class="b sm ghost" onclick="A.wk(0)">Volver a esta semana</button></div>' : ''}
     ${body}
+    <div class="btns"><button class="b sm ghost" onclick="A.icsForm()">📤 Pasar a Google Calendar</button></div>
     <div class="row"><h3>Gimnasio, ejercicio y más</h3><button class="b sm" onclick="A.swForm()">Anotar</button></div>
     ${mias.map(e => `<div class="item"><span>${P(e.p)}</span><div class="t" onclick="A.swForm('${e.id}')" ${KB} aria-label="Editar: ${esc(e.n)}"><div>${esc(e.n)}</div><div class="meta">${exDias(e.d)}${e.h ? ' · ' + e.h : ''}</div></div><button class="b sm" onclick="A.swForm('${e.id}')" aria-label="Editar: ${esc(e.n)}">Editar</button></div>`).join('') || '<p class="muted">Todavía no hay nada anotado. Sumá el gimnasio, el ejercicio de Dani o lo que quieran ver en el calendario.</p>'}</div>`;
+}
+/* Exportar a .ics (ítem 72). Sale de las mismas reglas que «La semana»; no guarda nada. Las horas se escriben en UTC porque Argentina es UTC-3 todo el año.
+   Lo que no tiene hora conocida (pádel, tenis, oficina, posgrado…) va como evento de todo el día: no se inventan horarios. */
+const ICSQ = {todos:'Todos', gonzalo:'Gonzalo', dani:'Dani', joaco:'Joaco'};
+function icsEvents(quien, semanas, now){
+  const out = [], d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()), fin = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + semanas * 7);
+  const quiere = p => quien === 'todos' || quien === p;
+  const slug = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40);
+  const mas = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const a = (d, h) => { const [H, m] = h.split(':').map(Number); return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), H + 3, m)); };
+  const push = (key, d, t, o) => out.push(Object.assign({uid:`cm-${key}-${dk(d).replace(/-/g, '')}@carga-mental`, d:dk(d), t}, o || {}));
+  /* se empieza un día antes por la guardia que arrancó ayer y termina hoy */
+  for(let d = mas(d0, -1); d < fin; d = mas(d, 1)){
+    const ayerD = d < d0, dw = d.getDay();
+    ['gonzalo', 'dani'].filter(quiere).forEach(p => status(p, d).split(' · ').forEach(l => {
+      const g = l === 'Guardia desde las 16 h' ? ['16:00', '09:00'] : l === 'Guardia desde las 20 h' ? ['20:00', '20:00'] : null;
+      if(g){ const s = a(d, g[0]), e = a(mas(d, 1), g[1]); if(!ayerD || dk(mas(d, 1)) >= dk(d0)) push(`${p}-guardia`, d, `${M[p].n}: guardia`, {s, e}); return; }
+      if(ayerD || !l || /^(Feriado:|Sale de guardia|De guardia hasta|Llega de guardia|En casa|Home office|Sin la guardia habitual)/.test(l)) return;
+      push(`${p}-${slug(l)}`, d, `${M[p].n}: ${l === 'Oficina' ? 'en la oficina' : l[0].toLowerCase() + l.slice(1)}`);
+    }));
+    if(ayerD) continue;
+    swEv().filter(e => quiere(e.p) && e.d.includes(dw)).forEach(e => push(`sw-${slug(e.id)}`, d, `${M[e.p].n}: ${e.n}`, e.h ? {s:a(d, e.h), e:new Date(+a(d, e.h) + 36e5)} : null));
+    if(!quiere('joaco')) continue;
+    exEv().filter(e => e.d.includes(dw)).forEach(e => { const o = {desc:[e.ll ? 'Lo lleva ' + M[e.ll].n : '', e.bu ? 'Lo busca ' + M[e.bu].n : ''].filter(Boolean).join('. '), lu:e.lu || ''};
+      if(e.h){ o.s = a(d, e.h); o.e = e.f && e.f > e.h ? a(d, e.f) : new Date(+o.s + 36e5); }
+      push(`ex-${slug(e.id)}`, d, `Joaco: ${e.n}`, o); });
+    const j = joacoDay(d);
+    if(j && !j.fer){
+      if(dk(d) <= ESCUELA.fin){ const x = a(d, ESCUELA.entra), y = a(d, escSale(dw));
+        push('joaco-llevar', d, `Llevar a Joaco: ${M[j.lleva].n}`, {s:x, e:new Date(+x + 18e5)});
+        push('joaco-buscar', d, `Buscar a Joaco: ${M[j.busca].n}`, {s:y, e:new Date(+y + 18e5)});
+      } else push('joaco-escuela', d, `Joaco: lo lleva ${M[j.lleva].n} y lo busca ${M[j.busca].n}`);
+    }
+  }
+  if(quiere('joaco')) agEv().filter(e => !e.ok && e.d >= dk(d0) && e.d < dk(fin)).forEach(e => { const d = parseDk(e.d), o = {desc:e.n || ''};
+    if(/^\d\d:\d\d$/.test(e.h || '')){ o.s = a(d, e.h); o.e = new Date(+o.s + 36e5); }
+    push(`ag-${slug(e.id)}`, d, `Joaco: ${AGK[e.k][1].toLowerCase()} · ${e.t}`, o); });
+  return out;
+}
+const icsEsc = t => String(t).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n|\r/g, '\\n');
+/* Las líneas de un .ics no pueden pasar los 75 bytes: se parten sin cortar un carácter. */
+function icsFold(l){ const enc = new TextEncoder(); let out = '', n = 0;
+  for(const c of l){ const b = enc.encode(c).length; if(n + b > 75){ out += '\r\n '; n = 1; } out += c; n += b; }
+  return out; }
+function icsText(evs, stamp){
+  const z = d => d.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', day = s => s.replace(/-/g, '');
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Carga Mental//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Carga Mental'];
+  evs.forEach(e => { L.push('BEGIN:VEVENT', 'UID:' + e.uid, 'DTSTAMP:' + z(stamp));
+    if(e.s) L.push('DTSTART:' + z(e.s), 'DTEND:' + z(e.e));
+    else { const n = parseDk(e.d); n.setDate(n.getDate() + 1); L.push('DTSTART;VALUE=DATE:' + day(e.d), 'DTEND;VALUE=DATE:' + day(dk(n)), 'TRANSP:TRANSPARENT'); }
+    L.push('SUMMARY:' + icsEsc(e.t)); if(e.desc) L.push('DESCRIPTION:' + icsEsc(e.desc)); if(e.lu) L.push('LOCATION:' + icsEsc(e.lu)); L.push('END:VEVENT'); });
+  L.push('END:VCALENDAR');
+  return L.map(icsFold).join('\r\n') + '\r\n';
 }
 /* Ficha de Joaco (ítem 63): documento opcional checks.ficha {id, os, af, pe, pt, al, no, ct:[{id,n,r,t}]}. os = obra social, af = nº de afiliado, pe/pt = pediatra y su teléfono, al = alergias, no = notas, ct = contactos de emergencia (nombre, relación, teléfono). Si falta o está mal formado se lee vacío; no hace falta migración. */
 const FTX = {os:60, af:40, pe:60, pt:30, al:300, no:300};
@@ -2721,6 +2776,21 @@ const A = {
     A.close(); put('checks', doc, `${id ? 'editó' : 'anotó'} la actividad de Joaco: ${n}`); toast('Anotado ✔', u); },
   exDel(id){ const doc = exDoc(), e = doc.l.find(x => x.id === id); if(!e) return; const u = snapshot([['checks', 'extra']]); doc.l = doc.l.filter(x => x.id !== id); A.close(); put('checks', doc, `borró la actividad de Joaco: ${e.n}`); toast('Borrada', u); },
   wk(n){ wkOff = n === 0 ? 0 : Math.max(-8, Math.min(26, wkOff + n)); render(); },
+  icsForm(){
+    A.open(`<h3>📤 Pasar a Google Calendar</h3><p class="muted">Arma un archivo .ics con lo que muestra «La semana» (guardias, actividades, Joaco) y la agenda escolar, desde hoy.</p>
+      <label class="f" for="ics_q">¿De quién?</label><select id="ics_q" onchange="A.icsCount()">${Object.keys(ICSQ).map(k => `<option value="${k}">${ICSQ[k]}</option>`).join('')}</select>
+      <label class="f" for="ics_s">¿Cuánto tiempo?</label><select id="ics_s" onchange="A.icsCount()"><option value="4">4 semanas</option><option value="8" selected>8 semanas</option><option value="13">13 semanas (unos 3 meses)</option></select>
+      <p class="muted" id="ics_n" role="status"></p>
+      <div class="btns"><button class="pri" onclick="A.icsDown()">Descargar archivo .ics</button><button onclick="A.close()">Cancelar</button></div>
+      <p class="sub"><b>Cómo se importa (desde una computadora):</b> mandate el archivo por mail o Drive, entrá a calendar.google.com y andá a ⚙ Configuración → Importar y exportar. La app del celular no deja importar.</p>
+      <p class="sub">Conviene crear antes un calendario aparte llamado «Carga Mental» y elegirlo al importar. Es una foto de hoy: no se actualiza sola. Para renovarla, borrá ese calendario, crealo de nuevo e importá otra vez.</p>`);
+    A.icsCount(); },
+  icsSel(){ return icsEvents($('#ics_q').value, +$('#ics_s').value, new Date()); },
+  icsCount(){ const n = A.icsSel().length; $('#ics_n').textContent = n === 1 ? 'Sale 1 evento.' : `Salen ${n} eventos.`; },
+  icsDown(){ const evs = A.icsSel(); if(!evs.length) return toast('No hay nada para exportar en ese período');
+    const url = URL.createObjectURL(new Blob([icsText(evs, new Date())], {type:'text/calendar;charset=utf-8'})), l = document.createElement('a');
+    l.href = url; l.download = `carga-mental-${$('#ics_q').value}-${dk()}.ics`; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 1e4);
+    A.close(); toast('Archivo descargado 📤'); },
   swForm(id){ const e = id ? swEv().find(x => x.id === id) : null; if(id && !e) return; A._swD = e ? e.d.slice() : [];
     A.open(`<h3>📅 ${e ? 'Editar actividad' : 'Anotar actividad'}</h3>
       <label class="f" for="sw_n">¿Qué actividad es?</label><input type="text" id="sw_n" maxlength="40" value="${e ? esc(e.n) : ''}" placeholder="Ej: Gimnasio, correr, yoga" autocomplete="off">

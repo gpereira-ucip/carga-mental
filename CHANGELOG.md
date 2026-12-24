@@ -1,5 +1,13 @@
 # Novedades de Carga Mental
 
+## v1.59.0 — 2026-12-24
+- Ítem 72 del plan: exportar el calendario a Google Calendar. En «📅 La semana», botón «📤 Pasar a Google Calendar»: se elige de quién (todos, Gonzalo, Dani o Joaco) y cuántas semanas (4, 8 o 13) desde hoy, y se descarga un archivo .ics.
+- Qué sale: guardias con horario (lunes 16 h a martes 9 h, jueves 20 h a viernes 20 h); pádel, tenis, posgrado, oficina, guardia de noche del martes y cambios puntuales como eventos de todo el día (no tienen hora cargada); gimnasio y extraescolares con su hora (1 hora si no hay hora de fin); quién lleva y quién busca a Joaco (con horario hasta el fin del ciclo 2026; después, todo el día hasta confirmar los horarios 2027) y la agenda escolar pendiente. No incluye feriados.
+- Criterios míos, a revisar por Gonzalo: home office, «en casa» y las salidas de guardia no generan eventos; las extraescolares se repiten todas las semanas, igual que en «La semana» (también en vacaciones).
+- Fuente sobre la importación: Ayuda de Google Calendar, «Import events to Google Calendar» (https://support.google.com/calendar/answer/37118): se importa desde una computadora (Configuración → Importar y exportar). Consultada solo por el buscador (la página no está permitida en la red de esta sesión); pendiente de revisión de Gonzalo.
+- Datos: no guarda nada nuevo; sin migración (SCHEMA sigue en 8).
+- Pruebas ampliadas en tests/smoke.py (contenido del .ics, horarios en UTC, filtros, líneas de 75 bytes, texto escapado, descarga, sin cambios en los datos, 390 px en claro y oscuro).
+
 ## v1.58.0 — 2026-12-23
 - Ítem 71 del plan: días de oficina de Dani elegibles rápido desde Hoy. Tarjeta «💼 Oficina de Dani» (la ven Gonzalo y Dani) con lunes a viernes: un toque cambia entre oficina y casa, con «Deshacer»; botón para la semana que viene; los sábados y domingos muestra la semana que empieza el lunes; los feriados no se pueden elegir. El mismo cambio desde la pestaña Joaco ahora también se puede deshacer. Corregido: los días marcados como oficina en la pestaña Joaco no se veían resaltados.
 - Datos: usa lo que ya existía (`weeks/w-<lunes>.office`); sin migración (SCHEMA sigue en 8) y no crea nada hasta que se toca un día. Las semanas sin tocar siguen con el jueves por defecto.
