@@ -87,7 +87,7 @@ Las marcadas 🔑 necesitan algo de Gonzalo (una cuenta, una clave, un dato). En
 - [x] 70. Guardias extra o cambios puntuales desde el calendario. — ✔ 2026-12-22 (v1.57.0) · Regla usada: una guardia extra (de cualquier turno) pasa a Dani las tareas marcadas para cubrir; a revisar por Gonzalo.
 - [x] 71. Días de oficina de Dani elegibles rápido desde Hoy. — ✔ 2026-12-23 (v1.58.0)
 - [x] 72. Exportar el calendario a Google Calendar (.ics). — ✔ 2026-12-24 (v1.59.0) · Se importa desde una computadora; lo que no tiene hora cargada sale como evento de todo el día (a revisar por Gonzalo).
-- [ ] 73. Resumen de la mañana: qué le toca hoy a cada uno.
+- [x] 73. Resumen de la mañana: qué le toca hoy a cada uno. — ✔ 2026-12-25 (v1.60.0) · Se abre tocando (tarjeta en Hoy antes del mediodía); no llega solo como aviso con la app cerrada (ítems 91/92).
 - [ ] 74. Resumen del domingo: lo hecho, lo pendiente y lo que viene.
 - [ ] 75. "Domingo de 15 minutos": planificación semanal guiada juntos.
 - [ ] 76. Mapa de carga mental (Fair Play): pensar, planificar y hacer, por área.

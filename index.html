@@ -216,6 +216,7 @@ label.f{display:block;font-size:var(--fs-xs);color:var(--mut);margin:10px 0 3px;
 .install{border-color:var(--pri2-line);background:var(--pri2)}
 .howto{padding-left:22px;margin:6px 0}
 .howto li{margin:6px 0}
+.rsm{border-top:1px solid var(--line);padding:8px 0}.rsm h4{display:flex;align-items:center;gap:8px;margin:2px 0 4px}.rsm ul{padding-left:20px;margin:4px 0}.rsm li{margin:4px 0;overflow-wrap:anywhere}
 .seg{display:flex;border:1px solid var(--line2);border-radius:var(--r2);overflow:hidden;margin:6px 0}
 .seg button{flex:1;border:0;background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-sm);padding:9px 4px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px}
 .seg button + button{border-left:1px solid var(--line2)}
@@ -800,10 +801,11 @@ const VENC = [
   {n:'Luz', i:'💡', r:1}, {n:'Gas', i:'🔥', r:1}, {n:'Internet y cable', i:'📶', r:1}
 ];
 const VREP = {0:'Una sola vez', 1:'Cada mes', 2:'Cada 2 meses', 3:'Cada 3 meses', 6:'Cada 6 meses', 12:'Cada año'};
-const VERSION = '1.59.0';
+const VERSION = '1.60.0';
 const SCHEMA = 8; // versión de la estructura de datos guardados (ver MIGRATIONS)
 /* Novedades: la primera es la versión actual. "hechas" = ítems del plan de 100 tildados hasta esa versión. */
 const NEWS = [
+  {v:'1.60.0', d:'2026-12-25', hechas:73, items:['Resumen de la mañana (ítem 73): qué le toca hoy a cada uno, en una sola pantalla: guardia u oficina, quién lleva y busca a Joaco, compras, tareas, actividades y lo de Daniela. Antes del mediodía aparece arriba en Hoy; el resto del día, con «☀️ Resumen de hoy» en «Hoy en casa». Con «Mandar» lo compartís por WhatsApp o lo copiás.']},
   {v:'1.59.0', d:'2026-12-24', hechas:72, items:['Pasar el calendario a Google Calendar (ítem 72): en «📅 La semana» está el botón «📤 Pasar a Google Calendar». Elegís de quién (todos, Gonzalo, Dani o Joaco) y cuántas semanas, y se descarga un archivo .ics. Se importa desde una computadora, porque la app de Google Calendar del celular no deja: en la misma hoja están los pasos.']},
   {v:'1.58.0', d:'2026-12-23', hechas:71, items:['Días de oficina de Dani desde Hoy (ítem 71): hay una tarjeta nueva «💼 Oficina de Dani» con los cinco días de la semana. Tocás un día y pasa de home office a oficina (o al revés), con «Deshacer». Con «La semana que viene» podés dejarla lista de antemano. Los fines de semana ya muestra la semana que arranca el lunes.']},
   {v:'1.57.0', d:'2026-12-22', hechas:70, items:['Cambios puntuales (ítem 70): en «📅 La semana», cada día tiene un botón «Cambiar». Sirve para una guardia extra de Gonzalo, para avisar que no hace la guardia habitual, para decir que alguien no está (viaje, trámite) o para dejar una nota.','Vale solo para ese día. El calendario, Hoy, la semana de Joaco y los avisos de quién lo lleva y lo busca lo tienen en cuenta, y las tareas marcadas «la hace Dani si hay guardia» también. Se quita con «Quitar» y tiene «Deshacer».']},
@@ -2147,6 +2149,13 @@ function status(p, date){
 /* ============ Acciones ============ */
 const A = {
   go(t){ tab = t; localStorage.setItem(LS.tab, t); render(); scrollTo(0,0); },
+  resumen(){
+    const now = new Date(), f = feriado(now);
+    A.open(`<h3>☀️ Resumen de ${now.getHours() < 12 ? 'la mañana' : 'hoy'}</h3><p class="muted">${cap(resumenFecha(now))}${f ? ` · ${f[1] === 'n' ? 'Día no laborable' : 'Feriado'}: ${esc(f[0])}` : ''}</p>
+      <div id="resumenBox">${resumenData(now).map(x => `<div class="rsm" data-p="${x.id}"><h4>${x.id === 'comer' ? '🍽️' : AV(x.id)} ${esc(x.t)}</h4>${x.l.length ? `<ul>${x.l.map(y => `<li>${esc(y)}</li>`).join('')}</ul>` : '<p class="muted">Nada anotado para hoy.</p>'}</div>`).join('')}</div>
+      <div class="btns"><button class="pri" onclick="A.resumenShare()">Mandar</button><button onclick="A.close()">Cerrar</button></div>`);
+  },
+  resumenShare(){ A.shareSheet(resumenTxt(), '', 'Resumen de hoy'); },
   close(){ if(A._rec){ const r = A._rec; A._rec = null; try { r.abort(); } catch(e) {} } $('#modal').classList.add('hidden'); const b = $('#sheetbox'); b.style.transform = ''; b.classList.remove('drag','back','shop'); $('#modal').style.backgroundColor = '';
     const r = A._ret; A._ret = null; if(r && r.isConnected) try { r.focus({preventScroll:true}); } catch(e) {} },
   open(html){ $('#sheet').innerHTML = html; const b = $('#sheetbox'); b.style.transform = ''; b.scrollTop = 0;
@@ -3199,15 +3208,17 @@ function vHoy(){
   const isMineT = t => mine(t.kind === 'rec' || t.kind === 'once' ? effOwner(t) : t.owner);
   const hMine = hechos.filter(x => isMineT(x.t)), hRest = hechos.filter(x => !isMineT(x.t));
   const tot = mineL.length + hMine.length;
+  if(hr >= 5 && hr < 12) h += `<button class="card golink" id="resumenAm" onclick="A.resumen()"><span class="gl-i" aria-hidden="true">☀️</span><span class="gl-t"><b>Resumen de la mañana</b><small>Qué le toca hoy a cada uno</small></span><span class="chev" aria-hidden="true">›</span></button>`;
   h += `<div class="card" id="teToca"><div class="row"><h3>${hic('tetoca')} Te toca hoy</h3>${tot ? `<span class="prog">${hMine.length} de ${tot}</span>` : ''}</div>${tot ? mineL.map(x => row(x)).join('') + hMine.map(doneRow).join('') + (!mineL.length ? '<p class="allok">¡Listo por hoy! 🎉</p>' : '') : empty('lg-truck', 'Nada pendiente para vos', 'Disfrutá el rato libre. Si surge algo, aparece acá solo.')}</div>`;
   if(rest.length || hRest.length) h += `<div class="card" id="hechoHoy"><h3>${hic('otros')} Lo de los demás</h3>${rest.length ? '<p class="sub">Si podés, dale una mano: tildala y queda anotado que la hiciste vos.</p>' : ''}${rest.map(x => row(x, true)).join('')}${hRest.map(doneRow).join('')}</div>`;
 
-  h += `<div class="card"><h3>${hic('pin')} Hoy en casa</h3>
+  h += `<div class="card" id="hoyCasa"><h3>${hic('pin')} Hoy en casa</h3>
     <div class="item"><span>${P('gonzalo')}</span><div class="t meta">${esc(status('gonzalo', now))}</div></div>
     <div class="item"><span>${P('dani')}</span><div class="t meta">${esc(status('dani', now))}</div></div>
     ${(() => { const m = menuHoy(now); return m && (m.a || m.c) ? `<div class="item" onclick="A.go('comidas')" ${KB}><span class="mico" aria-hidden="true">🍲</span><div class="t meta">${m.a ? `Almuerzo: <b>${esc(m.a)}</b>` : ''}${m.a && m.c ? ' · ' : ''}${m.c ? `Cena: <b>${esc(m.c)}</b>` : ''}</div></div>` : ''; })()}
     ${j && j.fer ? `<div class="item"><span>${P('joaco')}</span><div class="t meta">${/^Vacaciones/.test(j.fer[0]) ? 'De vacaciones: terminaron las clases' : `Feriado (${esc(j.fer[0])}): no hay clases`}</div></div>` : j ? `<div class="item"><span>${P('joaco')}</span><div class="t meta">${`Lo lleva <b>${esc(pm(j.lleva).n)}</b> a las ${ESCUELA.entra} · lo busca <b>${esc(pm(j.busca).n)}</b> a las ${escSale(now.getDay())}`}</div></div>${j.warn.length ? `<div class="warnbox">⚠ ${j.warn.join(' · ')}. Cambialo en la pestaña Joaco.</div>` : ''}` : ''}
     ${S.checks.daniela?.next === dk() ? `<div class="item"><span>${P('daniela')}</span><div class="t meta">Viene hoy ${esc(S.checks.daniela.hours)}</div></div>` : ''}
+    <div class="btns"><button class="b sm ghost" id="resumenBtn" onclick="A.resumen()">☀️ Resumen de hoy, uno por uno</button></div>
   </div>`;
 
   h += ofiHtml(now);
@@ -3257,29 +3268,78 @@ function ringsCard(){
   return `<div class="card"><h3>${hic('ciclo')} Cómo va el día</h3><div class="rings">${ring(hechas, hechas + pend, 'Compras')}${ring(tdone, tdone + tdue, 'Tareas')}${ring(md, mn.tot, 'Mochila')}</div></div>`;
 }
 
+/* Resumen de la mañana (ítem 73): qué le toca hoy a cada uno. Sale de las mismas reglas que Hoy; no guarda nada. */
+const resExtra = t => { const a = askOf(t); return (effOwner(t) !== t.owner ? ' · cubre Dani por la guardia de Gonzalo' : '') + (a ? ` · pedida por ${M[a.by].n}${a.msg ? ': «' + a.msg + '»' : ''}` : ''); };
+function resumenData(now = new Date()){
+  const j = joacoDay(now), todo = todoList(now, j), hoy = dk(now), dow = now.getDay(), fer = feriado(now);
+  const conClases = !!j && !j.fer;
+  const ex = exEv().filter(e => e.d.includes(dow)).sort((a, b) => (a.h || '99').localeCompare(b.h || '99') || a.n.localeCompare(b.n));
+  const sw = swEv().filter(e => e.d.includes(dow));
+  const pend = own => todo.filter(x => x.own === own && x.res).map(x => x.res);
+  const viajes = p => {
+    const l = [];
+    if(conClases && j.lleva === p) l.push(`🚸 Llevar a Joaco al colegio a las ${ESCUELA.entra}`);
+    if(conClases && j.busca === p) l.push(`🚸 Buscar a Joaco a las ${escSale(dow)}`);
+    ex.forEach(e => { const q = e.ll === p && e.bu === p ? 'Llevar y buscar' : e.ll === p ? 'Llevar' : e.bu === p ? 'Buscar' : ''; if(q) l.push(`⚽ ${q} a Joaco: ${e.n}${exHora(e) ? ' · ' + exHora(e) : ''}`); });
+    return l;
+  };
+  const out = [];
+  ['gonzalo', 'dani'].forEach(p => {
+    const st = status(p, now).split(' · ').filter(x => x && !/^Feriado:/.test(x) && !(fer && /^(Oficina|Home office)$/.test(x))).join(' · ');
+    out.push({id:p, t:M[p].n, l:[].concat(st ? ['📍 ' + st] : [], viajes(p), sw.filter(e => e.p === p).map(e => `🏃 ${e.n}${e.h ? ' · ' + e.h : ''}`), pend(p))});
+  });
+  out.push({id:'ambos', t:'Gonzalo y Dani (quien pueda)', l:pend('ambos')});
+  const jl = [];
+  if(conClases){
+    jl.push(`🏫 Colegio de ${ESCUELA.entra} a ${escSale(dow)}`);
+    const u = uniClases(now) ? uniTipo(now) : null; if(u) jl.push(`🎽 Ropa: ${u.n.toLowerCase()}`);
+    const mats = dow >= 1 && dow <= 5 ? hor().dias[dow] : []; if(mats.length) jl.push(`📚 ${mats.join(', ')}`);
+    if(snackToday()) jl.push(`🍎 Snack: ${snackToday()}`);
+  } else if(j) jl.push(/^Vacaciones/.test(j.fer[0]) ? '🏖️ De vacaciones: sin clases' : `📅 Sin clases: ${j.fer[0]}`);
+  ex.forEach(e => jl.push(`⚽ ${e.n}${exHora(e) ? ' · ' + exHora(e) : ''}${e.lu ? ' · ' + e.lu : ''}${e.ll && e.bu ? '' : ' · falta definir quién lo lleva o lo busca'}`));
+  agEv().filter(e => !e.ok && e.d === hoy).forEach(e => jl.push(`${AGK[e.k][0]} ${e.t}${e.h ? ' · ' + e.h : ''}`));
+  avDoc().l.filter(c => !c.en && c.f && c.f <= hoy).sort(avOrden).forEach(c => jl.push(`${AVK[c.k][0]} Entregar: ${c.t}${c.f < hoy ? ' (vencido)' : ''}`));
+  cuLista().filter(e => e.p.n === 0).forEach(e => jl.push(`🎂 Hoy cumple ${e.n}`));
+  if(j) (j.warn || []).forEach(w => jl.push(`⚠ ${w}`));
+  out.push({id:'joaco', t:M.joaco.n, l:jl.concat(pend('joaco'))});
+  const d = S.checks.daniela, dl = [];
+  if(d && d.next === hoy){ const n = Object.values(S.indic).filter(x => !x.done).length; dl.push(`🧹 Viene hoy${d.hours ? ' ' + d.hours : ''}${n ? ` · ${n === 1 ? '1 indicación' : n + ' indicaciones'}` : ''}`); }
+  out.push({id:'daniela', t:M.daniela.n, l:dl.concat(pend('daniela'))});
+  out.push({id:'abuelos', t:M.abuelos.n, l:viajes('abuelos').concat(pend('abuelos'))});
+  const m = menuHoy(now);
+  if(m && (m.a || m.c)) out.push({id:'comer', t:'Para comer', l:[].concat(m.a ? ['🍲 Almuerzo: ' + m.a] : [], m.c ? ['🌙 Cena: ' + m.c] : [])});
+  /* Gonzalo y Dani aparecen siempre; el resto, solo si tiene algo. */
+  return out.filter(x => x.l.length || x.id === 'gonzalo' || x.id === 'dani');
+}
+const resumenFecha = now => `${DOWL[now.getDay()]} ${now.getDate()} de ${MESES[now.getMonth()]}`;
+function resumenTxt(now = new Date()){
+  const f = feriado(now);
+  return `☀️ Resumen del ${resumenFecha(now)}${f ? ` (${f[1] === 'n' ? 'día no laborable' : 'feriado'}: ${f[0]})` : ''}\n\n` + resumenData(now).map(x => `${x.t.toUpperCase()}\n${x.l.map(y => '• ' + y).join('\n') || '• Nada anotado'}`).join('\n\n');
+}
+
 /* Lo pendiente de hoy, de todos. Lo usan «Te toca» y los globitos de la barra inferior. */
 function todoList(now = new Date(), j = joacoDay(now)){
   const todo = [];
-  sorted('stores').forEach(s => { const r = orderRemind(s, now); if(r) todo.push({own:s.owner, html:'📅 ' + r, go:`A.filter('${s.id}');A.go('compras')`}); });
-  sorted('stores').forEach(s => { const n = Object.values(S.items).filter(i => i.store === s.id && needs(i)); if(n.length) todo.push({own:s.owner, html:`${s.icon} <b>${esc(s.name)}</b>: ${n.length} para comprar`, go:`A.filter('${s.id}');A.go('compras')`}); });
-  ['gonzalo', 'dani'].forEach(w => { const l = Object.values(S.items).filter(i => bringer(i) === w).sort((a, b) => a.name.localeCompare(b.name)); if(l.length) todo.push({own:w, html:`🙋 Lo traés vos: <b>${l.map(i => esc(i.name)).join(', ')}</b>`, go:"A.go('compras')"}); });
+  sorted('stores').forEach(s => { const r = orderRemind(s, now); if(r) todo.push({own:s.owner, res:`📅 ${orderIn(s, now) === 0 ? 'Hoy' : 'Mañana'} es el día de pedir en ${s.name}`, html:'📅 ' + r, go:`A.filter('${s.id}');A.go('compras')`}); });
+  sorted('stores').forEach(s => { const n = Object.values(S.items).filter(i => i.store === s.id && needs(i)); if(n.length) todo.push({own:s.owner, res:`${s.icon} ${s.name}: ${n.length} para comprar`, html:`${s.icon} <b>${esc(s.name)}</b>: ${n.length} para comprar`, go:`A.filter('${s.id}');A.go('compras')`}); });
+  ['gonzalo', 'dani'].forEach(w => { const l = Object.values(S.items).filter(i => bringer(i) === w).sort((a, b) => a.name.localeCompare(b.name)); if(l.length) todo.push({own:w, res:`🙋 Traer: ${l.map(i => i.name).join(', ')}`, html:`🙋 Lo traés vos: <b>${l.map(i => esc(i.name)).join(', ')}</b>`, go:"A.go('compras')"}); });
   sorted('tasks').forEach(t => {
-    if(vencSoon(t)) todo.push({own:t.owner, html:`${t.icon || '🗓️'} ${esc(t.name)} <span class="meta">${vencTxt(t)}</span>`, btn:`<button class="b sm ok" onclick="A.vencDone('${t.id}')">Lo hice</button>`});
-    if(onceSoon(t)) todo.push({own:effOwner(t), html:`📌 ${esc(t.name)} <span class="meta">${onceTxt(t)}${effOwner(t) !== t.owner ? ' · cubre Dani por la guardia de Gonzalo' : ''}</span>${askOf(t) ? `<span class="ask-note">${askTxt(t)}</span>` : ''}`, btn:`<button class="b sm ok" onclick="A.onceDone('${t.id}')">Lo hice</button>`});
-    if(t.kind === 'rec' && recDue(t)) todo.push({own:effOwner(t), html:`${t.icon} ${esc(t.name)} <span class="meta">${effOwner(t) !== t.owner ? 'cubre Dani por la guardia de Gonzalo' : ''}</span>${askOf(t) ? `<span class="ask-note">${askTxt(t)}</span>` : ''}`, btn:`<button class="b sm ok" onclick="A.recDone('${t.id}')">Lo hice</button>`});
+    if(vencSoon(t)) todo.push({own:t.owner, res:`${t.icon || '🗓️'} ${t.name} (${vencTxt(t)})`, html:`${t.icon || '🗓️'} ${esc(t.name)} <span class="meta">${vencTxt(t)}</span>`, btn:`<button class="b sm ok" onclick="A.vencDone('${t.id}')">Lo hice</button>`});
+    if(onceSoon(t)) todo.push({own:effOwner(t), res:`📌 ${t.name} (${onceTxt(t)})${resExtra(t)}`, html:`📌 ${esc(t.name)} <span class="meta">${onceTxt(t)}${effOwner(t) !== t.owner ? ' · cubre Dani por la guardia de Gonzalo' : ''}</span>${askOf(t) ? `<span class="ask-note">${askTxt(t)}</span>` : ''}`, btn:`<button class="b sm ok" onclick="A.onceDone('${t.id}')">Lo hice</button>`});
+    if(t.kind === 'rec' && recDue(t)) todo.push({own:effOwner(t), res:`${t.icon} ${t.name}${resExtra(t)}`, html:`${t.icon} ${esc(t.name)} <span class="meta">${effOwner(t) !== t.owner ? 'cubre Dani por la guardia de Gonzalo' : ''}</span>${askOf(t) ? `<span class="ask-note">${askTxt(t)}</span>` : ''}`, btn:`<button class="b sm ok" onclick="A.recDone('${t.id}')">Lo hice</button>`});
     if(t.kind === 'cycle'){ const k = t.steps.findIndex((_, i) => !(t.cur || {})[i]); const d0 = new Date().setHours(0, 0, 0, 0);
       /* v1.44.0 (pedido de Gonzalo): las diarias con pasos aparecen en Hoy aunque nadie las haya empezado, salvo que ya se completaron hoy */
-      if(!Object.keys(t.cur || {}).length && t.id !== 't_lava' && !(t.lastDone && t.lastDone.at >= d0) && k >= 0) todo.push({own:t.owner, html:`${t.icon} ${esc(t.name)} <span class="meta">primer paso: ${esc(t.steps[k].toLowerCase())}</span>`, btn:`<button class="b sm" onclick="A.step('${t.id}',${k})">${esc(t.steps[k])}</button>`});
-      if(Object.keys(t.cur || {}).length) todo.push({own:t.owner, html:`${t.icon} ${esc(t.name)}: falta <b>${esc(t.steps[k].toLowerCase())}</b>`, btn:`<button class="b sm" onclick="A.step('${t.id}',${k})">${esc(t.steps[k])}</button>`}); (t.more || []).forEach((L, li) => { const kk = t.steps.findIndex((_, i) => !(L.cur || {})[i]); if(kk >= 0) todo.push({own:t.owner, html:`${t.icon} ${esc(t.name)}, carga ${li + 2}: falta <b>${esc(t.steps[kk].toLowerCase())}</b>`, btn:`<button class="b sm" onclick="A.stepL('${t.id}',${li},${kk})">${esc(t.steps[kk])}</button>`}); }); }
+      if(!Object.keys(t.cur || {}).length && t.id !== 't_lava' && !(t.lastDone && t.lastDone.at >= d0) && k >= 0) todo.push({own:t.owner, res:`${t.icon} ${t.name}: primer paso, ${t.steps[k].toLowerCase()}`, html:`${t.icon} ${esc(t.name)} <span class="meta">primer paso: ${esc(t.steps[k].toLowerCase())}</span>`, btn:`<button class="b sm" onclick="A.step('${t.id}',${k})">${esc(t.steps[k])}</button>`});
+      if(Object.keys(t.cur || {}).length) todo.push({own:t.owner, res:`${t.icon} ${t.name}: falta ${String(t.steps[k] || '').toLowerCase()}`, html:`${t.icon} ${esc(t.name)}: falta <b>${esc(t.steps[k].toLowerCase())}</b>`, btn:`<button class="b sm" onclick="A.step('${t.id}',${k})">${esc(t.steps[k])}</button>`}); (t.more || []).forEach((L, li) => { const kk = t.steps.findIndex((_, i) => !(L.cur || {})[i]); if(kk >= 0) todo.push({own:t.owner, res:`${t.icon} ${t.name}, carga ${li + 2}: falta ${t.steps[kk].toLowerCase()}`, html:`${t.icon} ${esc(t.name)}, carga ${li + 2}: falta <b>${esc(t.steps[kk].toLowerCase())}</b>`, btn:`<button class="b sm" onclick="A.stepL('${t.id}',${li},${kk})">${esc(t.steps[kk])}</button>`}); }); }
   });
-  if(favorN() > 0) todo.push({own:'gonzalo', html:`🤝 Dani cubrió <b>${favorN()}</b> tarea${favorN() > 1 ? 's' : ''} por tus guardias. Cuando puedas, devolvele una`, btn:`<button class="b sm ok" onclick="A.favorPay()">Devolví una</button>`});
+  if(favorN() > 0) todo.push({own:'gonzalo', res:`🤝 Devolverle una tarea a Dani (cubrió ${favorN()} por las guardias)`, html:`🤝 Dani cubrió <b>${favorN()}</b> tarea${favorN() > 1 ? 's' : ''} por tus guardias. Cuando puedas, devolvele una`, btn:`<button class="b sm ok" onclick="A.favorPay()">Devolví una</button>`});
   /* v1.20.1 (pedido de Gonzalo): los turnos médicos ya no aparecen en «Te toca»; se ven en el desplegable de la pestaña Joaco. */
-  if(j && !j.fer){ const mn = mochN(), done = mn.n; if(done < mn.tot) todo.push({own:j.lleva, html:`🎒 Preparar la mochila de Joaco <span class="meta">${done ? `${done} de ${mn.tot} cosas listas` : `${mn.tot} cosas para guardar`} · tocá para ver la lista</span>`, go:`A.go('joaco')`}); }
-  if(now.getHours() >= 20){ const nn = noc(), k = nocN(); if(k < nn.list.length) todo.push({own:'ambos', html:`🌙 Rutina de la noche <span class="meta">${k} de ${nn.list.length} pasos hechos · tocá para verla</span>`, go:`A.go('casa')`}); }
+  if(j && !j.fer){ const mn = mochN(), done = mn.n; if(done < mn.tot) todo.push({own:j.lleva, res:`🎒 Preparar la mochila de Joaco (${done} de ${mn.tot} listas)`, html:`🎒 Preparar la mochila de Joaco <span class="meta">${done ? `${done} de ${mn.tot} cosas listas` : `${mn.tot} cosas para guardar`} · tocá para ver la lista</span>`, go:`A.go('joaco')`}); }
+  if(now.getHours() >= 20){ const nn = noc(), k = nocN(); if(k < nn.list.length) todo.push({own:'ambos', res:'🌙 Rutina de la noche', html:`🌙 Rutina de la noche <span class="meta">${k} de ${nn.list.length} pasos hechos · tocá para verla</span>`, go:`A.go('casa')`}); }
   /* v1.44.0: los domingos toca planificar las comidas de la semana (si todavía no hay al menos 3 días cargados) */
-  if((now || new Date()).getDay() === 0){ const D = menuDoc(menuWeek(0)), n = Object.values(D.dias).filter(v => v.a || v.c).length; if(n < 3) todo.push({own:'ambos', html:`🍲 Planificar las comidas de la semana <span class="meta">${n ? `${n} de 7 días listos` : 'qué cocinar y qué tener'} · tocá para hacerlo</span>`, go:`A.go('comidas')`}); }
+  if((now || new Date()).getDay() === 0){ const D = menuDoc(menuWeek(0)), n = Object.values(D.dias).filter(v => v.a || v.c).length; if(n < 3) todo.push({own:'ambos', res:'🍲 Planificar las comidas de la semana', html:`🍲 Planificar las comidas de la semana <span class="meta">${n ? `${n} de 7 días listos` : 'qué cocinar y qué tener'} · tocá para hacerlo</span>`, go:`A.go('comidas')`}); }
   const pend = Object.values(S.indic).filter(n => !n.done).length;
-  if(S.checks.daniela?.next && daysTo(S.checks.daniela.next) >= 0 && daysTo(S.checks.daniela.next) <= 2) todo.push({own:S.checks.daniela.coord, html:`🧹 Daniela viene ${fdate(S.checks.daniela.next)} · ${pend} indicaciones`, go:`A.go('casa')`});
+  if(S.checks.daniela?.next && daysTo(S.checks.daniela.next) >= 0 && daysTo(S.checks.daniela.next) <= 2) todo.push({own:S.checks.daniela.coord, res:`🧹 Daniela viene ${fdate(S.checks.daniela.next)} · ${pend} indicaciones`, html:`🧹 Daniela viene ${fdate(S.checks.daniela.next)} · ${pend} indicaciones`, go:`A.go('casa')`});
   return todo;
 }
 

@@ -1,5 +1,11 @@
 # Novedades de Carga Mental
 
+## v1.60.0 — 2026-12-25
+- Ítem 73 del plan: resumen de la mañana. Una pantalla con lo de hoy de cada uno: Gonzalo y Dani (guardia u oficina, quién lleva y busca a Joaco, actividades, compras y tareas), lo que es de los dos, Joaco (colegio, ropa, materias, snack, agenda, entregas, cumpleaños), Daniela, los abuelos si les toca y la comida del día. Antes del mediodía aparece arriba en Hoy; todo el día está el botón «☀️ Resumen de hoy» en «Hoy en casa». «Mandar» lo comparte por WhatsApp, con el menú del teléfono o copiado como texto.
+- Criterios míos, a revisar por Gonzalo: «a la mañana» es de 5 a 12 h; en feriados y días no laborables no se muestra la oficina ni el home office de Dani; Gonzalo y Dani aparecen siempre y el resto solo si tiene algo. No llega solo con la app cerrada (eso es de los ítems 91/92).
+- Datos: no guarda nada nuevo; sin migración (SCHEMA sigue en 8).
+- Pruebas ampliadas en tests/smoke.py.
+
 ## v1.59.0 — 2026-12-24
 - Ítem 72 del plan: exportar el calendario a Google Calendar. En «📅 La semana», botón «📤 Pasar a Google Calendar»: se elige de quién (todos, Gonzalo, Dani o Joaco) y cuántas semanas (4, 8 o 13) desde hoy, y se descarga un archivo .ics.
 - Qué sale: guardias con horario (lunes 16 h a martes 9 h, jueves 20 h a viernes 20 h); pádel, tenis, posgrado, oficina, guardia de noche del martes y cambios puntuales como eventos de todo el día (no tienen hora cargada); gimnasio y extraescolares con su hora (1 hora si no hay hora de fin); quién lleva y quién busca a Joaco (con horario hasta el fin del ciclo 2026; después, todo el día hasta confirmar los horarios 2027) y la agenda escolar pendiente. No incluye feriados.
