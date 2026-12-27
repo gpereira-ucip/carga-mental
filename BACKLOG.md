@@ -88,7 +88,7 @@ Las marcadas 🔑 necesitan algo de Gonzalo (una cuenta, una clave, un dato). En
 - [x] 71. Días de oficina de Dani elegibles rápido desde Hoy. — ✔ 2026-12-23 (v1.58.0)
 - [x] 72. Exportar el calendario a Google Calendar (.ics). — ✔ 2026-12-24 (v1.59.0) · Se importa desde una computadora; lo que no tiene hora cargada sale como evento de todo el día (a revisar por Gonzalo).
 - [x] 73. Resumen de la mañana: qué le toca hoy a cada uno. — ✔ 2026-12-25 (v1.60.0) · Se abre tocando (tarjeta en Hoy antes del mediodía); no llega solo como aviso con la app cerrada (ítems 91/92).
-- [ ] 74. Resumen del domingo: lo hecho, lo pendiente y lo que viene.
+- [x] 74. Resumen del domingo: lo hecho, lo pendiente y lo que viene. — ✔ 2026-12-27 (v1.61.0) · La tarjeta aparece los domingos en Hoy (para Gonzalo y Dani); no llega sola como aviso con la app cerrada (ítems 91/92).
 - [ ] 75. "Domingo de 15 minutos": planificación semanal guiada juntos.
 - [ ] 76. Mapa de carga mental (Fair Play): pensar, planificar y hacer, por área.
 - [ ] 77. Reparto visible sin competencia: cuántas áreas tiene cada uno.

@@ -836,7 +836,7 @@ with sync_playwright() as p:
         ctx.close()
 
     # ---------- 10. v1.7.0: aviso anticipado («se acaba en 2 días») ----------
-    init17 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.60.0');"
+    init17 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.61.0');"
               " if(!localStorage.getItem('cm_data')){ const d = %s; d._v = 7; d.tpls = {}; d.ideas = {}; d.checks.m6 = {id:'m6'}; d.checks.m7 = {id:'m7'}; d.tasks.t_ropajoaco = {id:'t_ropajoaco', kind:'cycle', name:'Ropa de Joaco', icon:'🎽', owner:'ambos', steps:['Uniforme','Educación física','En la mochila'], cur:{}, lastDone:null, ord:8, grp:'diaria'}; Object.values(d.tasks || {}).forEach(t => { if(!t.grp) t.grp = t.kind === 'cycle' ? 'diaria' : (t.id === 't_orden' ? 'orden' : 'otra'); }); Object.values(d.items).forEach(i => i.auto = true);"
               " localStorage.setItem('cm_pre', JSON.stringify(d)); localStorage.setItem('cm_data', JSON.stringify(d)); }") % json.dumps(V15)
     for scheme in ['light', 'dark']:
@@ -974,7 +974,7 @@ with sync_playwright() as p:
         ctx.close()
 
     # ---- v1.12.0: plantillas de pedido (migración al esquema 4) ----
-    init18 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.60.0');"
+    init18 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.61.0');"
               " if(!localStorage.getItem('cm_data')){ const d = %s; d._v = 3; Object.values(d.items).forEach(i => i.auto = true);"
               " localStorage.setItem('cm_pre', JSON.stringify(d)); localStorage.setItem('cm_data', JSON.stringify(d)); }") % json.dumps(V15)
     for scheme in ['light', 'dark']:
@@ -1322,7 +1322,7 @@ with sync_playwright() as p:
     V5['tasks']['t_orden'] = {'id':'t_orden','kind':'rec','name':'Orden general (cocina y living)','icon':'🧺','owner':'ambos','every':1,'last':1762000000000,'ord':3}
     V5['areas']['a_salud'] = {'id':'a_salud','name':'Turnos médicos y odontología de Joaco','owner':'gonzalo'}
     V5['areas']['a_orden'] = {'id':'a_orden','name':'Orden general','owner':'ambos'}
-    init20 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.60.0');"
+    init20 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.61.0');"
               " if(!sessionStorage.getItem('s20')){ sessionStorage.setItem('s20','1'); localStorage.setItem('cm_data', %s); }") % json.dumps(json.dumps(V5))
     for scheme in ['light', 'dark']:
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init20)
@@ -1459,7 +1459,7 @@ with sync_playwright() as p:
 
     # ---- v1.24.0: ropa de Joaco aparte (ítem 43), migración al esquema 7 ----
     V6 = json.loads(json.dumps(con_m6(V15))); V6['tasks'].pop('t_ropajoaco', None); V6['checks'].pop('m7', None); V6['_v'] = 6; V6['tpls'] = {}; V6['ideas'] = {}
-    init24 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.60.0');"
+    init24 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.61.0');"
               " if(!sessionStorage.getItem('s24')){ sessionStorage.setItem('s24','1'); localStorage.setItem('cm_data', %s); }") % json.dumps(json.dumps(V6))
     for scheme in ['light', 'dark']:
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init24)
@@ -1491,7 +1491,7 @@ with sync_playwright() as p:
 
     # ---- v1.25.0: ropa de la semana de Joaco (sin migración) ----
     V7 = json.loads(json.dumps(con_m6(V15))); V7['_v'] = 7; V7['tpls'] = {}; V7['ideas'] = {}
-    init25 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.60.0');"
+    init25 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.61.0');"
               " if(!sessionStorage.getItem('s25')){ sessionStorage.setItem('s25','1'); localStorage.setItem('cm_data', %s); }") % json.dumps(json.dumps(V7))
     for scheme in ['light', 'dark']:
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init25)
@@ -1515,7 +1515,7 @@ with sync_playwright() as p:
         ctx.close()
 
     # ---- v1.26.0: tareas en días fijos (ítem 44, sin migración) ----
-    init26 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.60.0');"
+    init26 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.61.0');"
               " if(!sessionStorage.getItem('s26')){ sessionStorage.setItem('s26','1'); localStorage.setItem('cm_data', %s); }") % json.dumps(json.dumps(V7))
     for scheme in ['light', 'dark']:
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init26)
@@ -1573,7 +1573,7 @@ with sync_playwright() as p:
         ctx.close()
 
     # ---- v1.27.0: tareas de una sola vez con fecha límite (ítem 45, sin migración) ----
-    init27 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.60.0');"
+    init27 = ("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.61.0');"
               " if(!sessionStorage.getItem('s27')){ sessionStorage.setItem('s27','1'); localStorage.setItem('cm_data', %s); }") % json.dumps(json.dumps(V7))
     for scheme in ['light', 'dark']:
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme); ctx.add_init_script(init27)
@@ -2253,7 +2253,7 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={'width':390,'height':844}); pg = ctx.new_page()
     pg.on('pageerror', lambda e: errs.append(f'v1.45.0 JS: {e}')); pg.on('console', lambda m: errs.append(f'v1.45.0 consola: {m.text}') if m.type == 'error' else None)
     pg.goto(URL); pg.wait_for_timeout(500)
-    pg.evaluate("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.60.0')"); pg.reload(); pg.wait_for_timeout(500)
+    pg.evaluate("localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_seen','1.61.0')"); pg.reload(); pg.wait_for_timeout(500)
     def wx(tm):
         return pg.evaluate("(tm)=>{localStorage.setItem('cm_wx', JSON.stringify({at:Date.now(),day:dk(new Date()),t:20,c:1,max:25,min:15,p:0,tm:tm})); return wxAdvice().tip}", tm)
     check('campera de abrigo' in wx({'max':14,'min':7,'p':10}), 'v1.45.0: frío no pide campera')
@@ -2809,6 +2809,48 @@ with sync_playwright() as p:
         t = pg.locator('#sheetbox').inner_text()
         check('Feriado: Navidad' in t and 'Home office' not in t and 'Colegio de' not in t, 'v1.60.0: feriado')
         pg.screenshot(path=f'/tmp/cm-v1600-feriado-{scheme}.png'); width_ok(pg, 'v1.60.0 feriado')
+        ctx.close()
+    # ---- v1.61.0: resumen de la semana (ítem 74) ----
+    for scheme in ['light', 'dark']:
+        ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme=scheme)
+        ctx.add_init_script("if(!localStorage.getItem('cm_me')) localStorage.setItem('cm_me','gonzalo'); localStorage.setItem('cm_noinst','1');")
+        pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append(f'[v1.61 {scheme}] JS: {e}'))
+        pg.on('console', lambda m: m.type == 'error' and errs.append(f'[v1.61 {scheme}] consola: {m.text}'))
+        pg.clock.set_fixed_time('2026-11-29T18:00:00')  # domingo
+        pg.goto(URL); pg.wait_for_timeout(300); pg.evaluate("localStorage.setItem('cm_seen', VERSION)"); pg.reload(); pg.wait_for_timeout(1800)
+        pg.evaluate("""(() => { const at = d => new Date(d).getTime();
+          S.tasks.x1={id:'x1',kind:'once',name:'Regar <b>x</b>',icon:'🌱',owner:'dani',done:at('2026-11-25T10:00:00'),hist:[{at:at('2026-11-25T10:00:00'),by:'gonzalo',for:'dani'}],ord:900};
+          S.tasks.x2={id:'x2',kind:'once',name:'Vieja de otra semana',owner:'dani',done:at('2026-11-18T10:00:00'),hist:[{at:at('2026-11-18T10:00:00'),by:'dani'}],ord:901};
+          S.tasks.x3={id:'x3',kind:'once',name:'Llamar al gasista',owner:'gonzalo',due:'2026-12-01',ord:902};
+          S.tasks.x4={id:'x4',kind:'once',name:'Ordenar el placard',owner:'ambos',ord:903};
+          S.items.z1={id:'z1',name:'Yerba de prueba',store:'super',state:'ok',every:30,last:at('2026-11-24T12:00:00'),hist:[{at:at('2026-11-24T12:00:00'),by:'dani'}]};
+          S.checks.agenda={id:'agenda',ev:[{id:'a1',k:'acto',t:'Acto de fin de año',d:'2026-12-03',h:'10:00'}]};
+          render(); })()"""); pg.wait_for_timeout(300)
+        antes = pg.evaluate('JSON.stringify(S)')
+        pg.click('#resumenDom'); pg.wait_for_timeout(400)
+        h = pg.locator('.rsm[data-p=hecho]').inner_text(); pe = pg.locator('.rsm[data-p=pendiente]').inner_text(); vi = pg.locator('.rsm[data-p=viene]').inner_text()
+        check('23 al 29 de noviembre' in pg.locator('#sheetbox').inner_text(), 'v1.61.0: rótulo de la semana')
+        check('Regar <b>x</b> · Gonzalo' in h and 'Yerba de prueba' in h and 'dio una mano' in h and 'Vieja de otra semana' not in h, f'v1.61.0: lo hecho {h}')
+        check('Ordenar el placard · Gonzalo y Dani' in pe and 'Llamar al gasista' not in pe and 'Comidas de la semana que viene' in pe, f'v1.61.0: lo pendiente {pe}')
+        check('Llamar al gasista' in vi and 'Acto de fin de año 10:00' in vi and 'Lunes 30: Gonzalo: guardia desde las 16 h' in vi and 'Dani: oficina' in vi, f'v1.61.0: lo que viene {vi}')
+        txt = pg.evaluate('semTxt()'); check(txt.startswith('📅 Resumen de la semana del 23 al 29 de noviembre\n\nLO HECHO\n') and '&lt;' not in txt and '<span' not in txt, 'v1.61.0: texto plano')
+        pg.screenshot(path=f'/tmp/cm-v1610-semana-{scheme}.png'); width_ok(pg, 'v1.61.0')
+        for x in pg.evaluate(AUDIT): errs.append(f'a11y v1.61 {scheme}: {x}')
+        pg.click('#sheetbox >> text=Mandar'); pg.wait_for_timeout(300)
+        check('LO QUE VIENE' in pg.locator('#sharePre').inner_text(), 'v1.61.0: hoja para mandar')
+        pg.evaluate('A.close()'); check(pg.evaluate('JSON.stringify(S)') == antes, 'v1.61.0: no cambia datos')
+        pg.screenshot(path=f'/tmp/cm-v1610-hoy-{scheme}.png'); width_ok(pg, 'v1.61.0 hoy')
+        pg.clock.set_fixed_time('2026-12-30T15:00:00'); pg.evaluate('render()'); pg.wait_for_timeout(300)
+        check(pg.locator('#resumenDom').count() == 0, 'v1.61.0: la tarjeta es solo del domingo')
+        pg.click('#semBtn'); pg.wait_for_timeout(400)
+        t = pg.locator('#sheetbox').inner_text()
+        check('28 de diciembre al 3 de enero' in t and 'Joaco sigue de vacaciones' in t and 'Feriado: Año Nuevo' in t, f'v1.61.0: vacaciones y feriado {t}')
+        pg.screenshot(path=f'/tmp/cm-v1610-vacaciones-{scheme}.png'); width_ok(pg, 'v1.61.0 vacaciones')
+        pg.evaluate("A.close(); S.tasks={}; S.items={}; S.checks={}; render()"); pg.wait_for_timeout(200)
+        pg.click('#semBtn'); pg.wait_for_timeout(300)
+        check('no quedó nada anotado' in pg.locator('.rsm[data-p=hecho]').inner_text(), 'v1.61.0: vacío')
+        pg.evaluate("A.close(); me='daniela'; render()"); pg.wait_for_timeout(200)
+        check(pg.locator('#semBtn').count() == 0, 'v1.61.0: Daniela no lo ve')
         ctx.close()
     b.close()
 srv.shutdown()

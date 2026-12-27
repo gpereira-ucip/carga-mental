@@ -1,5 +1,11 @@
 # Novedades de Carga Mental
 
+## v1.61.0 — 2026-12-27
+- Ítem 74 del plan: resumen del domingo. Tres partes: «Lo hecho» desde el lunes (tareas con quién las hizo, compras, entregas del colegio y las veces que alguien dio una mano), «Lo pendiente» (compras, tareas, comunicados, pagos sin marcar y, los domingos, las comidas si falta planificarlas) y «Lo que viene» en los próximos 7 días (feriados, guardias de Gonzalo, oficina de Dani, cambios puntuales, Daniela, pedidos, agenda, vencimientos, cumpleaños y avisos de quién lleva o busca a Joaco). Los domingos aparece arriba en Hoy; cualquier día está el botón «📅 Resumen de la semana» en «Hoy en casa». «Mandar» lo comparte.
+- Criterios míos, a revisar por Gonzalo: lo ven solo Gonzalo y Dani; la semana va de lunes a domingo; no hay conteo por persona (para que no sea una competencia); las rutinas fijas (pádel, tenis, posgrado, gimnasio, extraescolares) no se repiten en «Lo que viene», que muestra lo que conviene anticipar.
+- Datos: no guarda nada nuevo; sin migración (SCHEMA sigue en 8).
+- Pruebas ampliadas en tests/smoke.py.
+
 ## v1.60.0 — 2026-12-25
 - Ítem 73 del plan: resumen de la mañana. Una pantalla con lo de hoy de cada uno: Gonzalo y Dani (guardia u oficina, quién lleva y busca a Joaco, actividades, compras y tareas), lo que es de los dos, Joaco (colegio, ropa, materias, snack, agenda, entregas, cumpleaños), Daniela, los abuelos si les toca y la comida del día. Antes del mediodía aparece arriba en Hoy; todo el día está el botón «☀️ Resumen de hoy» en «Hoy en casa». «Mandar» lo comparte por WhatsApp, con el menú del teléfono o copiado como texto.
 - Criterios míos, a revisar por Gonzalo: «a la mañana» es de 5 a 12 h; en feriados y días no laborables no se muestra la oficina ni el home office de Dani; Gonzalo y Dani aparecen siempre y el resto solo si tiene algo. No llega solo con la app cerrada (eso es de los ítems 91/92).

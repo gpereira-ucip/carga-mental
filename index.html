@@ -801,10 +801,11 @@ const VENC = [
   {n:'Luz', i:'💡', r:1}, {n:'Gas', i:'🔥', r:1}, {n:'Internet y cable', i:'📶', r:1}
 ];
 const VREP = {0:'Una sola vez', 1:'Cada mes', 2:'Cada 2 meses', 3:'Cada 3 meses', 6:'Cada 6 meses', 12:'Cada año'};
-const VERSION = '1.60.0';
+const VERSION = '1.61.0';
 const SCHEMA = 8; // versión de la estructura de datos guardados (ver MIGRATIONS)
 /* Novedades: la primera es la versión actual. "hechas" = ítems del plan de 100 tildados hasta esa versión. */
 const NEWS = [
+  {v:'1.61.0', d:'2026-12-27', hechas:74, items:['Resumen de la semana (ítem 74): lo hecho desde el lunes, lo que quedó pendiente y lo que viene en los próximos 7 días (guardias, oficina de Dani, agenda del colegio, vencimientos, cumpleaños y más). Los domingos aparece arriba en Hoy; cualquier día está el botón «📅 Resumen de la semana» en «Hoy en casa». Con «Mandar» lo compartís por WhatsApp o lo copiás.']},
   {v:'1.60.0', d:'2026-12-25', hechas:73, items:['Resumen de la mañana (ítem 73): qué le toca hoy a cada uno, en una sola pantalla: guardia u oficina, quién lleva y busca a Joaco, compras, tareas, actividades y lo de Daniela. Antes del mediodía aparece arriba en Hoy; el resto del día, con «☀️ Resumen de hoy» en «Hoy en casa». Con «Mandar» lo compartís por WhatsApp o lo copiás.']},
   {v:'1.59.0', d:'2026-12-24', hechas:72, items:['Pasar el calendario a Google Calendar (ítem 72): en «📅 La semana» está el botón «📤 Pasar a Google Calendar». Elegís de quién (todos, Gonzalo, Dani o Joaco) y cuántas semanas, y se descarga un archivo .ics. Se importa desde una computadora, porque la app de Google Calendar del celular no deja: en la misma hoja están los pasos.']},
   {v:'1.58.0', d:'2026-12-23', hechas:71, items:['Días de oficina de Dani desde Hoy (ítem 71): hay una tarjeta nueva «💼 Oficina de Dani» con los cinco días de la semana. Tocás un día y pasa de home office a oficina (o al revés), con «Deshacer». Con «La semana que viene» podés dejarla lista de antemano. Los fines de semana ya muestra la semana que arranca el lunes.']},
@@ -2156,6 +2157,13 @@ const A = {
       <div class="btns"><button class="pri" onclick="A.resumenShare()">Mandar</button><button onclick="A.close()">Cerrar</button></div>`);
   },
   resumenShare(){ A.shareSheet(resumenTxt(), '', 'Resumen de hoy'); },
+  semResumen(){
+    const r = semData(new Date());
+    A.open(`<h3>📅 Resumen de la semana</h3><p class="muted">Semana del ${esc(r.lab)}</p>
+      <div id="semBox">${r.secs.map(x => `<div class="rsm" data-p="${x.id}"><h4>${x.ico} ${esc(x.t)}</h4>${x.l.length ? `<ul>${x.l.map(y => `<li>${esc(y)}</li>`).join('')}</ul>` : `<p class="muted">${x.vacio}</p>`}</div>`).join('')}</div>
+      <div class="btns"><button class="pri" onclick="A.semShare()">Mandar</button><button onclick="A.close()">Cerrar</button></div>`);
+  },
+  semShare(){ A.shareSheet(semTxt(), '', 'Resumen de la semana'); },
   close(){ if(A._rec){ const r = A._rec; A._rec = null; try { r.abort(); } catch(e) {} } $('#modal').classList.add('hidden'); const b = $('#sheetbox'); b.style.transform = ''; b.classList.remove('drag','back','shop'); $('#modal').style.backgroundColor = '';
     const r = A._ret; A._ret = null; if(r && r.isConnected) try { r.focus({preventScroll:true}); } catch(e) {} },
   open(html){ $('#sheet').innerHTML = html; const b = $('#sheetbox'); b.style.transform = ''; b.scrollTop = 0;
@@ -3208,6 +3216,8 @@ function vHoy(){
   const isMineT = t => mine(t.kind === 'rec' || t.kind === 'once' ? effOwner(t) : t.owner);
   const hMine = hechos.filter(x => isMineT(x.t)), hRest = hechos.filter(x => !isMineT(x.t));
   const tot = mineL.length + hMine.length;
+  const pareja = me === 'gonzalo' || me === 'dani';
+  if(pareja && now.getDay() === 0) h += `<button class="card golink" id="resumenDom" onclick="A.semResumen()"><span class="gl-i" aria-hidden="true">📅</span><span class="gl-t"><b>Resumen de la semana</b><small>Lo hecho, lo pendiente y lo que viene</small></span><span class="chev" aria-hidden="true">›</span></button>`;
   if(hr >= 5 && hr < 12) h += `<button class="card golink" id="resumenAm" onclick="A.resumen()"><span class="gl-i" aria-hidden="true">☀️</span><span class="gl-t"><b>Resumen de la mañana</b><small>Qué le toca hoy a cada uno</small></span><span class="chev" aria-hidden="true">›</span></button>`;
   h += `<div class="card" id="teToca"><div class="row"><h3>${hic('tetoca')} Te toca hoy</h3>${tot ? `<span class="prog">${hMine.length} de ${tot}</span>` : ''}</div>${tot ? mineL.map(x => row(x)).join('') + hMine.map(doneRow).join('') + (!mineL.length ? '<p class="allok">¡Listo por hoy! 🎉</p>' : '') : empty('lg-truck', 'Nada pendiente para vos', 'Disfrutá el rato libre. Si surge algo, aparece acá solo.')}</div>`;
   if(rest.length || hRest.length) h += `<div class="card" id="hechoHoy"><h3>${hic('otros')} Lo de los demás</h3>${rest.length ? '<p class="sub">Si podés, dale una mano: tildala y queda anotado que la hiciste vos.</p>' : ''}${rest.map(x => row(x, true)).join('')}${hRest.map(doneRow).join('')}</div>`;
@@ -3218,7 +3228,7 @@ function vHoy(){
     ${(() => { const m = menuHoy(now); return m && (m.a || m.c) ? `<div class="item" onclick="A.go('comidas')" ${KB}><span class="mico" aria-hidden="true">🍲</span><div class="t meta">${m.a ? `Almuerzo: <b>${esc(m.a)}</b>` : ''}${m.a && m.c ? ' · ' : ''}${m.c ? `Cena: <b>${esc(m.c)}</b>` : ''}</div></div>` : ''; })()}
     ${j && j.fer ? `<div class="item"><span>${P('joaco')}</span><div class="t meta">${/^Vacaciones/.test(j.fer[0]) ? 'De vacaciones: terminaron las clases' : `Feriado (${esc(j.fer[0])}): no hay clases`}</div></div>` : j ? `<div class="item"><span>${P('joaco')}</span><div class="t meta">${`Lo lleva <b>${esc(pm(j.lleva).n)}</b> a las ${ESCUELA.entra} · lo busca <b>${esc(pm(j.busca).n)}</b> a las ${escSale(now.getDay())}`}</div></div>${j.warn.length ? `<div class="warnbox">⚠ ${j.warn.join(' · ')}. Cambialo en la pestaña Joaco.</div>` : ''}` : ''}
     ${S.checks.daniela?.next === dk() ? `<div class="item"><span>${P('daniela')}</span><div class="t meta">Viene hoy ${esc(S.checks.daniela.hours)}</div></div>` : ''}
-    <div class="btns"><button class="b sm ghost" id="resumenBtn" onclick="A.resumen()">☀️ Resumen de hoy, uno por uno</button></div>
+    <div class="btns"><button class="b sm ghost" id="resumenBtn" onclick="A.resumen()">☀️ Resumen de hoy, uno por uno</button>${pareja ? '<button class="b sm ghost" id="semBtn" onclick="A.semResumen()">📅 Resumen de la semana</button>' : ''}</div>
   </div>`;
 
   h += ofiHtml(now);
@@ -3315,6 +3325,78 @@ const resumenFecha = now => `${DOWL[now.getDay()]} ${now.getDate()} de ${MESES[n
 function resumenTxt(now = new Date()){
   const f = feriado(now);
   return `☀️ Resumen del ${resumenFecha(now)}${f ? ` (${f[1] === 'n' ? 'día no laborable' : 'feriado'}: ${f[0]})` : ''}\n\n` + resumenData(now).map(x => `${x.t.toUpperCase()}\n${x.l.map(y => '• ' + y).join('\n') || '• Nada anotado'}`).join('\n\n');
+}
+
+/* Resumen del domingo (ítem 74): lo hecho desde el lunes, lo pendiente y los próximos 7 días. Solo lee; no guarda nada.
+   Lo que tiene fecha dentro de los próximos 7 días va en «Lo que viene»; el resto de lo abierto, en «Lo pendiente» (así nada sale dos veces). */
+const lista = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1];
+const corto = (l, n = 8) => l.length > n ? `${l.slice(0, n).join(', ')} y ${l.length - n} más` : lista(l);
+function semData(now = new Date()){
+  const lun = monday(now), desde = lun.getTime(), hasta = now.getTime(), hoy = dk(now);
+  const en = at => +at >= desde && +at <= hasta;
+  const dia = i => new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+  const dias7 = [1, 2, 3, 4, 5, 6, 7].map(dia), prox = new Set(dias7.map(d => dk(d)));
+  const quienes = ids => lista([...new Set(ids.filter(Boolean))].map(id => pm(id).n));
+  /* Lo hecho */
+  const hecho = []; let manos = 0;
+  sorted('tasks').forEach(t => {
+    const l = taskHist(t).filter(e => e && en(e.at)); if(!l.length) return;
+    manos += l.filter(e => e.for).length;
+    const q = quienes(l.map(e => e.by));
+    hecho.push(`${t.icon || '✅'} ${t.name}${l.length > 1 ? ' ×' + l.length : ''}${q ? ' · ' + q : ''}`);
+  });
+  const comp = [], compradores = [];
+  Object.values(S.items).forEach(i => { const l = histOf(i).filter(e => e && en(e.at)); if(l.length){ comp.push(i.name); l.forEach(e => compradores.push(e.by)); } });
+  if(comp.length){ const q = quienes(compradores); hecho.push(`🛒 ${comp.length === 1 ? '1 producto comprado' : comp.length + ' productos comprados'}: ${corto(comp.sort((a, b) => a.localeCompare(b, 'es')))}${q ? ' · ' + q : ''}`); }
+  avDoc().l.filter(c => c.en && en(c.en)).forEach(c => hecho.push(`${AVK[c.k][0]} Entregado: ${c.t}`));
+  if(manos) hecho.push(`🤝 ${manos === 1 ? 'Una vez alguien' : manos + ' veces alguien'} dio una mano con algo que no le tocaba`);
+  /* Lo pendiente */
+  const pend = [];
+  sorted('stores').forEach(s => { const n = Object.values(S.items).filter(i => i.store === s.id && needs(i)).length; if(n) pend.push(`${s.icon} ${s.name}: ${n} para comprar`); });
+  sorted('tasks').forEach(t => {
+    const quien = o => ' · ' + (o === 'ambos' ? 'Gonzalo y Dani' : pm(o).n);
+    if(t.kind === 'rec' && recDue(t)) pend.push(`${t.icon} ${t.name}${quien(effOwner(t))}`);
+    if(t.kind === 'cycle' && Object.keys(t.cur || {}).length){ const k = t.steps.findIndex((_, i) => !t.cur[i]); if(k >= 0) pend.push(`${t.icon} ${t.name}: falta ${t.steps[k].toLowerCase()}${quien(t.owner)}`); }
+    if(t.kind === 'once' && !t.done && !prox.has(t.due)) pend.push(`📌 ${t.name}${t.due ? ` (${onceTxt(t)})` : ''}${quien(effOwner(t))}`);
+    if(vencSoon(t) && !prox.has(t.due)) pend.push(`${t.icon || '🗓️'} ${t.name} (${vencTxt(t)})${quien(t.owner)}`);
+  });
+  avDoc().l.filter(c => !c.en && !prox.has(c.f)).sort(avOrden).forEach(c => pend.push(`${AVK[c.k][0]} Entregar: ${c.t}${c.f && c.f < hoy ? ' (vencido)' : c.f ? ` (para ${agCuando(c.f)})` : ''}`));
+  agEv().filter(e => e.k === 'pago' && !e.ok && e.d <= hoy).forEach(e => pend.push(`${AGK[e.k][0]} Pago sin marcar: ${e.t} (${fdate(e.d)})`));
+  if(now.getDay() === 0){ const n = Object.values(menuDoc(dia(1)).dias).filter(v => v.a || v.c).length; if(n < 3) pend.push(`🍲 Comidas de la semana que viene: ${n} de 7 días listos`); }
+  /* Lo que viene */
+  const viene = [], cum = cuLista();
+  const clases = dias7.filter(d => !feriado(d)).map(d => joacoDay(d)).filter(Boolean);
+  if(clases.length && clases.every(j => j.fer && /^Vacaciones/.test(j.fer[0]))) viene.push('🏖️ Joaco sigue de vacaciones');
+  dias7.forEach(d => {
+    const k = dk(d), dw = d.getDay(), f = feriado(d), j = joacoDay(d), l = [];
+    if(f) l.push(`${f[1] === 'n' ? 'Día no laborable' : 'Feriado'}: ${f[0]}`);
+    const g = status('gonzalo', d).split(' · ').filter(x => /guardia/i.test(x) && !/^Feriado:/.test(x));
+    if(g.length) l.push(`Gonzalo: ${lista(g.map(x => x.charAt(0).toLowerCase() + x.slice(1)))}`);
+    if(dw >= 1 && dw <= 5 && !f && (weekCfg(monday(d)).office || []).includes(dw)) l.push('Dani: oficina');
+    chgOn(d).filter(e => e.k === 'no' || e.k === 'nota').forEach(e => l.push(`${M[e.p].n}: ${chgTxt(e)}`));
+    if(S.checks.daniela?.next === k) l.push('🧹 Viene Daniela');
+    sorted('stores').forEach(s => { if(orderDay(s) === dw && Object.values(S.items).some(i => i.store === s.id && needs(i))) l.push(`📅 Pedido en ${s.name}`); });
+    agEv().filter(e => !e.ok && e.d === k).forEach(e => l.push(`${AGK[e.k][0]} ${e.t}${e.h ? ' ' + e.h : ''}`));
+    sorted('tasks').forEach(t => {
+      if(t.kind === 'once' && !t.done && t.due === k) l.push(`📌 ${t.name}`);
+      if(vencOpen(t) && t.due === k) l.push(`${t.icon || '🗓️'} Vence ${t.name}`);
+    });
+    avDoc().l.filter(c => !c.en && c.f === k).forEach(c => l.push(`${AVK[c.k][0]} Entregar: ${c.t}`));
+    cum.filter(e => dk(e.p.f) === k).forEach(e => l.push(`🎂 Cumple ${e.n}${e.c === e.p.y ? '' : ' (falta el regalo)'}`));
+    if(j) (j.warn || []).forEach(w => l.push(`⚠ Joaco: ${w}`));
+    if(l.length) viene.push(`${cap(DOWL[dw])} ${d.getDate()}: ${l.join(' · ')}`);
+  });
+  const dom = new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() + 6);
+  const lab = lun.getMonth() === dom.getMonth() ? `${lun.getDate()} al ${dom.getDate()} de ${MESES[dom.getMonth()]}` : `${lun.getDate()} de ${MESES[lun.getMonth()]} al ${dom.getDate()} de ${MESES[dom.getMonth()]}`;
+  return {lab, secs:[
+    {id:'hecho', ico:'✅', t:'Lo hecho', l:hecho, vacio:'Esta semana no quedó nada anotado como hecho.'},
+    {id:'pendiente', ico:'📋', t:'Lo pendiente', l:pend, vacio:'No quedó nada pendiente. ¡Qué bien!'},
+    {id:'viene', ico:'🔭', t:'Lo que viene (7 días)', l:viene, vacio:'Nada especial anotado para los próximos días.'}
+  ]};
+}
+function semTxt(now = new Date()){
+  const r = semData(now);
+  return `📅 Resumen de la semana del ${r.lab}\n\n` + r.secs.map(x => `${x.t.toUpperCase()}\n${x.l.map(y => '• ' + y).join('\n') || x.vacio}`).join('\n\n');
 }
 
 /* Lo pendiente de hoy, de todos. Lo usan «Te toca» y los globitos de la barra inferior. */
