@@ -216,6 +216,7 @@ label.f{display:block;font-size:var(--fs-xs);color:var(--mut);margin:10px 0 3px;
 .install{border-color:var(--pri2-line);background:var(--pri2)}
 .howto{padding-left:22px;margin:6px 0}
 .howto li{margin:6px 0}
+.plan-pasos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:8px 0}.plan-pasos button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:none;color:inherit;font:inherit;font-weight:600}.plan-pasos button.ok{border-color:currentColor}.plan-pasos button.on{background:#24476b;border-color:#24476b;color:#fff;outline:2px solid currentColor;outline-offset:1px}
 .rsm{border-top:1px solid var(--line);padding:8px 0}.rsm h4{display:flex;align-items:center;gap:8px;margin:2px 0 4px}.rsm ul{padding-left:20px;margin:4px 0}.rsm li{margin:4px 0;overflow-wrap:anywhere}
 .seg{display:flex;border:1px solid var(--line2);border-radius:var(--r2);overflow:hidden;margin:6px 0}
 .seg button{flex:1;border:0;background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-sm);padding:9px 4px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px}
@@ -801,10 +802,11 @@ const VENC = [
   {n:'Luz', i:'💡', r:1}, {n:'Gas', i:'🔥', r:1}, {n:'Internet y cable', i:'📶', r:1}
 ];
 const VREP = {0:'Una sola vez', 1:'Cada mes', 2:'Cada 2 meses', 3:'Cada 3 meses', 6:'Cada 6 meses', 12:'Cada año'};
-const VERSION = '1.61.0';
+const VERSION = '1.62.0';
 const SCHEMA = 8; // versión de la estructura de datos guardados (ver MIGRATIONS)
 /* Novedades: la primera es la versión actual. "hechas" = ítems del plan de 100 tildados hasta esa versión. */
 const NEWS = [
+  {v:'1.62.0', d:'2026-12-28', hechas:75, items:['«Domingo de 15 minutos» (ítem 75): una guía en 6 pasos para planificar la semana juntos: repaso, la semana (con los días de oficina de Dani), quién lleva y busca a Joaco, comidas, compras y cierre. Los domingos aparece arriba en Hoy; cualquier día está el botón «🗓️ Planificar la semana» en «Hoy en casa». Pueden cortar y seguir después, y con «Mandar el plan» lo comparten. Tus datos quedan como estaban.']},
   {v:'1.61.0', d:'2026-12-27', hechas:74, items:['Resumen de la semana (ítem 74): lo hecho desde el lunes, lo que quedó pendiente y lo que viene en los próximos 7 días (guardias, oficina de Dani, agenda del colegio, vencimientos, cumpleaños y más). Los domingos aparece arriba en Hoy; cualquier día está el botón «📅 Resumen de la semana» en «Hoy en casa». Con «Mandar» lo compartís por WhatsApp o lo copiás.']},
   {v:'1.60.0', d:'2026-12-25', hechas:73, items:['Resumen de la mañana (ítem 73): qué le toca hoy a cada uno, en una sola pantalla: guardia u oficina, quién lleva y busca a Joaco, compras, tareas, actividades y lo de Daniela. Antes del mediodía aparece arriba en Hoy; el resto del día, con «☀️ Resumen de hoy» en «Hoy en casa». Con «Mandar» lo compartís por WhatsApp o lo copiás.']},
   {v:'1.59.0', d:'2026-12-24', hechas:72, items:['Pasar el calendario a Google Calendar (ítem 72): en «📅 La semana» está el botón «📤 Pasar a Google Calendar». Elegís de quién (todos, Gonzalo, Dani o Joaco) y cuántas semanas, y se descarga un archivo .ics. Se importa desde una computadora, porque la app de Google Calendar del celular no deja: en la misma hoja están los pasos.']},
@@ -2164,6 +2166,25 @@ const A = {
       <div class="btns"><button class="pri" onclick="A.semShare()">Mandar</button><button onclick="A.close()">Cerrar</button></div>`);
   },
   semShare(){ A.shareSheet(semTxt(), '', 'Resumen de la semana'); },
+  plan(k){
+    if(!k){ const D = planDoc(), p = PLAN.find(x => !D.ok[x[0]]); k = p ? p[0] : 'cierre'; }
+    planStep = k; A.open(planHtml());
+  },
+  planOk(){
+    const D = planDoc(), i = PLAN.findIndex(p => p[0] === planStep), ult = i === PLAN.length - 1;
+    if(ult && D.fin) return A.close();
+    D.ok[planStep] = true;
+    if(ult){ D.fin = Date.now(); D.por = me; A.close(); put('checks', D, 'planificó la semana'); return toast('¡Semana planificada! 🎉'); }
+    planStep = PLAN[i + 1][0]; put('checks', D); A.open(planHtml());
+  },
+  /* salir del plan para completar algo: se vuelve con la tarjeta, donde quedó */
+  planIr(t){
+    const mon = planMon(); A.close();
+    if(t === 'comidas') menuOff = Math.round((mon - menuWeek(0)) / (7 * DAY));
+    if(t === 'joaco') weekOffset = 0;
+    A.go(t);
+  },
+  planShare(){ A.shareSheet(planTxt(), '', 'Plan de la semana'); },
   close(){ if(A._rec){ const r = A._rec; A._rec = null; try { r.abort(); } catch(e) {} } $('#modal').classList.add('hidden'); const b = $('#sheetbox'); b.style.transform = ''; b.classList.remove('drag','back','shop'); $('#modal').style.backgroundColor = '';
     const r = A._ret; A._ret = null; if(r && r.isConnected) try { r.focus({preventScroll:true}); } catch(e) {} },
   open(html){ $('#sheet').innerHTML = html; const b = $('#sheetbox'); b.style.transform = ''; b.scrollTop = 0;
@@ -3217,6 +3238,7 @@ function vHoy(){
   const hMine = hechos.filter(x => isMineT(x.t)), hRest = hechos.filter(x => !isMineT(x.t));
   const tot = mineL.length + hMine.length;
   const pareja = me === 'gonzalo' || me === 'dani';
+  if(pareja && now.getDay() === 0){ const D = planDoc(now); h += `<button class="card golink" id="planDom" onclick="A.plan()"><span class="gl-i" aria-hidden="true">🗓️</span><span class="gl-t"><b>Domingo de 15 minutos</b><small>${esc(planSub(D))}</small></span><span class="chev" aria-hidden="true">›</span></button>`; }
   if(pareja && now.getDay() === 0) h += `<button class="card golink" id="resumenDom" onclick="A.semResumen()"><span class="gl-i" aria-hidden="true">📅</span><span class="gl-t"><b>Resumen de la semana</b><small>Lo hecho, lo pendiente y lo que viene</small></span><span class="chev" aria-hidden="true">›</span></button>`;
   if(hr >= 5 && hr < 12) h += `<button class="card golink" id="resumenAm" onclick="A.resumen()"><span class="gl-i" aria-hidden="true">☀️</span><span class="gl-t"><b>Resumen de la mañana</b><small>Qué le toca hoy a cada uno</small></span><span class="chev" aria-hidden="true">›</span></button>`;
   h += `<div class="card" id="teToca"><div class="row"><h3>${hic('tetoca')} Te toca hoy</h3>${tot ? `<span class="prog">${hMine.length} de ${tot}</span>` : ''}</div>${tot ? mineL.map(x => row(x)).join('') + hMine.map(doneRow).join('') + (!mineL.length ? '<p class="allok">¡Listo por hoy! 🎉</p>' : '') : empty('lg-truck', 'Nada pendiente para vos', 'Disfrutá el rato libre. Si surge algo, aparece acá solo.')}</div>`;
@@ -3228,7 +3250,7 @@ function vHoy(){
     ${(() => { const m = menuHoy(now); return m && (m.a || m.c) ? `<div class="item" onclick="A.go('comidas')" ${KB}><span class="mico" aria-hidden="true">🍲</span><div class="t meta">${m.a ? `Almuerzo: <b>${esc(m.a)}</b>` : ''}${m.a && m.c ? ' · ' : ''}${m.c ? `Cena: <b>${esc(m.c)}</b>` : ''}</div></div>` : ''; })()}
     ${j && j.fer ? `<div class="item"><span>${P('joaco')}</span><div class="t meta">${/^Vacaciones/.test(j.fer[0]) ? 'De vacaciones: terminaron las clases' : `Feriado (${esc(j.fer[0])}): no hay clases`}</div></div>` : j ? `<div class="item"><span>${P('joaco')}</span><div class="t meta">${`Lo lleva <b>${esc(pm(j.lleva).n)}</b> a las ${ESCUELA.entra} · lo busca <b>${esc(pm(j.busca).n)}</b> a las ${escSale(now.getDay())}`}</div></div>${j.warn.length ? `<div class="warnbox">⚠ ${j.warn.join(' · ')}. Cambialo en la pestaña Joaco.</div>` : ''}` : ''}
     ${S.checks.daniela?.next === dk() ? `<div class="item"><span>${P('daniela')}</span><div class="t meta">Viene hoy ${esc(S.checks.daniela.hours)}</div></div>` : ''}
-    <div class="btns"><button class="b sm ghost" id="resumenBtn" onclick="A.resumen()">☀️ Resumen de hoy, uno por uno</button>${pareja ? '<button class="b sm ghost" id="semBtn" onclick="A.semResumen()">📅 Resumen de la semana</button>' : ''}</div>
+    <div class="btns"><button class="b sm ghost" id="resumenBtn" onclick="A.resumen()">☀️ Resumen de hoy, uno por uno</button>${pareja ? '<button class="b sm ghost" id="semBtn" onclick="A.semResumen()">📅 Resumen de la semana</button><button class="b sm ghost" id="planBtn" onclick="A.plan()">🗓️ Planificar la semana</button>' : ''}</div>
   </div>`;
 
   h += ofiHtml(now);
@@ -3331,6 +3353,26 @@ function resumenTxt(now = new Date()){
    Lo que tiene fecha dentro de los próximos 7 días va en «Lo que viene»; el resto de lo abierto, en «Lo pendiente» (así nada sale dos veces). */
 const lista = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1];
 const corto = (l, n = 8) => l.length > n ? `${l.slice(0, n).join(', ')} y ${l.length - n} más` : lista(l);
+/* Lo anotado para un día puntual. Lo usan el resumen de la semana y el plan del domingo. */
+function diaViene(d, cum = cuLista()){
+  const k = dk(d), dw = d.getDay(), f = feriado(d), j = joacoDay(d), l = [];
+  if(f) l.push(`${f[1] === 'n' ? 'Día no laborable' : 'Feriado'}: ${f[0]}`);
+  const g = status('gonzalo', d).split(' · ').filter(x => /guardia/i.test(x) && !/^Feriado:/.test(x));
+  if(g.length) l.push(`Gonzalo: ${lista(g.map(x => x.charAt(0).toLowerCase() + x.slice(1)))}`);
+  if(dw >= 1 && dw <= 5 && !f && (weekCfg(monday(d)).office || []).includes(dw)) l.push('Dani: oficina');
+  chgOn(d).filter(e => e.k === 'no' || e.k === 'nota').forEach(e => l.push(`${M[e.p].n}: ${chgTxt(e)}`));
+  if(S.checks.daniela?.next === k) l.push('🧹 Viene Daniela');
+  sorted('stores').forEach(s => { if(orderDay(s) === dw && Object.values(S.items).some(i => i.store === s.id && needs(i))) l.push(`📅 Pedido en ${s.name}`); });
+  agEv().filter(e => !e.ok && e.d === k).forEach(e => l.push(`${AGK[e.k][0]} ${e.t}${e.h ? ' ' + e.h : ''}`));
+  sorted('tasks').forEach(t => {
+    if(t.kind === 'once' && !t.done && t.due === k) l.push(`📌 ${t.name}`);
+    if(vencOpen(t) && t.due === k) l.push(`${t.icon || '🗓️'} Vence ${t.name}`);
+  });
+  avDoc().l.filter(c => !c.en && c.f === k).forEach(c => l.push(`${AVK[c.k][0]} Entregar: ${c.t}`));
+  cum.filter(e => dk(e.p.f) === k).forEach(e => l.push(`🎂 Cumple ${e.n}${e.c === e.p.y ? '' : ' (falta el regalo)'}`));
+  if(j) (j.warn || []).forEach(w => l.push(`⚠ Joaco: ${w}`));
+  return l;
+}
 function semData(now = new Date()){
   const lun = monday(now), desde = lun.getTime(), hasta = now.getTime(), hoy = dk(now);
   const en = at => +at >= desde && +at <= hasta;
@@ -3367,25 +3409,7 @@ function semData(now = new Date()){
   const viene = [], cum = cuLista();
   const clases = dias7.filter(d => !feriado(d)).map(d => joacoDay(d)).filter(Boolean);
   if(clases.length && clases.every(j => j.fer && /^Vacaciones/.test(j.fer[0]))) viene.push('🏖️ Joaco sigue de vacaciones');
-  dias7.forEach(d => {
-    const k = dk(d), dw = d.getDay(), f = feriado(d), j = joacoDay(d), l = [];
-    if(f) l.push(`${f[1] === 'n' ? 'Día no laborable' : 'Feriado'}: ${f[0]}`);
-    const g = status('gonzalo', d).split(' · ').filter(x => /guardia/i.test(x) && !/^Feriado:/.test(x));
-    if(g.length) l.push(`Gonzalo: ${lista(g.map(x => x.charAt(0).toLowerCase() + x.slice(1)))}`);
-    if(dw >= 1 && dw <= 5 && !f && (weekCfg(monday(d)).office || []).includes(dw)) l.push('Dani: oficina');
-    chgOn(d).filter(e => e.k === 'no' || e.k === 'nota').forEach(e => l.push(`${M[e.p].n}: ${chgTxt(e)}`));
-    if(S.checks.daniela?.next === k) l.push('🧹 Viene Daniela');
-    sorted('stores').forEach(s => { if(orderDay(s) === dw && Object.values(S.items).some(i => i.store === s.id && needs(i))) l.push(`📅 Pedido en ${s.name}`); });
-    agEv().filter(e => !e.ok && e.d === k).forEach(e => l.push(`${AGK[e.k][0]} ${e.t}${e.h ? ' ' + e.h : ''}`));
-    sorted('tasks').forEach(t => {
-      if(t.kind === 'once' && !t.done && t.due === k) l.push(`📌 ${t.name}`);
-      if(vencOpen(t) && t.due === k) l.push(`${t.icon || '🗓️'} Vence ${t.name}`);
-    });
-    avDoc().l.filter(c => !c.en && c.f === k).forEach(c => l.push(`${AVK[c.k][0]} Entregar: ${c.t}`));
-    cum.filter(e => dk(e.p.f) === k).forEach(e => l.push(`🎂 Cumple ${e.n}${e.c === e.p.y ? '' : ' (falta el regalo)'}`));
-    if(j) (j.warn || []).forEach(w => l.push(`⚠ Joaco: ${w}`));
-    if(l.length) viene.push(`${cap(DOWL[dw])} ${d.getDate()}: ${l.join(' · ')}`);
-  });
+  dias7.forEach(d => { const l = diaViene(d, cum); if(l.length) viene.push(`${cap(DOWL[d.getDay()])} ${d.getDate()}: ${l.join(' · ')}`); });
   const dom = new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() + 6);
   const lab = lun.getMonth() === dom.getMonth() ? `${lun.getDate()} al ${dom.getDate()} de ${MESES[dom.getMonth()]}` : `${lun.getDate()} de ${MESES[lun.getMonth()]} al ${dom.getDate()} de ${MESES[dom.getMonth()]}`;
   return {lab, secs:[
@@ -3397,6 +3421,101 @@ function semData(now = new Date()){
 function semTxt(now = new Date()){
   const r = semData(now);
   return `📅 Resumen de la semana del ${r.lab}\n\n` + r.secs.map(x => `${x.t.toUpperCase()}\n${x.l.map(y => '• ' + y).join('\n') || x.vacio}`).join('\n\n');
+}
+
+/* «Domingo de 15 minutos» (ítem 75): planificación de la semana en pasos. Documento opcional checks.planif {id, sem, ok:{paso:true}, fin, por};
+   sem = lunes de la semana planificada (si es otra, se empieza de cero). Si falta o está mal formado se lee vacío; no hace falta migración. */
+const PLAN = [['repaso', 'Repaso', 2], ['semana', 'La semana', 3], ['joaco', 'Joaco', 2], ['comidas', 'Comidas', 5], ['compras', 'Compras', 2], ['cierre', 'Cierre', 1]];
+let planStep = 'repaso';
+/* sábado y domingo se planifica la semana que viene (igual que la pestaña Joaco) */
+function planMon(now = new Date()){ const m = monday(now); if(now.getDay() === 0 || now.getDay() === 6) m.setDate(m.getDate() + 7); return m; }
+function planDoc(now = new Date()){
+  const sem = dk(planMon(now)), d = (S.checks || {}).planif, o = {id:'planif', sem, ok:{}, fin:0, por:''};
+  if(d && typeof d === 'object' && d.sem === sem){
+    PLAN.forEach(([k]) => { if(d.ok && d.ok[k] === true) o.ok[k] = true; });
+    o.fin = +d.fin || 0; o.por = typeof d.por === 'string' && M[d.por] ? d.por : '';
+  }
+  return o;
+}
+const planHechos = D => PLAN.filter(([k]) => D.ok[k]).length;
+const planDia = (mon, i) => new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
+const planLab = mon => { const d = planDia(mon, 6); return mon.getMonth() === d.getMonth() ? `${mon.getDate()} al ${d.getDate()} de ${MESES[d.getMonth()]}` : `${mon.getDate()} de ${MESES[mon.getMonth()]} al ${d.getDate()} de ${MESES[d.getMonth()]}`; };
+function planSub(D){ return D.fin ? `Listo ✔${D.por ? ' · lo cerró ' + M[D.por].n : ''}` : planHechos(D) ? `${planHechos(D)} de ${PLAN.length} pasos · seguir donde quedaron` : 'Planificar juntos la semana, paso a paso'; }
+function planOficina(mon){
+  const of = weekCfg(mon).office || [];
+  return [0, 1, 2, 3, 4].map(i => planDia(mon, i)).filter(d => !feriado(d) && of.includes(d.getDay())).map(d => DOWL[d.getDay()]);
+}
+const planMenu = mon => Object.values(menuDoc(mon).dias).filter(v => v.a || v.c).length;
+function planCompras(){ return sorted('stores').map(s => ({s, n:Object.values(S.items).filter(i => i.store === s.id && needs(i)).length})).filter(x => x.n); }
+function planViajes(mon){
+  return [0, 1, 2, 3, 4].map(i => { const d = planDia(mon, i), j = joacoDay(d), l = `${cap(DOWL[d.getDay()])} ${d.getDate()}`;
+    if(j.fer) return {l, t:/^Vacaciones/.test(j.fer[0]) ? '' : `Sin clases: ${j.fer[0]}`, vac:/^Vacaciones/.test(j.fer[0]), warn:[]};
+    return {l, t:`Lo lleva ${pm(j.lleva).n} · lo busca ${pm(j.busca).n}`, warn:j.warn || []};
+  });
+}
+const planUl = (l, vacio) => l.length ? `<ul>${l.map(y => `<li>${esc(y)}</li>`).join('')}</ul>` : `<p class="muted">${vacio}</p>`;
+function planCuerpo(k){
+  const now = new Date(), mon = planMon(now), cum = cuLista();
+  if(k === 'repaso'){
+    const r = semData(now), h = r.secs[0], p = r.secs[1];
+    return `<p class="sub">Primero, una mirada a lo que pasó. Sin reproches: lo que quedó, se reparte.</p>
+      <div class="rsm" data-p="hecho"><h4>✅ Lo hecho</h4>${planUl(h.l, h.vacio)}</div><div class="rsm" data-p="pendiente"><h4>📋 Lo pendiente</h4>${planUl(p.l, p.vacio)}</div>`;
+  }
+  if(k === 'semana'){
+    const dias = [0, 1, 2, 3, 4, 5, 6].map(i => planDia(mon, i)).filter(d => dk(d) >= dk(now));
+    const of = weekCfg(mon).office || [];
+    const botones = [0, 1, 2, 3, 4].map(i => { const d = planDia(mon, i), x = i + 1, f = feriado(d), on = !f && of.includes(x);
+      return `<button class="b sm${on ? ' dani-on' : ''}" data-f="${x}" ${f ? 'disabled' : ''} aria-pressed="${on}" aria-label="${DOWL[x]} ${d.getDate()}: ${f ? 'feriado' : on ? 'oficina' : 'home office'}" onclick="A.office('${dk(mon)}',${x})"><b>${DOW[x]} ${d.getDate()}</b><small>${f ? 'Feriado' : on ? 'Oficina' : 'Casa'}</small></button>`; }).join('');
+    const l = dias.map(d => { const x = diaViene(d, cum).filter(y => !/^⚠ Joaco/.test(y) && y !== 'Dani: oficina'); return x.length ? `${cap(DOWL[d.getDay()])} ${d.getDate()}: ${x.join(' · ')}` : ''; }).filter(Boolean);
+    return `<p class="sub">¿Qué días va Dani a la oficina? Tocá para cambiar.</p><div class="ofi"><div class="ofi-dias">${botones}</div></div>
+      <div class="rsm"><h4>🔭 Para tener en cuenta</h4>${planUl(l, 'No hay nada especial anotado.')}</div>`;
+  }
+  if(k === 'joaco'){
+    const v = planViajes(mon);
+    if(v.some(x => x.vac) && v.every(x => x.vac || !x.warn.length && x.t.startsWith('Sin clases'))) return '<p class="allok">🏖️ Joaco está de vacaciones: no hay que organizar el colegio.</p>';
+    return `<p class="sub">Quién lo lleva y quién lo busca. Si algo no cierra, cámbienlo en la pestaña Joaco y vuelvan.</p>
+      <div class="rsm">${planUl(v.filter(x => x.t).map(x => `${x.l}: ${x.t}${x.warn.length ? ' ⚠ ' + x.warn.join(' · ') : ''}`), 'Sin días de clase.')}</div>
+      <div class="btns"><button class="b sm" onclick="A.planIr('joaco')">Cambiar en Joaco</button></div>`;
+  }
+  if(k === 'comidas'){
+    const D = menuDoc(mon), falta = D.tener.filter(x => !x.ok && !x.sent).length;
+    const l = [1, 2, 3, 4, 5, 6, 7].map(x => { const v = D.dias[x]; return `${DIAS7[x]}: ${v.a || v.c ? [v.a, v.c].filter(Boolean).join(' / ') : 'sin definir'}`; });
+    return `<p class="sub">${planMenu(mon)} de 7 días planificados${falta ? ` · ${falta === 1 ? 'falta 1 cosa' : 'faltan ' + falta + ' cosas'} para tener` : ''}.</p><div class="rsm">${planUl(l, '')}</div>
+      <div class="btns"><button class="b sm" onclick="A.planIr('comidas')">Completar en Comidas</button></div>`;
+  }
+  if(k === 'compras'){
+    const l = planCompras().map(({s, n}) => `${s.icon} ${s.name}: ${n} para comprar${orderDay(s) !== null && orderDay(s) !== undefined && DOWL[orderDay(s)] ? ` · se pide los ${DOWL[orderDay(s)]}` : ''}`);
+    return `<p class="sub">¿Quién hace cada pedido? Revisen que no falte nada para las comidas.</p><div class="rsm">${planUl(l, 'No hay nada anotado para comprar.')}</div>
+      <div class="btns"><button class="b sm" onclick="A.planIr('compras')">Ir a Compras</button></div>`;
+  }
+  const of = planOficina(mon), n = planCompras().reduce((a, x) => a + x.n, 0), D = planDoc(now);
+  return `<p class="sub">${D.fin ? 'Esta semana ya quedó planificada. 🎉' : 'Así queda la semana. Si les cierra, toquen «Terminar».'}</p>
+    <div class="rsm">${planUl([`💼 Dani en la oficina: ${of.length ? lista(of) : 'ningún día'}`, `🍲 Comidas: ${planMenu(mon)} de 7 días`, `🛒 Para comprar: ${n}`], '')}</div>
+    <p><button class="b sm ghost" onclick="A.planShare()">Mandar el plan</button></p>`;
+}
+function planTxt(now = new Date()){
+  const mon = planMon(now), cum = cuLista(), of = planOficina(mon), m = menuDoc(mon), c = planCompras();
+  const dias = [0, 1, 2, 3, 4, 5, 6].map(i => planDia(mon, i)).map(d => { const x = diaViene(d, cum).filter(y => y !== 'Dani: oficina'); return x.length ? `• ${cap(DOWL[d.getDay()])} ${d.getDate()}: ${x.join(' · ')}` : ''; }).filter(Boolean);
+  const via = planViajes(mon).filter(x => x.t).map(x => `• ${x.l}: ${x.t}`);
+  const com = [1, 2, 3, 4, 5, 6, 7].filter(x => m.dias[x].a || m.dias[x].c).map(x => `• ${DIAS7[x]}: ${[m.dias[x].a, m.dias[x].c].filter(Boolean).join(' / ')}`);
+  return [`🗓️ Plan de la semana del ${planLab(mon)}`, `💼 Dani en la oficina: ${of.length ? lista(of) : 'ningún día'}`,
+    dias.length ? `PARA TENER EN CUENTA\n${dias.join('\n')}` : '', via.length ? `JOACO\n${via.join('\n')}` : '', com.length ? `COMIDAS\n${com.join('\n')}` : '',
+    c.length ? `COMPRAS\n${c.map(({s, n}) => `• ${s.name}: ${n}`).join('\n')}` : ''].filter(Boolean).join('\n\n');
+}
+function planHtml(){
+  const D = planDoc(), i = Math.max(0, PLAN.findIndex(p => p[0] === planStep)), [k, nom, min] = PLAN[i];
+  const quedan = PLAN.filter(p => !D.ok[p[0]]).reduce((a, p) => a + p[2], 0), ult = i === PLAN.length - 1;
+  return `<div id="planBox" data-p="${k}"><h3>🗓️ Domingo de 15 minutos</h3><p class="muted">Semana del ${esc(planLab(planMon()))}${D.fin ? '' : ` · ${quedan === 1 ? 'queda 1 min' : `quedan unos ${quedan} min`}`}</p>
+    <div class="plan-pasos">${PLAN.map((p, x) => `<button class="${x === i ? 'on' : ''}${D.ok[p[0]] ? ' ok' : ''}" data-f="p-${p[0]}" aria-current="${x === i ? 'step' : 'false'}" aria-label="Paso ${x + 1}: ${p[1]}${D.ok[p[0]] ? ', hecho' : ''}" onclick="A.plan('${p[0]}')">${D.ok[p[0]] ? '✓' : x + 1}</button>`).join('')}</div>
+    <h4>${i + 1}. ${nom} <span class="meta">unos ${min} min</span></h4>${planCuerpo(k)}
+    <div class="btns"><button class="pri" onclick="A.planOk()">${ult ? (D.fin ? 'Cerrar' : 'Terminar') : 'Listo, siguiente'}</button>${i ? `<button onclick="A.plan('${PLAN[i - 1][0]}')">Atrás</button>` : '<button onclick="A.close()">Seguir después</button>'}</div></div>`;
+}
+/* Si el plan está abierto, se redibuja al cambiar un dato (sin perder el lugar ni el foco). */
+function planPaint(){
+  if(!document.getElementById('planBox') || $('#modal').classList.contains('hidden')) return;
+  const f = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.f : null;
+  $('#sheet').innerHTML = planHtml();
+  if(f){ const el = document.querySelector(`#sheet [data-f="${f}"]`); if(el) el.focus({preventScroll:true}); }
 }
 
 /* Lo pendiente de hoy, de todos. Lo usan «Te toca» y los globitos de la barra inferior. */
@@ -3659,6 +3778,7 @@ function render(){
   const typing = document.activeElement && ['chatin','in_tarea','in_comida','buscar'].includes(document.activeElement.id) ? {id:document.activeElement.id, v:document.activeElement.value} : null;
   $('#main').innerHTML = ({hoy:vHoy, compras:vCompras, casa:vCasa, comidas:vComidas, joaco:vJoaco, chat:vChat, abuelos:vAbuelos, daniela:() => vDaniela(false)})[tab]();
   if(typing){ const el = document.getElementById(typing.id); if(el){ if(typing.id !== 'buscar') el.value = typing.v; el.focus(); } }
+  planPaint();
   renderSync();
 }
 

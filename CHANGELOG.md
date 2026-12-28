@@ -1,5 +1,11 @@
 # Novedades de Carga Mental
 
+## v1.62.0 — 2026-12-28
+- Ítem 75 del plan: «Domingo de 15 minutos». Planificación de la semana en 6 pasos: repaso (lo hecho y lo pendiente), la semana (días de oficina de Dani, que se cambian ahí mismo, y lo que conviene tener en cuenta), Joaco (quién lleva y quién busca), comidas, compras y cierre. Los domingos aparece arriba en Hoy; cualquier día está el botón «🗓️ Planificar la semana». Se puede cortar y seguir, y «Mandar el plan» lo comparte.
+- Criterios míos, a revisar por Gonzalo: sábado y domingo se planifica la semana que viene, y de lunes a viernes la actual; los minutos por paso (2, 3, 2, 5, 2, 1) son orientativos, sin reloj que apure; lo ven solo Gonzalo y Dani.
+- Datos: documento opcional `checks.planif {id, sem, ok, fin, por}`; se crea recién al avanzar un paso, y si falta o está mal formado se lee vacío. Sin migración (SCHEMA sigue en 8).
+- Pruebas ampliadas en tests/smoke.py.
+
 ## v1.61.0 — 2026-12-27
 - Ítem 74 del plan: resumen del domingo. Tres partes: «Lo hecho» desde el lunes (tareas con quién las hizo, compras, entregas del colegio y las veces que alguien dio una mano), «Lo pendiente» (compras, tareas, comunicados, pagos sin marcar y, los domingos, las comidas si falta planificarlas) y «Lo que viene» en los próximos 7 días (feriados, guardias de Gonzalo, oficina de Dani, cambios puntuales, Daniela, pedidos, agenda, vencimientos, cumpleaños y avisos de quién lleva o busca a Joaco). Los domingos aparece arriba en Hoy; cualquier día está el botón «📅 Resumen de la semana» en «Hoy en casa». «Mandar» lo comparte.
 - Criterios míos, a revisar por Gonzalo: lo ven solo Gonzalo y Dani; la semana va de lunes a domingo; no hay conteo por persona (para que no sea una competencia); las rutinas fijas (pádel, tenis, posgrado, gimnasio, extraescolares) no se repiten en «Lo que viene», que muestra lo que conviene anticipar.
