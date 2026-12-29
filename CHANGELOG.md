@@ -1,5 +1,11 @@
 # Novedades de Carga Mental
 
+## v1.63.0 — 2026-12-29
+- Ítem 76 del plan: mapa de carga mental. En Casa → Más, «🧠 Mapa de carga mental»: cada área de los acuerdos (agrupadas en Compras, Casa y Joaco) con quién la piensa, quién la planifica y quién la hace. Se cambia tocando el nombre, con «Deshacer», y «Mandar» lo comparte como texto. En «Acuerdos de la casa», las áreas repartidas por etapas muestran el detalle.
+- Criterios míos, a revisar por Gonzalo: cada etapa arranca con quien ya figuraba a cargo del área; se elige entre Gonzalo, Dani, Ambos y Daniela; las descripciones de las tres etapas son una redacción propia inspirada en la idea de «Fair Play» (no es un texto oficial). Sin conteos por persona (eso es el ítem 77).
+- Datos: campo opcional `areas.fases {p, l, h}`; lo que falta o está mal formado toma el responsable del área. Sin migración (SCHEMA sigue en 8).
+- Pruebas ampliadas en tests/smoke.py.
+
 ## v1.62.0 — 2026-12-28
 - Ítem 75 del plan: «Domingo de 15 minutos». Planificación de la semana en 6 pasos: repaso (lo hecho y lo pendiente), la semana (días de oficina de Dani, que se cambian ahí mismo, y lo que conviene tener en cuenta), Joaco (quién lleva y quién busca), comidas, compras y cierre. Los domingos aparece arriba en Hoy; cualquier día está el botón «🗓️ Planificar la semana». Se puede cortar y seguir, y «Mandar el plan» lo comparte.
 - Criterios míos, a revisar por Gonzalo: sábado y domingo se planifica la semana que viene, y de lunes a viernes la actual; los minutos por paso (2, 3, 2, 5, 2, 1) son orientativos, sin reloj que apure; lo ven solo Gonzalo y Dani.

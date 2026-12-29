@@ -90,7 +90,7 @@ Las marcadas 🔑 necesitan algo de Gonzalo (una cuenta, una clave, un dato). En
 - [x] 73. Resumen de la mañana: qué le toca hoy a cada uno. — ✔ 2026-12-25 (v1.60.0) · Se abre tocando (tarjeta en Hoy antes del mediodía); no llega solo como aviso con la app cerrada (ítems 91/92).
 - [x] 74. Resumen del domingo: lo hecho, lo pendiente y lo que viene. — ✔ 2026-12-27 (v1.61.0) · La tarjeta aparece los domingos en Hoy (para Gonzalo y Dani); no llega sola como aviso con la app cerrada (ítems 91/92).
 - [x] 75. "Domingo de 15 minutos": planificación semanal guiada juntos. — ✔ 2026-12-28 (v1.62.0) · Sábado y domingo planifica la semana que viene; minutos por paso orientativos (a revisar por Gonzalo).
-- [ ] 76. Mapa de carga mental (Fair Play): pensar, planificar y hacer, por área.
+- [x] 76. Mapa de carga mental (Fair Play): pensar, planificar y hacer, por área. — ✔ 2026-12-29 (v1.63.0) · Cada etapa arranca con quien figura a cargo en los acuerdos; a revisar por Gonzalo.
 - [ ] 77. Reparto visible sin competencia: cuántas áreas tiene cada uno.
 - [ ] 78. Comentarios en cada tarea o producto.
 - [ ] 79. Reacciones rápidas (👍 ❤️ gracias) a lo que hizo el otro.
@@ -125,4 +125,4 @@ Las marcadas 🔑 necesitan algo de Gonzalo (una cuenta, una clave, un dato). En
 - [x] 27/11 · v1.28.0: botones renovados (Hecho con tilde, agregar a todo el ancho, ✕ discreto, hojas con botones fijos) y estética más clara e intuitiva.
 - [x] 27/11 · v1.25.0: ropa de la semana de Joaco (gimnasia o uniforme de calle por día, editable para el año que viene) y ropa de mañana en Hoy.
 - [x] 22/11 · v1.20.0: casa en tareas diarias / orden de la casa (cocina y habitaciones) / otras; sin «Fertilizar el limonero»; turnos médicos como desplegable en Joaco con Fonoaudiología; calendario de feriados con su regla de guardias; estética renovada.
-- [ ] Sumar los feriados trasladables y días no laborables de 2027 cuando salga la resolución oficial (fines de 2026).
+- [ ] Sumar los feriados trasladables y días no laborables de 2027 cuando salga la resolución oficial (fines de 2026). Revisado el 29/12 solo por buscador (prensa): los días no laborables turísticos de 2027 todavía no figuraban como publicados; volver a mirar el Boletín Oficial.
