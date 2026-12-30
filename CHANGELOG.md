@@ -1,5 +1,12 @@
 # Novedades de Carga Mental
 
+## v1.64.0 — 2026-12-30
+- Ítem 77 del plan: reparto visible sin competencia. En el mapa de carga mental hay un cuadro «Cómo está repartido» con Gonzalo, Dani y Daniela: en cuántas áreas está cada uno y en cuántas piensa, planifica y hace. Se actualiza al cambiar un nombre y se incluye al «Mandar».
+- Criterios míos, a revisar por Gonzalo: una persona «tiene» un área si está en al menos una de sus tres etapas; «Ambos» suma para Gonzalo y para Dani (y se aclara cuántas son); el orden es siempre el mismo, sin barras, porcentajes ni ranking.
+- Datos: se calcula al mostrar y no guarda nada; sin migración (SCHEMA sigue en 8).
+- Feriados 2027: revisado el 30/12 solo por buscador (prensa, entre otras La Nación del 29/12: https://www.lanacion.com.ar/feriados/calendario-de-feriados-2027-que-se-sabe-de-los-asuetos-y-fines-de-semana-largos-del-ano-que-viene-nid29122026/): los días no laborables turísticos todavía no figuraban publicados. No se cargó nada.
+- Pruebas ampliadas en tests/smoke.py.
+
 ## v1.63.0 — 2026-12-29
 - Ítem 76 del plan: mapa de carga mental. En Casa → Más, «🧠 Mapa de carga mental»: cada área de los acuerdos (agrupadas en Compras, Casa y Joaco) con quién la piensa, quién la planifica y quién la hace. Se cambia tocando el nombre, con «Deshacer», y «Mandar» lo comparte como texto. En «Acuerdos de la casa», las áreas repartidas por etapas muestran el detalle.
 - Criterios míos, a revisar por Gonzalo: cada etapa arranca con quien ya figuraba a cargo del área; se elige entre Gonzalo, Dani, Ambos y Daniela; las descripciones de las tres etapas son una redacción propia inspirada en la idea de «Fair Play» (no es un texto oficial). Sin conteos por persona (eso es el ítem 77).

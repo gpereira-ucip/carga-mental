@@ -217,6 +217,7 @@ label.f{display:block;font-size:var(--fs-xs);color:var(--mut);margin:10px 0 3px;
 .howto{padding-left:22px;margin:6px 0}
 .howto li{margin:6px 0}
 .plan-pasos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:8px 0}.plan-pasos button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:none;color:inherit;font:inherit;font-weight:600}.plan-pasos button.ok{border-color:currentColor}.plan-pasos button.on{background:#24476b;border-color:#24476b;color:#fff;outline:2px solid currentColor;outline-offset:1px}
+.rep{background:var(--pri2);border-radius:14px;padding:10px 12px;margin:10px 0}.rep h4{margin:0 0 4px}.rep-p{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:var(--fs-sm)}.rep-p .meta{display:block}.rep p{margin:6px 0 0}
 .mapa-ley{padding-left:20px;margin:4px 0;font-size:var(--fs-sm)}.mapa-g{margin:14px 0 2px}.mapa-a{border-top:1px solid var(--line);padding:8px 0}.mapa-n{font-weight:600;overflow-wrap:anywhere}.mapa-f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px;text-align:center}.mapa-f .pp.v{min-height:56px}
 .rsm{border-top:1px solid var(--line);padding:8px 0}.rsm h4{display:flex;align-items:center;gap:8px;margin:2px 0 4px}.rsm ul{padding-left:20px;margin:4px 0}.rsm li{margin:4px 0;overflow-wrap:anywhere}
 .seg{display:flex;border:1px solid var(--line2);border-radius:var(--r2);overflow:hidden;margin:6px 0}
@@ -803,10 +804,11 @@ const VENC = [
   {n:'Luz', i:'💡', r:1}, {n:'Gas', i:'🔥', r:1}, {n:'Internet y cable', i:'📶', r:1}
 ];
 const VREP = {0:'Una sola vez', 1:'Cada mes', 2:'Cada 2 meses', 3:'Cada 3 meses', 6:'Cada 6 meses', 12:'Cada año'};
-const VERSION = '1.63.0';
+const VERSION = '1.64.0';
 const SCHEMA = 8; // versión de la estructura de datos guardados (ver MIGRATIONS)
 /* Novedades: la primera es la versión actual. "hechas" = ítems del plan de 100 tildados hasta esa versión. */
 const NEWS = [
+  {v:'1.64.0', d:'2026-12-30', hechas:77, items:['Cómo está repartido (ítem 77): en Casa → Más → «🧠 Mapa de carga mental», arriba de las áreas, se ve en cuántas está cada uno y en cuántas piensa, planifica y hace. No hay ranking ni ganadores: es para charlarlo. Se actualiza apenas cambiás un nombre y también sale al «Mandar». Tus datos quedan como estaban.']},
   {v:'1.63.0', d:'2026-12-29', hechas:76, items:['Mapa de carga mental (ítem 76): en Casa → Más está «🧠 Mapa de carga mental». Para cada cosa de la casa muestra quién la piensa, quién la planifica y quién la hace. Tocás un nombre para cambiarlo (tiene «Deshacer») y con «Mandar» lo compartís. Arranca con quien ya figuraba a cargo en los acuerdos. Tus datos quedan como estaban.']},
   {v:'1.62.0', d:'2026-12-28', hechas:75, items:['«Domingo de 15 minutos» (ítem 75): una guía en 6 pasos para planificar la semana juntos: repaso, la semana (con los días de oficina de Dani), quién lleva y busca a Joaco, comidas, compras y cierre. Los domingos aparece arriba en Hoy; cualquier día está el botón «🗓️ Planificar la semana» en «Hoy en casa». Pueden cortar y seguir después, y con «Mandar el plan» lo comparten. Tus datos quedan como estaban.']},
   {v:'1.61.0', d:'2026-12-27', hechas:74, items:['Resumen de la semana (ítem 74): lo hecho desde el lunes, lo que quedó pendiente y lo que viene en los próximos 7 días (guardias, oficina de Dani, agenda del colegio, vencimientos, cumpleaños y más). Los domingos aparece arriba en Hoy; cualquier día está el botón «📅 Resumen de la semana» en «Hoy en casa». Con «Mandar» lo compartís por WhatsApp o lo copiás.']},
@@ -3638,7 +3640,7 @@ function vCasa(){
     <div class="btns"><button class="add" onclick="A.vencForm()">Nuevo vencimiento</button></div></div></details>`;
   h += nocCard();
   /* v1.44.0 (pedido de Gonzalo): Casa en tres partes, como Compras: las tareas; Daniela (visitas e indicaciones); y «Más» (limonero, vencimientos, acuerdos) */
-  const segB = vDaniela(true), mapa = `<button class="card golink" id="mapaBtn" onclick="A.mapa()"><span class="gl-i" aria-hidden="true">🧠</span><span class="gl-t"><b>Mapa de carga mental</b><small>Quién piensa, quién planifica y quién hace cada cosa</small></span><span class="chev" aria-hidden="true">›</span></button>`, segC = limCard() + vencHtml + mapa + acuerdos, nD = Object.values(S.indic).filter(n => !n.done).length;
+  const segB = vDaniela(true), mapa = `<button class="card golink" id="mapaBtn" onclick="A.mapa()"><span class="gl-i" aria-hidden="true">🧠</span><span class="gl-t"><b>Mapa de carga mental</b><small>Quién piensa, planifica y hace cada cosa, y cómo está repartido</small></span><span class="chev" aria-hidden="true">›</span></button>`, segC = limCard() + vencHtml + mapa + acuerdos, nD = Object.values(S.indic).filter(n => !n.done).length;
   const tab = (k, ico, t, sub) => `<button role="tab" class="${ctab === k ? 'on' : ''}" aria-selected="${ctab === k}" onclick="A.ctab('${k}')"><b>${ico} ${t}</b><small>${sub}</small></button>`;
   return `<div class="row h2row back"><button class="b back" onclick="A.go('hoy')" aria-label="Volver a Hoy"><span aria-hidden="true">←</span></button><h2>Organizar la casa</h2></div><div class="seg seg3" role="tablist" aria-label="Qué ver en Casa">${tab('tareas', '🏠', 'Tareas', 'del día y de siempre')}${tab('daniela', '🧹', 'Daniela', nD ? `${nD} indicaciones` : 'visitas')}${tab('mas', '🤝', 'Más', 'acuerdos y otros')}</div>
     <div class="cseg" ${ctab === 'tareas' ? '' : 'hidden'}>${h}</div><div class="cseg" ${ctab === 'daniela' ? '' : 'hidden'}>${segB}</div><div class="cseg" ${ctab === 'mas' ? '' : 'hidden'}>${segC}</div>`;
@@ -3656,14 +3658,30 @@ function mapaGrupos(){
   const all = sorted('areas', 'name'), usados = new Set(MAPAG.flatMap(g => g[1]));
   return MAPAG.map(([t, ids]) => [t, ids.map(i => all.find(a => a.id === i)).filter(Boolean)]).concat([['📌 Otras', all.filter(a => !usados.has(a.id))]]).filter(g => g[1].length);
 }
+/* Reparto (ítem 77): en cuántas áreas está cada uno, sin ordenar ni comparar. «Ambos» suma para Gonzalo y para Dani.
+   Se calcula al mostrar, no guarda nada. */
+function reparto(){
+  const all = Object.values(S.areas), es = (w, p) => w === p || (w === 'ambos' && p !== 'daniela');
+  return ['gonzalo', 'dani', 'daniela'].map(p => ({p,
+    n: all.filter(a => FASES.some(([k]) => es(faseDe(a, k), p))).length,
+    juntos: p === 'daniela' ? 0 : all.filter(a => FASES.some(([k]) => faseDe(a, k) === 'ambos')).length,
+    f: FASES.map(([k]) => all.filter(a => es(faseDe(a, k), p)).length)}));
+}
+const nAreas = n => `${n} área${n === 1 ? '' : 's'}`;
+const repTxt = r => `${nAreas(r.n)}${r.juntos ? ` (${r.juntos} con Ambos)` : ''} · ${FASES.map(([, n], i) => `${n}: ${r.f[i]}`).join(' · ')}`;
+function repartoHtml(){
+  if(!Object.keys(S.areas).length) return '';
+  return `<div class="rep" id="repBox"><h4>Cómo está repartido</h4>${reparto().map(r => `<div class="rep-p" data-p="${r.p}">${AV(r.p)}<div><b>${esc(pm(r.p).n)}</b>: ${nAreas(r.n)}<span class="meta">${FASES.map(([, n], i) => `${n} ${r.f[i]}`).join(' · ')}${r.juntos ? ` · ${r.juntos} con Ambos` : ''}</span></div></div>`).join('')}<p class="muted">No es una competencia: sirve para charlarlo si a alguien se le está haciendo pesado. Lo que dice «Ambos» suma para Gonzalo y para Dani.</p></div>`;
+}
 function mapaHtml(){
   return `<div id="mapaBox"><h3>🧠 Mapa de carga mental</h3>
     <p class="muted">Cada cosa de la casa tiene tres partes, y las tres cansan. Tocá un nombre para cambiar quién la tiene.</p>
     <ul class="mapa-ley">${FASES.map(([, n, d]) => `<li><b>${n}:</b> ${d}.</li>`).join('')}</ul>
+    ${repartoHtml()}
     ${mapaGrupos().map(([t, l]) => `<h4 class="mapa-g">${t}</h4>${l.map(a => `<div class="mapa-a" data-a="${esc(a.id)}"><div class="mapa-n">${esc(a.name)}</div><div class="mapa-f">${FASES.map(([k, n]) => { const w = faseDe(a, k); return `<div><span class="meta" aria-hidden="true">${n}</span><button class="pp v" data-f="${esc(a.id)}-${k}" onclick="A.fase('${esc(a.id)}','${k}')" aria-label="${n}, ${esc(a.name)}: ${esc(pm(w).n)}. Tocá para cambiar">${AV(w)}${esc(pm(w).n)}</button></div>`; }).join('')}</div></div>`).join('')}`).join('') || '<p class="muted">Todavía no hay áreas cargadas.</p>'}
     <div class="btns"><button class="pri" onclick="A.mapaShare()">Mandar</button><button onclick="A.close()">Cerrar</button></div></div>`;
 }
-function mapaTxt(){ return '🧠 Mapa de carga mental\n\n' + mapaGrupos().map(([t, l]) => t.toUpperCase() + '\n' + l.map(a => `• ${a.name}\n  ${etapasTxt(a)}`).join('\n')).join('\n\n'); }
+function mapaTxt(){ return '🧠 Mapa de carga mental\n\n' + mapaGrupos().map(([t, l]) => t.toUpperCase() + '\n' + l.map(a => `• ${a.name}\n  ${etapasTxt(a)}`).join('\n')).join('\n\n') + (Object.keys(S.areas).length ? '\n\nCÓMO ESTÁ REPARTIDO\n' + reparto().map(r => `• ${pm(r.p).n}: ${repTxt(r)}`).join('\n') : ''); }
 /* Si el mapa está abierto, se redibuja al cambiar un dato (sin perder el lugar ni el foco). */
 function mapaPaint(){
   if(!document.getElementById('mapaBox') || $('#modal').classList.contains('hidden')) return;
