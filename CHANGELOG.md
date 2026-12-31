@@ -1,5 +1,13 @@
 # Novedades de Carga Mental
 
+## v1.65.0 — 2026-12-31
+- Ítem 78 del plan: comentarios en cada tarea o producto. Al tocar un producto o una tarea, abajo aparece «💬 Comentarios»; las tareas diarias con pasos tienen el botón «💬 Comentar». El último comentario se ve en la lista (y en «Te toca hoy», para las tareas). Lo que hayas escrito se guarda también si tocás «Guardar».
+- Criterios míos, a revisar por Gonzalo: cada uno borra solo sus comentarios (con «Deshacer»); quedan anotados en «Últimos movimientos», así al otro le llega el aviso igual que con los demás cambios; en «Estoy en el negocio» no se muestran, para que la lista se lea rápido.
+- Datos: un documento opcional por comentario en `checks` (`{id:'com_…', k:'com', ref, t, by, at}`), así dos celulares no se pisan. Sin migración (SCHEMA sigue en 8).
+- Arreglo: en modo oscuro automático la tarjeta «Mañana es feriado» quedaba blanca y no se leía; también se cortan las palabras muy largas en «Lo que se hizo hoy».
+- Pruebas ampliadas en tests/smoke.py.
+- Feriados 2027: revisado el 31/12 solo por buscador (prensa y guías de viaje, por ejemplo https://www.infoviajera.com/2026/12/y-los-feriados-puente-para-el-2027/): no apareció la resolución oficial. No se cargó nada.
+
 ## v1.64.0 — 2026-12-30
 - Ítem 77 del plan: reparto visible sin competencia. En el mapa de carga mental hay un cuadro «Cómo está repartido» con Gonzalo, Dani y Daniela: en cuántas áreas está cada uno y en cuántas piensa, planifica y hace. Se actualiza al cambiar un nombre y se incluye al «Mandar».
 - Criterios míos, a revisar por Gonzalo: una persona «tiene» un área si está en al menos una de sus tres etapas; «Ambos» suma para Gonzalo y para Dani (y se aclara cuántas son); el orden es siempre el mismo, sin barras, porcentajes ni ranking.

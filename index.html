@@ -196,7 +196,7 @@ label.f{display:block;font-size:var(--fs-xs);color:var(--mut);margin:10px 0 3px;
 #toast.on{opacity:.96}
 .log{font-size:var(--fs-sm);padding:6px 0;border-top:1px solid var(--line);display:flex;gap:8px;align-items:flex-start}
 .log:first-child{border-top:0}
-.log .av{margin-top:1px}
+.log .av{margin-top:1px}.log>div{min-width:0;overflow-wrap:anywhere}
 .big{font-size:22px}
 .legend{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .credit{text-align:center;color:var(--mut);font-size:var(--fs-xs);margin:18px 0}
@@ -272,6 +272,7 @@ nav button .nic{position:relative;display:grid;place-items:center;height:32px;wi
 .total small{font-weight:500;color:var(--mut)}
 .shop .total{font-size:var(--fs-lg)}
 /* ---------- v1.8.0: modo «Estoy en el negocio» ---------- */
+.comtag{display:block;font-size:var(--fs-xs);color:var(--pri-tx);overflow-wrap:anywhere;margin-top:2px}.com-tx{flex:1;min-width:0;overflow-wrap:anywhere}.comadd{margin-top:8px;gap:8px}.comadd input{flex:1;min-width:0}
 .shop h3{font-size:var(--fs-xl)}
 .shop .sitem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:var(--fs-xl);font-weight:600;padding:14px 4px;min-height:60px}
 .shop .sitem:first-of-type{border-top:0}
@@ -401,6 +402,7 @@ details.fold[open] .chev{transform:rotate(90deg)}
 .day .ferl{font-weight:700;color:var(--pri-tx);margin-top:4px}
 .ferbox{background:linear-gradient(135deg,#e4edf6,#fff);cursor:pointer}
 :root[data-theme="dark"] .ferbox{background:var(--pri2)}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .ferbox{background:var(--pri2)} }
 .ferbox p{margin:6px 0 0}
 .brand{color:#fff}.brand small{color:rgba(255,255,255,.8)}
 
@@ -804,10 +806,11 @@ const VENC = [
   {n:'Luz', i:'💡', r:1}, {n:'Gas', i:'🔥', r:1}, {n:'Internet y cable', i:'📶', r:1}
 ];
 const VREP = {0:'Una sola vez', 1:'Cada mes', 2:'Cada 2 meses', 3:'Cada 3 meses', 6:'Cada 6 meses', 12:'Cada año'};
-const VERSION = '1.64.0';
+const VERSION = '1.65.0';
 const SCHEMA = 8; // versión de la estructura de datos guardados (ver MIGRATIONS)
 /* Novedades: la primera es la versión actual. "hechas" = ítems del plan de 100 tildados hasta esa versión. */
 const NEWS = [
+  {v:'1.65.0', d:'2026-12-31', hechas:78, items:['Comentarios (ítem 78): tocá un producto o una tarea y abajo tenés «💬 Comentarios». El último se ve en la lista y en «Te toca hoy». En las tareas diarias con pasos está el botón «💬 Comentar». Cada uno puede borrar los suyos, con «Deshacer».','Arreglo: en modo oscuro ya se lee la tarjeta «Mañana es feriado».']},
   {v:'1.64.0', d:'2026-12-30', hechas:77, items:['Cómo está repartido (ítem 77): en Casa → Más → «🧠 Mapa de carga mental», arriba de las áreas, se ve en cuántas está cada uno y en cuántas piensa, planifica y hace. No hay ranking ni ganadores: es para charlarlo. Se actualiza apenas cambiás un nombre y también sale al «Mandar». Tus datos quedan como estaban.']},
   {v:'1.63.0', d:'2026-12-29', hechas:76, items:['Mapa de carga mental (ítem 76): en Casa → Más está «🧠 Mapa de carga mental». Para cada cosa de la casa muestra quién la piensa, quién la planifica y quién la hace. Tocás un nombre para cambiarlo (tiene «Deshacer») y con «Mandar» lo compartís. Arranca con quien ya figuraba a cargo en los acuerdos. Tus datos quedan como estaban.']},
   {v:'1.62.0', d:'2026-12-28', hechas:75, items:['«Domingo de 15 minutos» (ítem 75): una guía en 6 pasos para planificar la semana juntos: repaso, la semana (con los días de oficina de Dani), quién lleva y busca a Joaco, comidas, compras y cierre. Los domingos aparece arriba en Hoy; cualquier día está el botón «🗓️ Planificar la semana» en «Hoy en casa». Pueden cortar y seguir después, y con «Mandar el plan» lo comparten. Tus datos quedan como estaban.']},
@@ -1124,6 +1127,14 @@ function doneToday(){
   Object.values(S.tasks).forEach(t => taskHist(t).forEach((e, i) => { if(e && e.at >= s0 && e.by) out.push({t, e, i}); }));
   return out.sort((a, b) => b.e.at - a.e.at);
 }
+/* Comentarios (ítem 78): cada comentario es su propio documento en «checks» ({id:'com_…', k:'com', ref:'tasks:t_x', t, by, at}),
+   así dos celulares pueden comentar a la vez sin pisarse y editar el producto o la tarea no los toca. No hace falta migración. */
+function comsOf(col, id){ const ref = col + ':' + id; return Object.values(S.checks).filter(c => c && c.k === 'com' && c.ref === ref && typeof c.t === 'string' && c.t.trim()).sort((a, b) => (+a.at || 0) - (+b.at || 0)); }
+function comTag(col, id){ const l = comsOf(col, id); if(!l.length) return ''; const u = l[l.length - 1], tx = u.t.length > 60 ? u.t.slice(0, 59) + '…' : u.t; return `<span class="comtag">💬 ${u.by ? esc(pm(u.by).n) + ': ' : ''}${esc(tx)}${l.length > 1 ? ` <b>(+${l.length - 1})</b>` : ''}</span>`; }
+function comListHtml(col, id){ return comsOf(col, id).map(c => `<div class="log">${AV(c.by)}<div class="com-tx"><b>${c.by ? esc(pm(c.by).n) : 'Sin dato de quién'}</b> <span class="meta">· ${ago(c.at)}</span><div>${esc(c.t)}</div></div>${c.by === me ? `<button type="button" class="b sm x" onclick="A.comDel('${esc(c.id)}')" aria-label="Borrar tu comentario: ${esc(c.t.slice(0, 40))}">✕</button>` : ''}</div>`).join('') || '<p class="muted">Todavía no hay comentarios.</p>'; }
+function comBox(col, id){ return `<div id="comBox" data-col="${col}" data-id="${esc(id)}"><h3 class="sec">💬 Comentarios</h3><div id="comList">${comListHtml(col, id)}</div><div class="row comadd"><input type="text" id="f_com" maxlength="300" autocomplete="off" aria-label="Escribir un comentario" placeholder="Escribí un comentario…" onkeydown="if(event.key==='Enter')A.comAdd()"><button type="button" class="b" onclick="A.comAdd()">Comentar</button></div></div>`; }
+/* Si llega o se borra un comentario con la hoja abierta, solo se redibuja la lista (no se pierde lo que se está escribiendo). */
+function comPaint(){ const b = document.getElementById('comBox'); if(b) document.getElementById('comList').innerHTML = comListHtml(b.dataset.col, b.dataset.id); }
 function histHtml(t){
   const h = taskHist(t).slice().reverse();
   if(!h.length) return `<h3 class="sec">Historial</h3><p class="muted">Todavía nadie la marcó como hecha.</p>`;
@@ -2205,6 +2216,12 @@ const A = {
     $('#sheet').querySelectorAll('label.f').forEach(l => { const n = l.nextElementSibling; if(n && n.id && /^(INPUT|SELECT|TEXTAREA)$/.test(n.tagName)) l.htmlFor = n.id; });
     const h = $('#sheet h3'); b.setAttribute('aria-label', h ? h.textContent.trim() : 'Ventana');
     try { b.focus({preventScroll:true}); } catch(e) {} },
+  comAdd(){ const b = $('#comBox'), el = $('#f_com'); if(!b || !el) return; const t = el.value.trim().slice(0, 300); if(!t) return;
+    const col = b.dataset.col, id = b.dataset.id, o = S[col] && S[col][id]; if(!o) return;
+    el.value = ''; put('checks', {id:'com_' + uid(), k:'com', ref:col + ':' + id, t}, `comentó en «${o.name}»: ${t.length > 80 ? t.slice(0, 79) + '…' : t}`); },
+  comDel(cid){ const c = S.checks[cid]; if(!c || c.k !== 'com') return; const u = snapshot([['checks', cid]]); del('checks', cid, null); toast('Comentario borrado', u); },
+  comSheet(col, id){ const o = S[col] && S[col][id]; if(!o) return;
+    A.open(`<h3>${o.icon ? esc(o.icon) + ' ' : ''}${esc(o.name)}</h3>${comBox(col, id)}<div class="btns"><button onclick="A.comAdd();A.close()">Listo</button></div>`); },
   cal(n){ calOff += n; render(); const el = document.getElementById('feriados'); if(el) el.scrollIntoView({block:'nearest'}); },
   undo(){ const f = toast._u; toast._u = null; $('#toast').classList.remove('on', 'u'); if(f) f(); },
   setBig(k){ try { if(k === '1') localStorage.setItem(LS.big, '1'); else localStorage.removeItem(LS.big); } catch(e) {} applyBig(); A.settings(); },
@@ -2344,6 +2361,7 @@ const A = {
       <label class="f" for="f_where">Dónde comprarlo (opcional)</label><input type="text" id="f_where" maxlength="80" value="${esc(i.where || '')}" placeholder="Ej: el naturista de la esquina, feria del sábado" autocomplete="off">
       <label class="f">Detalle (presentación, comentario…)</label><input type="text" id="f_note" value="${esc(i.note || '')}">
       ${id ? `<details class="histd"><summary>Historial de compras (${h.length})</summary>${h.length ? h.slice(0, 15).map(x => `<div class="log">${AV(x.by)}<div><b>${x.by ? esc(pm(x.by).n) : 'Sin dato de quién'}</b> · ${fdate(dk(new Date(x.at)))}${qtyTxt(x) ? ' · ' + esc(qtyTxt(x)) : ''}${+x.price > 0 ? ' · ' + fmoney(+x.price) : ''} <span class="meta">· ${ago(x.at)}</span></div></div>`).join('') : '<p class="muted">Todavía no hay compras registradas. Cuando alguien lo tilde como comprado, queda anotado acá quién fue y cuándo.</p>'}</details>` : ''}
+      ${id ? comBox('items', i.id) : ''}
       <div class="btns"><button class="pri" onclick="A.saveItem('${i.id}')">Guardar</button>${id ? `<button onclick="A.delItem('${i.id}')">Borrar</button>` : ''}<button onclick="A.close()">Cancelar</button></div>`);
     A._draft = i; A._photo = i.photo || null;
   },
@@ -2421,7 +2439,7 @@ const A = {
     i.store = $('#f_store').value; i.every = Math.max(1, Math.round(+$('#f_every').value) || 7); i.auto = $('#f_auto').checked; i.note = $('#f_note').value.trim(); i.brand = $('#f_brand').value.trim(); i.qual = $('#f_qual').value.trim(); if(!i.qual) delete i.qual; i.where = $('#f_where').value.trim(); if(!i.where) delete i.where; if(A._photo) i.photo = A._photo; else delete i.photo;
     const q = parseFloat($('#f_qty').value.replace(',', '.')); i.qty = q > 0 ? Math.round(q * 100) / 100 : null; i.unit = i.qty ? $('#f_unit').value : '';
     i.cat = $('#f_cat').value || guessCat(i.name); i.price = parsePrice($('#f_price').value);
-    A.close(); put('items', i, `editó ${i.name}`);
+    if(S.items[id]) A.comAdd(); A.close(); put('items', i, `editó ${i.name}`);
   },
   // Buscador y alta rápida
   search(v){ searchQ = v; const r = $('#sres'); if(r){ r.innerHTML = searchHtml(); $('#stl').hidden = !!norm(searchQ); } const el = $('#buscar'); if(el && el.value !== v) el.value = v; },
@@ -2598,12 +2616,13 @@ const A = {
       <label class="f">Nombre</label><input type="text" id="f_name" value="${esc(t.name)}">
       <label class="f">Fecha límite (opcional)</label><input type="date" id="f_due" value="${esc(t.due || '')}">
       ${histHtml(t)}
+      ${comBox('tasks', tid)}
       <div class="btns"><button class="pri" onclick="A.saveOnce('${tid}')">Guardar</button><button onclick="A.close()">Cancelar</button></div>`);
   },
   saveOnce(tid){
     const t = S.tasks[tid]; if(!t) return; const name = $('#f_name').value.trim(); if(!name) return toast('Poné un nombre');
     const u = snapshot([['tasks', tid]]); t.name = name; const d = $('#f_due').value; if(d) t.due = d; else delete t.due;
-    A.close(); put('tasks', t, `cambió la tarea ${name}`); toast('Guardado ✔', u);
+    A.comAdd(); A.close(); put('tasks', t, `cambió la tarea ${name}`); toast('Guardado ✔', u);
   },
   onceDone(tid){ const t = S.tasks[tid]; if(!t) return; const u = snapshot([['tasks', tid]]); const cub = me === 'dani' && effOwner(t) !== t.owner; const e = addHist(t, cub ? null : effOwner(t)); t.done = Date.now(); t.doneBy = me; delete t.snooze; delete t.ask; buzz(); pop('o:' + tid); put('tasks', t, e.for ? `hizo por ${pm(e.for).n}: ${t.name}` : `hizo: ${t.name}`); if(cub){ favorAdd(1); toast('¡Gracias, Dani! 💙 Gonzalo lo compensa otro día', u); } else toast(e.for ? `¡Gracias por darle una mano a ${e.for === 'ambos' ? 'los dos' : pm(e.for).n}! 💙` : 'Hecho ✔', u); },
   vencForm(tid){
@@ -2616,6 +2635,7 @@ const A = {
       <label class="f">Se repite</label><select id="f_rep">${Object.keys(VREP).map(k => `<option value="${k}" ${+k === rp ? 'selected' : ''}>${VREP[k]}</option>`).join('')}</select>
       <label class="f">Avisarme con anticipación</label><select id="f_lead">${[1, 3, 7, 15, 30].map(n => `<option value="${n}" ${n === ld ? 'selected' : ''}>${n === 1 ? '1 día antes' : n + ' días antes'}</option>`).join('')}</select>
       <label class="f">Le toca a</label><select id="f_vown">${['ambos', 'gonzalo', 'dani'].map(o => `<option value="${o}" ${o === ow ? 'selected' : ''}>${M[o].n}</option>`).join('')}</select>
+      ${t ? comBox('tasks', t.id) : ''}
       <div class="btns"><button class="pri" onclick="A.saveVenc('${t ? t.id : ''}')">Guardar</button><button onclick="A.close()">Cancelar</button></div>`);
   },
   vencPre(i){ const v = VENC[i]; if(!v) return; $('#f_name').value = v.n; $('#f_rep').value = String(v.r); A.vencIc = v.i; },
@@ -2627,7 +2647,7 @@ const A = {
     const t = ex || {id:nid, kind:'venc', icon:A.vencIc || '🗓️', done:null, ord:99, grp:'venc'};
     t.name = name; t.rep = rp; t.lead = ld; t.owner = ['ambos', 'gonzalo', 'dani'].includes(ow) ? ow : 'ambos';
     if(due){ if(t.due !== due) t.dd = parseDk(due).getDate(); t.due = due; } else { delete t.due; delete t.dd; }
-    A.vencIc = null; A.close(); put('tasks', t, ex ? `cambió el vencimiento ${name}` : `sumó el vencimiento ${name}`); toast('Guardado ✔', u);
+    A.vencIc = null; A.comAdd(); A.close(); put('tasks', t, ex ? `cambió el vencimiento ${name}` : `sumó el vencimiento ${name}`); toast('Guardado ✔', u);
   },
   vencDone(tid){
     const t = S.tasks[tid]; if(!t || t.kind !== 'venc') return; const u = snapshot([['tasks', tid]]);
@@ -2644,6 +2664,7 @@ const A = {
       <div id="f_boxe" ${ds.length ? 'hidden' : ''}><label class="f">Cada cuántos días</label><input type="number" id="f_every" value="${t.every || 7}" min="1"></div>
       <div id="f_boxd" ${ds.length ? '' : 'hidden'}><label class="f">Días de la semana</label>${dsel(ds)}</div>
       ${histHtml(t)}
+      ${comBox('tasks', tid)}
       <div class="btns"><button class="pri" onclick="A.saveRec('${tid}')">Guardar</button><button onclick="A.close()">Cancelar</button></div>`);
   },
   saveRec(tid){
@@ -2652,7 +2673,7 @@ const A = {
     const u = snapshot([['tasks', tid]]);
     delete t.seas; // si se cambia a mano, deja de seguir las estaciones
     if(fijos) t.days = ds; else { delete t.days; t.every = Math.max(1, Math.round(+$('#f_every').value) || 7); }
-    A.close(); put('tasks', t, fijos ? `${t.name}: ${daysTxt(ds)}` : `${t.name}: cada ${t.every} días`); toast('Guardado ✔', u);
+    A.comAdd(); A.close(); put('tasks', t, fijos ? `${t.name}: ${daysTxt(ds)}` : `${t.name}: cada ${t.every} días`); toast('Guardado ✔', u);
   },
   saveTask(){
     const name = $('#f_name').value.trim(); if(!name) return toast('Poné un nombre');
@@ -3536,7 +3557,7 @@ function todoList(now = new Date(), j = joacoDay(now)){
   sorted('stores').forEach(s => { const r = orderRemind(s, now); if(r) todo.push({own:s.owner, res:`📅 ${orderIn(s, now) === 0 ? 'Hoy' : 'Mañana'} es el día de pedir en ${s.name}`, html:'📅 ' + r, go:`A.filter('${s.id}');A.go('compras')`}); });
   sorted('stores').forEach(s => { const n = Object.values(S.items).filter(i => i.store === s.id && needs(i)); if(n.length) todo.push({own:s.owner, res:`${s.icon} ${s.name}: ${n.length} para comprar`, html:`${s.icon} <b>${esc(s.name)}</b>: ${n.length} para comprar`, go:`A.filter('${s.id}');A.go('compras')`}); });
   ['gonzalo', 'dani'].forEach(w => { const l = Object.values(S.items).filter(i => bringer(i) === w).sort((a, b) => a.name.localeCompare(b.name)); if(l.length) todo.push({own:w, res:`🙋 Traer: ${l.map(i => i.name).join(', ')}`, html:`🙋 Lo traés vos: <b>${l.map(i => esc(i.name)).join(', ')}</b>`, go:"A.go('compras')"}); });
-  sorted('tasks').forEach(t => {
+  sorted('tasks').forEach(t => { const n0 = todo.length;
     if(vencSoon(t)) todo.push({own:t.owner, res:`${t.icon || '🗓️'} ${t.name} (${vencTxt(t)})`, html:`${t.icon || '🗓️'} ${esc(t.name)} <span class="meta">${vencTxt(t)}</span>`, btn:`<button class="b sm ok" onclick="A.vencDone('${t.id}')">Lo hice</button>`});
     if(onceSoon(t)) todo.push({own:effOwner(t), res:`📌 ${t.name} (${onceTxt(t)})${resExtra(t)}`, html:`📌 ${esc(t.name)} <span class="meta">${onceTxt(t)}${effOwner(t) !== t.owner ? ' · cubre Dani por la guardia de Gonzalo' : ''}</span>${askOf(t) ? `<span class="ask-note">${askTxt(t)}</span>` : ''}`, btn:`<button class="b sm ok" onclick="A.onceDone('${t.id}')">Lo hice</button>`});
     if(t.kind === 'rec' && recDue(t)) todo.push({own:effOwner(t), res:`${t.icon} ${t.name}${resExtra(t)}`, html:`${t.icon} ${esc(t.name)} <span class="meta">${effOwner(t) !== t.owner ? 'cubre Dani por la guardia de Gonzalo' : ''}</span>${askOf(t) ? `<span class="ask-note">${askTxt(t)}</span>` : ''}`, btn:`<button class="b sm ok" onclick="A.recDone('${t.id}')">Lo hice</button>`});
@@ -3544,6 +3565,7 @@ function todoList(now = new Date(), j = joacoDay(now)){
       /* v1.44.0 (pedido de Gonzalo): las diarias con pasos aparecen en Hoy aunque nadie las haya empezado, salvo que ya se completaron hoy */
       if(!Object.keys(t.cur || {}).length && t.id !== 't_lava' && !(t.lastDone && t.lastDone.at >= d0) && k >= 0) todo.push({own:t.owner, res:`${t.icon} ${t.name}: primer paso, ${t.steps[k].toLowerCase()}`, html:`${t.icon} ${esc(t.name)} <span class="meta">primer paso: ${esc(t.steps[k].toLowerCase())}</span>`, btn:`<button class="b sm" onclick="A.step('${t.id}',${k})">${esc(t.steps[k])}</button>`});
       if(Object.keys(t.cur || {}).length) todo.push({own:t.owner, res:`${t.icon} ${t.name}: falta ${String(t.steps[k] || '').toLowerCase()}`, html:`${t.icon} ${esc(t.name)}: falta <b>${esc(t.steps[k].toLowerCase())}</b>`, btn:`<button class="b sm" onclick="A.step('${t.id}',${k})">${esc(t.steps[k])}</button>`}); (t.more || []).forEach((L, li) => { const kk = t.steps.findIndex((_, i) => !(L.cur || {})[i]); if(kk >= 0) todo.push({own:t.owner, res:`${t.icon} ${t.name}, carga ${li + 2}: falta ${t.steps[kk].toLowerCase()}`, html:`${t.icon} ${esc(t.name)}, carga ${li + 2}: falta <b>${esc(t.steps[kk].toLowerCase())}</b>`, btn:`<button class="b sm" onclick="A.stepL('${t.id}',${li},${kk})">${esc(t.steps[kk])}</button>`}); }); }
+    if(todo.length > n0) todo[n0].html += comTag('tasks', t.id);
   });
   if(favorN() > 0) todo.push({own:'gonzalo', res:`🤝 Devolverle una tarea a Dani (cubrió ${favorN()} por las guardias)`, html:`🤝 Dani cubrió <b>${favorN()}</b> tarea${favorN() > 1 ? 's' : ''} por tus guardias. Cuando puedas, devolvele una`, btn:`<button class="b sm ok" onclick="A.favorPay()">Devolví una</button>`});
   /* v1.20.1 (pedido de Gonzalo): los turnos médicos ya no aparecen en «Te toca»; se ven en el desplegable de la pestaña Joaco. */
@@ -3591,8 +3613,8 @@ function vCompras(){
       ${orderDay(s) !== null ? `<div class="sub ordday">📅 ${esc(orderTxt(s))}${orderIn(s) <= 1 ? ` · <span class="tag w">${orderIn(s) === 0 ? 'hoy toca pedir' : 'mañana toca pedir'}</span>` : ''}</div>` : ''}
       ${F ? soonHtml(its) : ''}
       ${F && totalTxt(estTotal(need)) ? `<div class="total" role="status">${esc(totalTxt(estTotal(need)))}</div>` : ''}
-      ${F && need.length ? byCat(need, i => `<div class="item">${chk(`<input type="checkbox" onchange="A.bought('${i.id}')" aria-label="Comprado: ${esc(i.name)}">`)}${i.photo ? `<img class="pthumb" src="${i.photo}" alt="Foto de ${esc(i.name)}">` : ''}<div class="t" onclick="A.itemForm('${i.id}')" ${KB} aria-label="Editar ${esc(i.name)}"><div>${iname(i)}</div><div class="meta">${i.state === 'list' ? `anotado por ${esc(M[i.by]?.n || '—')}` : `<span class="tag w">toca reponer</span> ${i.last ? 'última ' + ago(i.last) : 'sin compras aún'}`}${i.note ? ' · ' + esc(i.note) : ''}${i.qual ? ' · ⭐ ' + esc(i.qual) : ''}${i.where ? ' · 📍 ' + esc(i.where) : ''}${priceOf(i) ? ' · ' + fmoney(priceOf(i)) : ''}${bringer(i) ? ` · <span class="tag">🙋 Lo trae ${esc(M[bringer(i)].n)}</span>` : ''}${missOf(i) ? ` · <span class="tag w">🚫 ${esc(missTxt(i))}</span>` : ''}</div></div><button class="b more" onclick="A.itemMenu('${i.id}')" aria-label="Más opciones: ${esc(i.name)}"><span aria-hidden="true">⋯</span></button></div>`, cats) : F ? empty('compras', 'Nada para comprar', 'La despensa está al día. Si algo se acaba, tildalo en «Habituales».', '', true) : ''}
-      ${F ? '' : `<div class="habl">${byCat(its, i => needs(i) ? `<div class="item inlist">${chk(`<input type="checkbox" checked onchange="A.unlist('${i.id}')" aria-label="Sacar de «Qué falta»: ${esc(i.name)}">`)}<div class="t" onclick="A.itemForm('${i.id}')" ${KB} aria-label="Editar ${esc(i.name)}"><div>${iname(i)}</div><div class="meta inl">ya está en «Qué falta»</div></div></div>` : `<div class="item">${chk(`<input type="checkbox" onchange="A.need('${i.id}')" aria-label="Se acaba: ${esc(i.name)}">`)}<div class="t" onclick="A.itemForm('${i.id}')" ${KB} aria-label="Editar ${esc(i.name)}"><div>${iname(i)}</div><div class="meta">${soonLeft(i) ? `<span class="tag w">${soonTxt(soonLeft(i))}</span> ` : ''}cada ${dias(i.every)}${isAuto(i) && (learned(i) || {}).days === i.every ? ' <span class="tag">aprendido</span>' : ''} · ${i.last ? 'última ' + ago(i.last) : 'sin compras aún'}${i.lastBy ? ' (' + esc(M[i.lastBy]?.n) + ')' : ''}</div></div></div>`, cats)}</div>`}
+      ${F && need.length ? byCat(need, i => `<div class="item">${chk(`<input type="checkbox" onchange="A.bought('${i.id}')" aria-label="Comprado: ${esc(i.name)}">`)}${i.photo ? `<img class="pthumb" src="${i.photo}" alt="Foto de ${esc(i.name)}">` : ''}<div class="t" onclick="A.itemForm('${i.id}')" ${KB} aria-label="Editar ${esc(i.name)}"><div>${iname(i)}</div><div class="meta">${i.state === 'list' ? `anotado por ${esc(M[i.by]?.n || '—')}` : `<span class="tag w">toca reponer</span> ${i.last ? 'última ' + ago(i.last) : 'sin compras aún'}`}${i.note ? ' · ' + esc(i.note) : ''}${i.qual ? ' · ⭐ ' + esc(i.qual) : ''}${i.where ? ' · 📍 ' + esc(i.where) : ''}${priceOf(i) ? ' · ' + fmoney(priceOf(i)) : ''}${bringer(i) ? ` · <span class="tag">🙋 Lo trae ${esc(M[bringer(i)].n)}</span>` : ''}${missOf(i) ? ` · <span class="tag w">🚫 ${esc(missTxt(i))}</span>` : ''}${comTag('items', i.id)}</div></div><button class="b more" onclick="A.itemMenu('${i.id}')" aria-label="Más opciones: ${esc(i.name)}"><span aria-hidden="true">⋯</span></button></div>`, cats) : F ? empty('compras', 'Nada para comprar', 'La despensa está al día. Si algo se acaba, tildalo en «Habituales».', '', true) : ''}
+      ${F ? '' : `<div class="habl">${byCat(its, i => needs(i) ? `<div class="item inlist">${chk(`<input type="checkbox" checked onchange="A.unlist('${i.id}')" aria-label="Sacar de «Qué falta»: ${esc(i.name)}">`)}<div class="t" onclick="A.itemForm('${i.id}')" ${KB} aria-label="Editar ${esc(i.name)}"><div>${iname(i)}</div><div class="meta inl">ya está en «Qué falta»${comTag('items', i.id)}</div></div></div>` : `<div class="item">${chk(`<input type="checkbox" onchange="A.need('${i.id}')" aria-label="Se acaba: ${esc(i.name)}">`)}<div class="t" onclick="A.itemForm('${i.id}')" ${KB} aria-label="Editar ${esc(i.name)}"><div>${iname(i)}</div><div class="meta">${soonLeft(i) ? `<span class="tag w">${soonTxt(soonLeft(i))}</span> ` : ''}cada ${dias(i.every)}${isAuto(i) && (learned(i) || {}).days === i.every ? ' <span class="tag">aprendido</span>' : ''} · ${i.last ? 'última ' + ago(i.last) : 'sin compras aún'}${i.lastBy ? ' (' + esc(M[i.lastBy]?.n) + ')' : ''}${comTag('items', i.id)}</div></div></div>`, cats)}</div>`}
       <div class="btns">${F ? `${need.length ? `<button class="pri" onclick="A.shopMode('${s.id}')">🛒 Estoy en el negocio</button>` : ''}<button onclick="A.share('${s.id}')">📲 Mandar lista</button>${need.length > 1 ? `<button onclick="A.boughtAll('${s.id}')">✔ Compré todo</button>` : ''}` : `<button onclick="A.allList('${s.id}')">Pedido habitual</button><button onclick="A.tpls('${s.id}')">📋 Plantillas</button><button onclick="A.orderDay('${s.id}')">📅 Día de pedido</button>${storeUrl(s) ? `<a class="btn" href="${esc(storeUrl(s))}" target="_blank" rel="noopener noreferrer">🌐 Abrir web</a><button onclick="A.storeLink('${s.id}')" aria-label="Cambiar el enlace de ${esc(s.name)}">✎ Enlace</button>` : `<button onclick="A.storeLink('${s.id}')">🔗 Poner web</button>`}<button onclick="A.itemForm(null,'${s.id}')">+ Producto</button>`}</div></section>`;
   });
   if(cmode === 'falta'){
@@ -3615,13 +3637,14 @@ function vCasa(){
       ${(t.more || []).length ? `<div class="sub" style="margin-top:8px"><b>Carga 1</b></div>` : ''}<div class="steps">${t.steps.map((s, i) => `<button class="${cur[i] ? 'done' : i === nx ? 'next' : ''}${pc(`st:${t.id}:${i}`)}" aria-pressed="${!!cur[i]}" onclick="A.step('${t.id}',${i})">${cur[i] ? '✔ ' : ''}${esc(s)}<small>${cur[i] ? esc(M[cur[i].by]?.n) + ' · ' + ago(cur[i].at) : '&nbsp;'}</small></button>`).join('')}</div>
       ${(t.more || []).map((L, li) => { const lc = L.cur || {}, ln = t.steps.findIndex((_, i) => !lc[i]); return `<div class="row" style="margin-top:10px"><div class="sub"><b>Carga ${li + 2}</b></div><button class="b sm" onclick="A.loadDel('${t.id}',${li})" aria-label="Quitar la carga ${li + 2}">Quitar</button></div><div class="steps">${t.steps.map((s, i) => `<button class="${lc[i] ? 'done' : i === ln ? 'next' : ''}${pc(`st:${t.id}:${li}:${i}`)}" aria-pressed="${!!lc[i]}" onclick="A.stepL('${t.id}',${li},${i})">${lc[i] ? '✔ ' : ''}${esc(s)}<small>${lc[i] ? esc(M[lc[i].by]?.n) + ' · ' + ago(lc[i].at) : '&nbsp;'}</small></button>`).join('')}</div>`; }).join('')}
       ${t.id === 't_ropa' ? `<div class="btns"><button onclick="A.loadAdd('${t.id}')">+ Otra carga</button></div>` : ''}
-      <div class="sub" style="margin-top:6px">Último ciclo completo: ${t.lastDone ? ago(t.lastDone.at) + ' · ' + [...new Set(t.lastDone.who || [t.lastDone.by])].map(p => M[p]?.n).join(' y ') : 'todavía no'}${t.id.startsWith('t_') && !['t_lava','t_ropa'].includes(t.id) ? ` · <button class="b sm" onclick="A.delTask('${t.id}')" aria-label="Borrar la tarea ${esc(t.name)}">Borrar</button>` : ''}</div></div>`; };
-  const rec = t => `<div class="item${pc('r:' + t.id)}"><div class="t" onclick="A.recForm('${t.id}')" ${KB} aria-label="Editar cuándo se repite ${esc(t.name)}"><div><span class="tic">${t.icon}</span>${esc(t.name)}</div><div class="meta">${recDays(t) ? esc(daysTxt(recDays(t))) : `cada ${t.every} día${t.every > 1 ? 's' : ''}`} · ${t.last ? ago(t.last) + ' (' + esc(M[t.lastBy]?.n || '') + ')' : 'todavía sin hacer'} ${snoozed(t) ? `<span class="tag">pospuesta hasta ${snzTxt(t.snooze)}</span>` : recDue(t) ? '<span class="tag w">toca</span>' : '<span class="tag">al día</span>'}${askOf(t) ? `<span class="ask-note">${askTxt(t)}</span>` : ''}</div></div>${PB(t.owner, `A.cycleTask('${t.id}')`)}<button class="b sm ok" onclick="A.recDone('${t.id}')">✓ Lo hice</button>${subsHtml(t)}</div>`;
+      <div class="sub" style="margin-top:6px">Último ciclo completo: ${t.lastDone ? ago(t.lastDone.at) + ' · ' + [...new Set(t.lastDone.who || [t.lastDone.by])].map(p => M[p]?.n).join(' y ') : 'todavía no'}${t.id.startsWith('t_') && !['t_lava','t_ropa'].includes(t.id) ? ` · <button class="b sm" onclick="A.delTask('${t.id}')" aria-label="Borrar la tarea ${esc(t.name)}">Borrar</button>` : ''}</div>
+      ${comTag('tasks', t.id)}<div class="btns"><button onclick="A.comSheet('tasks','${t.id}')" aria-label="Comentarios de ${esc(t.name)}">💬 ${comsOf('tasks', t.id).length ? `Comentarios (${comsOf('tasks', t.id).length})` : 'Comentar'}</button></div></div>`; };
+  const rec = t => `<div class="item${pc('r:' + t.id)}"><div class="t" onclick="A.recForm('${t.id}')" ${KB} aria-label="Editar cuándo se repite ${esc(t.name)}"><div><span class="tic">${t.icon}</span>${esc(t.name)}</div><div class="meta">${recDays(t) ? esc(daysTxt(recDays(t))) : `cada ${t.every} día${t.every > 1 ? 's' : ''}`} · ${t.last ? ago(t.last) + ' (' + esc(M[t.lastBy]?.n || '') + ')' : 'todavía sin hacer'} ${snoozed(t) ? `<span class="tag">pospuesta hasta ${snzTxt(t.snooze)}</span>` : recDue(t) ? '<span class="tag w">toca</span>' : '<span class="tag">al día</span>'}${askOf(t) ? `<span class="ask-note">${askTxt(t)}</span>` : ''}${comTag('tasks', t.id)}</div></div>${PB(t.owner, `A.cycleTask('${t.id}')`)}<button class="b sm ok" onclick="A.recDone('${t.id}')">✓ Lo hice</button>${subsHtml(t)}</div>`;
   const all = sorted('tasks'), recOf = g => all.filter(t => t.kind === 'rec' && gp(t) === g);
   h += `<h2>${hic('ciclo')} Tareas diarias</h2>`;
   all.filter(t => t.kind === 'cycle').forEach(t => h += cyc(t));
   const dRec = recOf('diaria'); if(dRec.length) h += `<div class="card">${dRec.map(rec).join('')}</div>`;
-  const once = t => `<div class="item${pc('o:' + t.id)}"><div class="t" onclick="A.onceForm('${t.id}')" ${KB} aria-label="Editar ${esc(t.name)}"><div><span class="tic">${t.icon || '📌'}</span>${esc(t.name)}</div><div class="meta">${t.due ? esc(fdate(t.due)) + ' · ' : ''}${t.done ? 'hecha ' + ago(t.done) + (t.doneBy && M[t.doneBy] ? ' (' + esc(M[t.doneBy].n) + ')' : '') : `<span class="tag${t.due && daysTo(t.due) <= 1 && !snoozed(t) ? ' w' : ''}">${onceTxt(t)}</span>${snoozed(t) ? ` <span class="tag">pospuesta hasta ${snzTxt(t.snooze)}</span>` : ''}${askOf(t) ? `<span class="ask-note">${askTxt(t)}</span>` : ''}`}</div></div>${t.done ? '' : PB(t.owner, `A.cycleTask('${t.id}')`) + `<button class="b sm ok" onclick="A.onceDone('${t.id}')">✓ Lo hice</button>`}<button class="b sm x" onclick="A.onceDel('${t.id}')" aria-label="Borrar ${esc(t.name)}">✕</button>${t.done ? '' : subsHtml(t)}</div>`;
+  const once = t => `<div class="item${pc('o:' + t.id)}"><div class="t" onclick="A.onceForm('${t.id}')" ${KB} aria-label="Editar ${esc(t.name)}"><div><span class="tic">${t.icon || '📌'}</span>${esc(t.name)}</div><div class="meta">${t.due ? esc(fdate(t.due)) + ' · ' : ''}${t.done ? 'hecha ' + ago(t.done) + (t.doneBy && M[t.doneBy] ? ' (' + esc(M[t.doneBy].n) + ')' : '') : `<span class="tag${t.due && daysTo(t.due) <= 1 && !snoozed(t) ? ' w' : ''}">${onceTxt(t)}</span>${snoozed(t) ? ` <span class="tag">pospuesta hasta ${snzTxt(t.snooze)}</span>` : ''}${askOf(t) ? `<span class="ask-note">${askTxt(t)}</span>` : ''}`}${comTag('tasks', t.id)}</div></div>${t.done ? '' : PB(t.owner, `A.cycleTask('${t.id}')`) + `<button class="b sm ok" onclick="A.onceDone('${t.id}')">✓ Lo hice</button>`}<button class="b sm x" onclick="A.onceDel('${t.id}')" aria-label="Borrar ${esc(t.name)}">✕</button>${t.done ? '' : subsHtml(t)}</div>`;
   const onceAll = all.filter(t => t.kind === 'once'), oOpen = onceAll.filter(t => !t.done).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')), oDone = onceAll.filter(t => t.done).sort((a, b) => b.done - a.done).slice(0, 10);
   const oRec = recOf('orden');
   h += `<h2>${hic('casa')} Orden de la casa</h2><div class="card">${oRec.length ? oRec.map(rec).join('') : '<p class="muted">Sin tareas de orden.</p>'}</div>`;
@@ -3635,7 +3658,7 @@ function vCasa(){
   h += `<h2>${hic('casa')} Mantenimiento de la casa</h2><div class="card" id="mant"><p class="sub">Lo que se hace cada tanto y se olvida. Cuando toca, aparece solo en «Te toca hoy».</p>${mRec.map(rec).join('')}${mFalta.length ? `<div class="mantsug"><p class="sub"><b>Te sugerimos sumar:</b></p><ul>${mFalta.map(m => `<li>${m.icon} ${esc(m.name)} <span class="meta">(cada ${dias(m.every)})</span></li>`).join('')}</ul></div>` : ''}
     <div class="btns">${mFalta.length ? `<button class="pri" onclick="A.mantAdd()">Sumar ${mFalta.length === 1 ? 'esta' : 'estas ' + mFalta.length}</button>` : ''}<button class="add" onclick="A.taskForm('rec','mant')">Nueva tarea de mantenimiento</button></div></div>`;
   const vAll = all.filter(t => t.kind === 'venc'), vOpen = vAll.filter(t => !t.done).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')), vDone = vAll.filter(t => t.done).sort((a, b) => b.done - a.done).slice(0, 10);
-  const venc = t => `<div class="item${pc('v:' + t.id)}"><div class="t" onclick="A.vencForm('${t.id}')" ${KB} aria-label="Editar ${esc(t.name)}"><div><span class="tic">${t.icon || '🗓️'}</span>${esc(t.name)}</div><div class="meta">${t.due ? esc(fdate(t.due)) + ' · ' : ''}${t.done ? 'hecho ' + ago(t.done) : `<span class="tag${t.due && daysTo(t.due) <= 1 ? ' w' : ''}">${vencTxt(t)}</span> · ${(VREP[t.rep || 0] || 'Una sola vez').toLowerCase()}`}</div></div>${t.done ? '' : PB(t.owner, `A.cycleTask('${t.id}')`) + `<button class="b sm ok" onclick="A.vencDone('${t.id}')">✓ Lo hice</button>`}<button class="b sm x" onclick="A.vencDel('${t.id}')" aria-label="Borrar ${esc(t.name)}">✕</button></div>`;
+  const venc = t => `<div class="item${pc('v:' + t.id)}"><div class="t" onclick="A.vencForm('${t.id}')" ${KB} aria-label="Editar ${esc(t.name)}"><div><span class="tic">${t.icon || '🗓️'}</span>${esc(t.name)}</div><div class="meta">${t.due ? esc(fdate(t.due)) + ' · ' : ''}${t.done ? 'hecho ' + ago(t.done) : `<span class="tag${t.due && daysTo(t.due) <= 1 ? ' w' : ''}">${vencTxt(t)}</span> · ${(VREP[t.rep || 0] || 'Una sola vez').toLowerCase()}`}${comTag('tasks', t.id)}</div></div>${t.done ? '' : PB(t.owner, `A.cycleTask('${t.id}')`) + `<button class="b sm ok" onclick="A.vencDone('${t.id}')">✓ Lo hice</button>`}<button class="b sm x" onclick="A.vencDel('${t.id}')" aria-label="Borrar ${esc(t.name)}">✕</button></div>`;
   const vencHtml = `<details class="card acuerdos" id="vencd" ${vOpen.length ? 'open' : ''}><summary><span class="ah">🗓️ Vencimientos y pagos</span><small>Los pagos se llevan en Control Mensual, la app de gastos. Acá solo, si querés, un aviso para no olvidarte.</small></summary><div id="venc">${vOpen.map(venc).join('') || '<p class="muted">Seguros, servicios, cuota del colegio. Cargá la fecha y la app te avisa en Hoy unos días antes.</p>'}${vDone.length ? `<details><summary>Hechos (${vDone.length})</summary>${vDone.map(venc).join('')}</details>` : ''}
     <div class="btns"><button class="add" onclick="A.vencForm()">Nuevo vencimiento</button></div></div></details>`;
   h += nocCard();
@@ -3836,6 +3859,7 @@ function render(){
   if(typing){ const el = document.getElementById(typing.id); if(el){ if(typing.id !== 'buscar') el.value = typing.v; el.focus(); } }
   planPaint();
   mapaPaint();
+  comPaint();
   renderSync();
 }
 
