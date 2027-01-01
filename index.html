@@ -272,6 +272,7 @@ nav button .nic{position:relative;display:grid;place-items:center;height:32px;wi
 .total small{font-weight:500;color:var(--mut)}
 .shop .total{font-size:var(--fs-lg)}
 /* ---------- v1.8.0: modo «Estoy en el negocio» ---------- */
+#hizoHoy .log>div,.log>div:has(>[data-rx]){flex:1}.rxbtn{min-width:44px;flex:none;font-size:18px}button.b.sm.rxbtn{padding:0 10px}.rxtags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.rxtag{font-size:var(--fs-xs);background:var(--pri2);color:var(--pri-tx);border-radius:999px;padding:2px 9px}.rxpick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.rxpick button.b.sm{min-width:48px}.rxpick button.b.sm[aria-pressed="true"]{border-color:var(--pri-tx)}
 .comtag{display:block;font-size:var(--fs-xs);color:var(--pri-tx);overflow-wrap:anywhere;margin-top:2px}.com-tx{flex:1;min-width:0;overflow-wrap:anywhere}.comadd{margin-top:8px;gap:8px}.comadd input{flex:1;min-width:0}
 .shop h3{font-size:var(--fs-xl)}
 .shop .sitem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:var(--fs-xl);font-weight:600;padding:14px 4px;min-height:60px}
@@ -806,10 +807,11 @@ const VENC = [
   {n:'Luz', i:'💡', r:1}, {n:'Gas', i:'🔥', r:1}, {n:'Internet y cable', i:'📶', r:1}
 ];
 const VREP = {0:'Una sola vez', 1:'Cada mes', 2:'Cada 2 meses', 3:'Cada 3 meses', 6:'Cada 6 meses', 12:'Cada año'};
-const VERSION = '1.65.0';
+const VERSION = '1.66.0';
 const SCHEMA = 8; // versión de la estructura de datos guardados (ver MIGRATIONS)
 /* Novedades: la primera es la versión actual. "hechas" = ítems del plan de 100 tildados hasta esa versión. */
 const NEWS = [
+  {v:'1.66.0', d:'2027-01-01', hechas:79, items:['Reacciones rápidas (ítem 79): al final de Hoy, en «Lo que se hizo hoy», tocá 🙂 al lado de lo que hizo otro y mandale 👍, ❤️ o «Gracias». Tocando la misma de nuevo se quita. Quien la recibe la ve arriba, en «Para vos».']},
   {v:'1.65.0', d:'2026-12-31', hechas:78, items:['Comentarios (ítem 78): tocá un producto o una tarea y abajo tenés «💬 Comentarios». El último se ve en la lista y en «Te toca hoy». En las tareas diarias con pasos está el botón «💬 Comentar». Cada uno puede borrar los suyos, con «Deshacer».','Arreglo: en modo oscuro ya se lee la tarjeta «Mañana es feriado».']},
   {v:'1.64.0', d:'2026-12-30', hechas:77, items:['Cómo está repartido (ítem 77): en Casa → Más → «🧠 Mapa de carga mental», arriba de las áreas, se ve en cuántas está cada uno y en cuántas piensa, planifica y hace. No hay ranking ni ganadores: es para charlarlo. Se actualiza apenas cambiás un nombre y también sale al «Mandar». Tus datos quedan como estaban.']},
   {v:'1.63.0', d:'2026-12-29', hechas:76, items:['Mapa de carga mental (ítem 76): en Casa → Más está «🧠 Mapa de carga mental». Para cada cosa de la casa muestra quién la piensa, quién la planifica y quién la hace. Tocás un nombre para cambiarlo (tiene «Deshacer») y con «Mandar» lo compartís. Arranca con quien ya figuraba a cargo en los acuerdos. Tus datos quedan como estaban.']},
@@ -1049,10 +1051,37 @@ function wxAdvice(now = new Date()){
 }
 function wxAdviceHtml(){ const a = wxAdvice(); return a ? `<p class="sub wxadv">🌡️ ${esc(a.txt)}. ${esc(a.tip)}</p>` : ''; }
 /* v1.44.0: un movimiento en palabras claras, con ícono según qué fue y la hora */
+const logTxt = act => String(act || '').replace(/^hizo por ([^:]+): (.*)$/, 'hizo «$2» por $1').replace(/^hizo: (.*)$/, 'hizo «$1»');
 function logRow(l){
   const t = String(l.act || ''), ico = /^compr/.test(t) ? '🛒' : /^(hizo|anotó que)/.test(t) ? '✅' : /mensaje|pidi/.test(t) ? '💬' : /anot|sum|agreg/.test(t) ? '📝' : '•';
   const d = new Date(l.at), hora = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  return `<div class="log"><span class="lico" aria-hidden="true">${ico}</span><div><b>${esc(pm(l.by).n)}</b> ${esc(t.replace(/^hizo por ([^:]+): (.*)$/, 'hizo «$2» por $1').replace(/^hizo: (.*)$/, 'hizo «$1»'))} <span class="meta">· ${hora}</span></div></div>`;
+  return `<div class="log"><span class="lico" aria-hidden="true">${ico}</span><div><b>${esc(pm(l.by).n)}</b> ${esc(logTxt(t))} <span class="meta">· ${hora}</span>${l.id ? `<div data-rx="${esc(l.id)}">${rxLine(l)}</div>` : ''}</div>${l.id && l.by !== me ? `<span data-rxb="${esc(l.id)}">${rxBtn(l)}</span>` : ''}</div>`;
+}
+/* Reacciones (ítem 79): una por persona y por movimiento, cada una en su propio documento de «checks»
+   ({id:'rx_<movimiento>_<persona>', k:'rx', ref, r, to, tx, by, at}). Guarda el texto (tx) para que no se pierda
+   cuando el movimiento sale de la lista de los últimos 150. No hace falta migración. */
+const RX = {ok:['👍','Bien ahí'], love:['❤️','Me encanta'], gracias:['🙏','Gracias']};
+let rxOpen = null;
+const rxAll = () => Object.values(S.checks).filter(c => c && c.k === 'rx' && RX[c.r]);
+const rxOf = id => rxAll().filter(c => c.ref === id).sort((a, b) => (+a.at || 0) - (+b.at || 0));
+function rxBtn(l){ const mia = rxOf(l.id).find(c => c.by === me); return `<button type="button" class="b sm ghost rxbtn" aria-expanded="${rxOpen === l.id}" onclick="A.rxToggle('${esc(l.id)}')" aria-label="Reaccionar a lo que hizo ${esc(pm(l.by).n)}: ${esc(logTxt(l.act).slice(0, 60))}"><span aria-hidden="true">${mia ? RX[mia.r][0] : '🙂'}</span></button>`; }
+function rxLine(l){
+  const rs = rxOf(l.id), mia = rs.find(c => c.by === me);
+  const tags = rs.length ? `<div class="rxtags">${rs.map(c => `<span class="rxtag">${RX[c.r][0]} ${c.by === me ? 'Vos' : esc(pm(c.by).n)}${c.r === 'gracias' ? ': gracias' : ''}</span>`).join('')}</div>` : '';
+  const pick = rxOpen === l.id && l.by !== me ? `<div class="rxpick" role="group" aria-label="Elegir reacción">${Object.keys(RX).map(k => `<button type="button" class="b sm" aria-pressed="${!!mia && mia.r === k}" onclick="A.rxSet('${esc(l.id)}','${k}')" aria-label="${RX[k][1]}${mia && mia.r === k ? ' (tocá para quitarla)' : ''}">${RX[k][0]}${k === 'gracias' ? ' Gracias' : ''}</button>`).join('')}</div>` : '';
+  return tags + pick;
+}
+/* Redibuja las reacciones donde estén (Hoy y la hoja «Días anteriores», que render() no toca). */
+function rxPaint(){
+  document.querySelectorAll('[data-rx]').forEach(e => { const l = S.log[e.dataset.rx]; if(l) e.innerHTML = rxLine(l); });
+  document.querySelectorAll('[data-rxb]').forEach(e => { const l = S.log[e.dataset.rxb]; if(l) e.innerHTML = rxBtn(l); });
+}
+/* Lo que te dejaron a vos, de ayer y hoy, arriba en Hoy. */
+function rxHoyHtml(){
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0); d0.setDate(d0.getDate() - 1);
+  const l = rxAll().filter(c => c.to === me && c.by !== me && c.at >= d0.getTime()).sort((a, b) => b.at - a.at).slice(0, 5);
+  if(!l.length) return '';
+  return `<div class="card" id="paraVos"><h3>${hic('chat')} Para vos</h3>${l.map(c => `<div class="log"><span class="lico" aria-hidden="true">${RX[c.r][0]}</span><div><b>${esc(pm(c.by).n)}</b> ${c.r === 'gracias' ? 'te dio las gracias por' : 'reaccionó a'}: ${esc(c.tx || 'algo que hiciste')} <span class="meta">· ${ago(c.at)}</span></div></div>`).join('')}</div>`;
 }
 /* v1.44.0 (pedido de Gonzalo): planificación de comidas. Un documento por semana en checks: {id:'menu:AAAA-MM-DD' (lunes), dias:{1..7:{a,c}}, tener:[{t, ok, sent}]}.
    No cambia la estructura de datos: usa la colección checks, que ya existía. */
@@ -1825,6 +1854,7 @@ async function connect(){
           if(!first && !ch.doc.metadata.hasPendingWrites && d.by && d.by !== me){
             if(col === 'log') notify(`${M[d.by]?.n || d.by}`, d.act);
             if(col === 'msgs') notify(`💬 ${M[d.by]?.n || d.by}`, d.text);
+            if(col === 'checks' && d.k === 'rx' && d.to === me && RX[d.r]) notify(`${RX[d.r][0]} ${M[d.by]?.n || d.by}`, d.tx || 'algo que hiciste');
           }
         });
         first = false; save(); render();
@@ -2219,6 +2249,12 @@ const A = {
   comAdd(){ const b = $('#comBox'), el = $('#f_com'); if(!b || !el) return; const t = el.value.trim().slice(0, 300); if(!t) return;
     const col = b.dataset.col, id = b.dataset.id, o = S[col] && S[col][id]; if(!o) return;
     el.value = ''; put('checks', {id:'com_' + uid(), k:'com', ref:col + ':' + id, t}, `comentó en «${o.name}»: ${t.length > 80 ? t.slice(0, 79) + '…' : t}`); },
+  rxToggle(id){ rxOpen = rxOpen === id ? null : id; rxPaint(); const b = [...document.querySelectorAll('[data-rxb]')].find(e => e.dataset.rxb === id && (!e.closest('#modal') === $('#modal').classList.contains('hidden'))); if(b && b.firstElementChild) b.firstElementChild.focus({preventScroll:true}); },
+  rxSet(id, r){ const l = S.log[id]; if(!l || l.by === me || !RX[r]) return;
+    const rid = `rx_${id}_${me}`, o = S.checks[rid]; rxOpen = null;
+    if(o && o.r === r){ del('checks', rid, null); toast('Reacción quitada'); }
+    else { put('checks', {id:rid, k:'rx', ref:id, r, to:l.by, tx:logTxt(l.act).slice(0, 160)}, null); buzz(); toast(`${RX[r][0]} Enviado a ${pm(l.by).n}`); }
+    rxPaint(); },
   comDel(cid){ const c = S.checks[cid]; if(!c || c.k !== 'com') return; const u = snapshot([['checks', cid]]); del('checks', cid, null); toast('Comentario borrado', u); },
   comSheet(col, id){ const o = S[col] && S[col][id]; if(!o) return;
     A.open(`<h3>${o.icon ? esc(o.icon) + ' ' : ''}${esc(o.name)}</h3>${comBox(col, id)}<div class="btns"><button onclick="A.comAdd();A.close()">Listo</button></div>`); },
@@ -3277,6 +3313,8 @@ function vHoy(){
   h += `<div class="card" id="teToca"><div class="row"><h3>${hic('tetoca')} Te toca hoy</h3>${tot ? `<span class="prog">${hMine.length} de ${tot}</span>` : ''}</div>${tot ? mineL.map(x => row(x)).join('') + hMine.map(doneRow).join('') + (!mineL.length ? '<p class="allok">¡Listo por hoy! 🎉</p>' : '') : empty('lg-truck', 'Nada pendiente para vos', 'Disfrutá el rato libre. Si surge algo, aparece acá solo.')}</div>`;
   if(rest.length || hRest.length) h += `<div class="card" id="hechoHoy"><h3>${hic('otros')} Lo de los demás</h3>${rest.length ? '<p class="sub">Si podés, dale una mano: tildala y queda anotado que la hiciste vos.</p>' : ''}${rest.map(x => row(x, true)).join('')}${hRest.map(doneRow).join('')}</div>`;
 
+  h += rxHoyHtml();
+
   h += `<div class="card" id="hoyCasa"><h3>${hic('pin')} Hoy en casa</h3>
     <div class="item"><span>${P('gonzalo')}</span><div class="t meta">${esc(status('gonzalo', now))}</div></div>
     <div class="item"><span>${P('dani')}</span><div class="t meta">${esc(status('dani', now))}</div></div>
@@ -3860,6 +3898,7 @@ function render(){
   planPaint();
   mapaPaint();
   comPaint();
+  rxPaint();
   renderSync();
 }
 

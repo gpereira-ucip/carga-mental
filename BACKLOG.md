@@ -93,7 +93,7 @@ Las marcadas 🔑 necesitan algo de Gonzalo (una cuenta, una clave, un dato). En
 - [x] 76. Mapa de carga mental (Fair Play): pensar, planificar y hacer, por área. — ✔ 2026-12-29 (v1.63.0) · Cada etapa arranca con quien figura a cargo en los acuerdos; a revisar por Gonzalo.
 - [x] 77. Reparto visible sin competencia: cuántas áreas tiene cada uno. — ✔ 2026-12-30 (v1.64.0) · «Ambos» suma para los dos; sin ranking (criterios a revisar por Gonzalo).
 - [x] 78. Comentarios en cada tarea o producto. — ✔ 2026-12-31 (v1.65.0) · Cada uno borra solo los suyos; no se ven en «Estoy en el negocio» (criterios a revisar por Gonzalo).
-- [ ] 79. Reacciones rápidas (👍 ❤️ gracias) a lo que hizo el otro.
+- [x] 79. Reacciones rápidas (👍 ❤️ gracias) a lo que hizo el otro. — ✔ 2027-01-01 (v1.66.0) · Una por persona y por cosa; sin conteos (criterios a revisar por Gonzalo).
 - [ ] 80. Muro de agradecimientos.
 - [ ] 81. Mensajes urgentes destacados.
 - [ ] 82. Modo vacaciones o viaje que pausa recurrencias.

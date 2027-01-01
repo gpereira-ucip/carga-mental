@@ -1,5 +1,11 @@
 # Novedades de Carga Mental
 
+## v1.66.0 — 2027-01-01
+- Ítem 79 del plan: reacciones rápidas. En «Lo que se hizo hoy» (y en «Días anteriores»), el botón 🙂 al lado de lo que hizo otro abre 👍, ❤️ y «🙏 Gracias». Quien la recibe ve arriba en Hoy la tarjeta «Para vos» (lo de ayer y hoy) y, con los teléfonos conectados y la app abierta o en segundo plano, le llega el aviso.
+- Criterios míos, a revisar por Gonzalo: una reacción por persona y por cosa (tocar la misma la quita); no se reacciona a lo propio; las reacciones no suman renglones en «Lo que se hizo hoy»; no hay conteos ni ranking.
+- Datos: un documento opcional por reacción en `checks` (`{id:'rx_…', k:'rx', ref, r, to, tx, by, at}`). Guarda el texto de lo que se hizo para el muro de agradecimientos (ítem 80). Sin migración (SCHEMA sigue en 8).
+- Pruebas ampliadas en tests/smoke.py.
+
 ## v1.65.0 — 2026-12-31
 - Ítem 78 del plan: comentarios en cada tarea o producto. Al tocar un producto o una tarea, abajo aparece «💬 Comentarios»; las tareas diarias con pasos tienen el botón «💬 Comentar». El último comentario se ve en la lista (y en «Te toca hoy», para las tareas). Lo que hayas escrito se guarda también si tocás «Guardar».
 - Criterios míos, a revisar por Gonzalo: cada uno borra solo sus comentarios (con «Deshacer»); quedan anotados en «Últimos movimientos», así al otro le llega el aviso igual que con los demás cambios; en «Estoy en el negocio» no se muestran, para que la lista se lea rápido.
