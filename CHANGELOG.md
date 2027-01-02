@@ -1,5 +1,11 @@
 # Novedades de Carga Mental
 
+## v1.67.0 — 2027-01-02
+- Ítem 80 del plan: muro de agradecimientos. Se abre desde «Hoy en casa» («🙏 Dar las gracias») y desde Casa → Más. Junta los agradecimientos escritos a mano y las reacciones «🙏 Gracias». Quien lo recibe lo ve en «Para vos» (lo de ayer y hoy) y, con los teléfonos conectados y la app abierta o en segundo plano, le llega el aviso. Daniela también ve «Para vos» y el muro en su pantalla; los abuelos ven «Para vos».
+- Criterios míos, a revisar por Gonzalo: se puede agradecer a Gonzalo, Dani, Daniela, Joaco o los abuelos («Gonzalo y Dani» juntos si escribe otra persona); Joaco no usa la app, así que lo suyo hay que mostrárselo; todos ven todo el muro; cada uno borra solo lo suyo; sin conteos ni ranking.
+- Datos: documento opcional por agradecimiento en `checks` (`{id:'gr_…', k:'gr', to, t, by, at}`). Sin migración (SCHEMA sigue en 8).
+- Pruebas ampliadas en tests/smoke.py.
+
 ## v1.66.0 — 2027-01-01
 - Ítem 79 del plan: reacciones rápidas. En «Lo que se hizo hoy» (y en «Días anteriores»), el botón 🙂 al lado de lo que hizo otro abre 👍, ❤️ y «🙏 Gracias». Quien la recibe ve arriba en Hoy la tarjeta «Para vos» (lo de ayer y hoy) y, con los teléfonos conectados y la app abierta o en segundo plano, le llega el aviso.
 - Criterios míos, a revisar por Gonzalo: una reacción por persona y por cosa (tocar la misma la quita); no se reacciona a lo propio; las reacciones no suman renglones en «Lo que se hizo hoy»; no hay conteos ni ranking.

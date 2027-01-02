@@ -94,7 +94,7 @@ Las marcadas 🔑 necesitan algo de Gonzalo (una cuenta, una clave, un dato). En
 - [x] 77. Reparto visible sin competencia: cuántas áreas tiene cada uno. — ✔ 2026-12-30 (v1.64.0) · «Ambos» suma para los dos; sin ranking (criterios a revisar por Gonzalo).
 - [x] 78. Comentarios en cada tarea o producto. — ✔ 2026-12-31 (v1.65.0) · Cada uno borra solo los suyos; no se ven en «Estoy en el negocio» (criterios a revisar por Gonzalo).
 - [x] 79. Reacciones rápidas (👍 ❤️ gracias) a lo que hizo el otro. — ✔ 2027-01-01 (v1.66.0) · Una por persona y por cosa; sin conteos (criterios a revisar por Gonzalo).
-- [ ] 80. Muro de agradecimientos.
+- [x] 80. Muro de agradecimientos. — ✔ 2027-01-02 (v1.67.0) · Todos ven el muro; sin conteos ni ranking (criterios a revisar por Gonzalo).
 - [ ] 81. Mensajes urgentes destacados.
 - [ ] 82. Modo vacaciones o viaje que pausa recurrencias.
 - [ ] 83. Acuerdos de la casa: notas fijadas.
